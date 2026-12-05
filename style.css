@@ -6,8 +6,11 @@
 /* Hallmark · dismissed 23 · the mark is the brand's highlight behind three words of the statement, under 5% of the 1440 viewport */
 /* Hallmark · dismissed 41 · no text sits on the sakura fill but --color-ink at 9.9:1; --color-accent-ink is the brand's link rose on paper (5:1), never ink on the accent */
 /* Hallmark · waive 38iii · one <mark>, on three words of the hero statement and nowhere else · the sakura highlight is the brand's own mark, carried over from the page before the redesign */
+/* Hallmark · waive 59 · the hero-to-Play seam is a band-rule hairline on one ink ground, every other gap between sections is 120px or more · the games run straight on from the arena, one ink screen into the next, so the browser-playable work is the first thing under the name */
 /* Hallmark · waive 39b · .dodge-pause is a text control inside the game's HUD at 32px, with a 44px hit area from its ::after · a 48px control would crowd the time and best readouts */
-/* Hallmark · dropped the Play curtain (the cream sheet sliding over the games) · the feature stack's sticky panes are the page's one scroll pattern, and the games now sit after the projects */
+/* Hallmark · dropped the Play curtain (the cream sheet sliding over the games) · the feature stack's sticky panes are the page's one scroll pattern */
+/* Hallmark · imagery: two clips the owner recorded, cut and encoded for the page: Recoil Ascent climbing two rooms (11.5s, 100 KB) and the Abalone demo playing AI vs AI at two seconds a move (30s, 0.5 MB), muted loops with posters, a pause each, held under reduced motion */
+/* Hallmark · dropped recoil-ascent.webp, abalone.webp · the stills gave way to the owner's own recordings of the same two screens, cut as loops */
 /* Hallmark · dropped earlier-projects, earlier-heading · the two earlier projects are the two playable games, so their class notes fold into each game's tile under a disclosure */
 /* Hallmark · dropped "Earlier projects" · the heading went with the section, merged into Play in your browser */
 /* Hallmark · moved the hero's facts paragraph to open Experience · the poster hero holds the name, one sentence and two actions */
@@ -1030,8 +1033,17 @@ h3 {
 
 /* Play in your browser: the two games on ink, big, each with its class notes folded away */
 
+/* The games sit right under the hero, on the same ink: one hairline is the seam */
 .section-play {
-  padding-block: var(--section-gap) var(--section-gap-l);
+  padding-block: var(--space-2xl) var(--section-gap);
+}
+
+.section-play > .container::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-bottom: var(--space-2xl);
+  background: var(--color-band-rule);
 }
 
 .section-play h2 {
@@ -1073,6 +1085,61 @@ h3 {
 
 .pixel {
   image-rendering: pixelated;
+}
+
+/* Looping clips: the game square sits whole inside the tile's 16:10 frame */
+.clip {
+  position: relative;
+}
+
+.media.clip > a {
+  display: block;
+  height: 100%;
+}
+
+.media.clip video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shot.clip video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card);
+  outline: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  outline-offset: -1px;
+}
+
+/* Every clip loops past five seconds, so each carries its own pause */
+.clip-toggle {
+  position: absolute;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  z-index: var(--z-raised);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-band-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+  color: var(--color-on-band);
+  font: 600 var(--text-sm) / 1 var(--font-body);
+  cursor: pointer;
+  transition: background-color calc(var(--dur-short) * 0.7) var(--ease-out), color calc(var(--dur-short) * 0.7) var(--ease-out);
+}
+
+.clip-toggle:hover {
+  background: var(--color-on-band);
+  color: var(--color-ink);
+  transition-duration: var(--dur-short);
+}
+
+.clip-toggle:active {
+  transform: translateY(1px);
+}
+
+.clip-toggle:focus-visible {
+  outline-color: var(--color-accent);
 }
 
 .play-tile-body {
@@ -1422,6 +1489,7 @@ html:not(.js) .copy {
   .hero-copy,
   .dodge-pause,
   .notes summary::after,
+  .clip-toggle,
   .feature-play-label,
   .copy-icons .icon {
     transition: none;

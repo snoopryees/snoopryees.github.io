@@ -14,9 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="tokens.css?v=15">
-  <link rel="stylesheet" href="base.css?v=15">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="tokens.css?v=16">
+  <link rel="stylesheet" href="base.css?v=16">
+  <link rel="stylesheet" href="style.css?v=16">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -35,9 +35,9 @@
   <header class="site-header">
     <nav class="container site-nav" aria-label="Sections">
       <ul class="nav-sections">
+        <li><a href="#play">Play</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#projects">Projects</a></li>
-        <li><a href="#play">Play</a></li>
         <li><a href="#skills">Skills</a></li>
       </ul>
       <ul class="nav-out">
@@ -58,6 +58,73 @@
           <a class="button button-primary" href="resume.pdf" download="Nathan-Hong-Resume.pdf"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-download"/></svg>Download resume</a>
           <a class="button" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=natexhong@gmail.com" target="_blank" rel="noopener"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-mail"/></svg>Email me</a>
         </p>
+      </div>
+    </section>
+
+    <section class="section section-play" id="play" aria-labelledby="play-heading">
+      <div class="container">
+        <h2 id="play-heading">Play in your browser</h2>
+        <div class="play-tiles">
+
+          <article class="play-tile">
+            <div class="media clip" data-loop>
+              <a href="play/recoil-ascent/" tabindex="-1" aria-hidden="true">
+                <video class="pixel" data-inview muted loop playsinline preload="metadata" width="780" height="780" poster="assets/projects/recoil-ascent-poster.webp">
+                  <source src="assets/projects/recoil-ascent.webm" type="video/webm">
+                  <source src="assets/projects/recoil-ascent.mp4" type="video/mp4">
+                </video>
+              </a>
+              <button class="clip-toggle" type="button" hidden aria-label="Pause the Recoil Ascent clip">Pause</button>
+            </div>
+            <div class="play-tile-body">
+              <h3>Recoil Ascent</h3>
+              <p>A Java platformer where your gun’s recoil is how you move. Compiled to JavaScript, so it runs right here. Needs a keyboard.</p>
+              <p class="actions">
+                <a class="button button-primary" href="play/recoil-ascent/"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Play Recoil Ascent</a>
+                <a class="text-link" href="https://github.com/snoopryees/COMP-2522-202530-Term-Project-Nathan"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
+              </p>
+              <details class="notes">
+                <summary>Solo project, COMP 2522</summary>
+                <p class="when">Sep 2025 to Dec 2025</p>
+                <ul class="points">
+                  <li>Developed a 2D physics-based platformer in Java with the LibGDX framework, built around a recoil-driven movement system.</li>
+                  <li>Engineered 8-directional aiming logic and collision detection to manage player trajectory and environmental interactions.</li>
+                  <li>Designed a modular, object-oriented architecture for game states, entity rendering and input mapping; managed builds with Gradle so the game runs straight from the repo on Windows, macOS and Linux.</li>
+                </ul>
+                <ul class="tags" aria-label="Technologies">
+                  <li>Java</li><li>LibGDX</li><li>Gradle</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article class="play-tile">
+            <a class="media" href="play/dungeon-crawler/" tabindex="-1" aria-hidden="true">
+              <img src="assets/projects/dungeon-crawler.webp" width="1259" height="788" alt="" loading="lazy">
+            </a>
+            <div class="play-tile-body">
+              <h3>Dungeon Crawler</h3>
+              <p>A Python text roguelike with rock-paper-scissors combat, running unchanged in the browser on Pyodide.</p>
+              <p class="actions">
+                <a class="button button-primary" href="play/dungeon-crawler/"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Play Dungeon Crawler</a>
+                <a class="text-link" href="https://github.com/snoopryees/Chris_Term_Project"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
+              </p>
+              <details class="notes">
+                <summary>Solo class project, COMP 1510, Term 1</summary>
+                <p class="when">Mar 2025 to Apr 2025</p>
+                <ul class="points">
+                  <li>Built a text-based dungeon-crawler roguelike in Python: three themed floors, rock-paper-scissors combat, a potion shop, character upgrades and a final boss.</li>
+                  <li>Added save and load so a run can be resumed, storing the character as JSON.</li>
+                  <li>Wrote unit tests for the game’s functions with Python’s unittest (20 test files).</li>
+                </ul>
+                <ul class="tags" aria-label="Technologies">
+                  <li>Python</li><li>unittest</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+        </div>
       </div>
     </section>
 
@@ -251,8 +318,12 @@
 
           <div class="stack-captures">
             <div class="capture">
-              <figure class="shot">
-                <img src="assets/projects/abalone.webp" width="1600" height="900" alt="The Abalone demo mid-game, AI vs AI, with the last move's arrows and the move history" loading="lazy">
+              <figure class="shot clip" data-loop>
+                <video data-inview muted loop playsinline preload="metadata" width="1600" height="900" poster="assets/projects/abalone-poster.webp" aria-label="The Abalone demo playing AI vs AI at two seconds a move, each move drawn as arrows and logged in the move history">
+                  <source src="assets/projects/abalone.webm" type="video/webm">
+                  <source src="assets/projects/abalone.mp4" type="video/mp4">
+                </video>
+                <button class="clip-toggle" type="button" hidden aria-label="Pause the Abalone clip">Pause</button>
               </figure>
               <ul class="points">
                 <li>Designed the heuristic evaluation function adopted by the team’s Python minimax agent (iterative deepening, alpha-beta pruning, transposition table): material, center and edge position, structural cohesion, tactical threats, and phase-aware weights.</li>
@@ -262,67 +333,6 @@
             </div>
           </div>
         </article>
-      </div>
-    </section>
-
-    <section class="section section-play" id="play" aria-labelledby="play-heading">
-      <div class="container">
-        <h2 id="play-heading">Play in your browser</h2>
-        <div class="play-tiles">
-
-          <article class="play-tile">
-            <a class="media" href="play/recoil-ascent/" tabindex="-1" aria-hidden="true">
-              <img class="pixel" src="assets/projects/recoil-ascent.webp" width="1560" height="974" alt="" loading="lazy">
-            </a>
-            <div class="play-tile-body">
-              <h3>Recoil Ascent</h3>
-              <p>A Java platformer where your gun’s recoil is how you move. Compiled to JavaScript, so it runs right here. Needs a keyboard.</p>
-              <p class="actions">
-                <a class="button button-primary" href="play/recoil-ascent/"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Play Recoil Ascent</a>
-                <a class="text-link" href="https://github.com/snoopryees/COMP-2522-202530-Term-Project-Nathan"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
-              </p>
-              <details class="notes">
-                <summary>Solo project, COMP 2522</summary>
-                <p class="when">Sep 2025 to Dec 2025</p>
-                <ul class="points">
-                  <li>Developed a 2D physics-based platformer in Java with the LibGDX framework, built around a recoil-driven movement system.</li>
-                  <li>Engineered 8-directional aiming logic and collision detection to manage player trajectory and environmental interactions.</li>
-                  <li>Designed a modular, object-oriented architecture for game states, entity rendering and input mapping; managed builds with Gradle so the game runs straight from the repo on Windows, macOS and Linux.</li>
-                </ul>
-                <ul class="tags" aria-label="Technologies">
-                  <li>Java</li><li>LibGDX</li><li>Gradle</li>
-                </ul>
-              </details>
-            </div>
-          </article>
-
-          <article class="play-tile">
-            <a class="media" href="play/dungeon-crawler/" tabindex="-1" aria-hidden="true">
-              <img src="assets/projects/dungeon-crawler.webp" width="1259" height="788" alt="" loading="lazy">
-            </a>
-            <div class="play-tile-body">
-              <h3>Dungeon Crawler</h3>
-              <p>A Python text roguelike with rock-paper-scissors combat, running unchanged in the browser on Pyodide.</p>
-              <p class="actions">
-                <a class="button button-primary" href="play/dungeon-crawler/"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Play Dungeon Crawler</a>
-                <a class="text-link" href="https://github.com/snoopryees/Chris_Term_Project"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
-              </p>
-              <details class="notes">
-                <summary>Solo class project, COMP 1510, Term 1</summary>
-                <p class="when">Mar 2025 to Apr 2025</p>
-                <ul class="points">
-                  <li>Built a text-based dungeon-crawler roguelike in Python: three themed floors, rock-paper-scissors combat, a potion shop, character upgrades and a final boss.</li>
-                  <li>Added save and load so a run can be resumed, storing the character as JSON.</li>
-                  <li>Wrote unit tests for the game’s functions with Python’s unittest (20 test files).</li>
-                </ul>
-                <ul class="tags" aria-label="Technologies">
-                  <li>Python</li><li>unittest</li>
-                </ul>
-              </details>
-            </div>
-          </article>
-
-        </div>
       </div>
     </section>
 
@@ -400,16 +410,36 @@
     (function () {
       var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // Project clips play only while on screen, and never when motion is reduced.
-      if ("IntersectionObserver" in window && !reduceMotion) {
-        var player = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) entry.target.play().catch(function () {});
-            else entry.target.pause();
-          });
-        }, { threshold: 0.4 });
-        document.querySelectorAll("video[data-inview]").forEach(function (v) { player.observe(v); });
-      }
+      // Project clips loop only while on screen. Each has a visible pause; under reduced
+      // motion they start held, and the same button plays them on request.
+      var clips = document.querySelectorAll("video[data-inview]");
+      var player = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          entry.target.seen = entry.isIntersecting;
+          entry.target.syncClip();
+        });
+      }, { threshold: 0.4 }) : null;
+      clips.forEach(function (v) {
+        var box = v.closest("[data-loop]");
+        var toggle = box && box.querySelector(".clip-toggle");
+        var name = toggle ? toggle.getAttribute("aria-label").replace(/^Pause /, "") : "clip";
+        v.held = reduceMotion;
+        v.seen = !player;
+        v.syncClip = function () {
+          if (v.seen && !v.held) v.play().catch(function () {});
+          else v.pause();
+          if (toggle) {
+            toggle.textContent = v.held ? "Play" : "Pause";
+            toggle.setAttribute("aria-label", (v.held ? "Play " : "Pause ") + name);
+          }
+        };
+        if (toggle) {
+          toggle.hidden = false;
+          toggle.addEventListener("click", function () { v.held = !v.held; v.syncClip(); });
+        }
+        if (player) player.observe(v);
+        v.syncClip();
+      });
 
       // Featured talk: one press on the poster plays it with sound; native controls take over after.
       // Without script the video keeps its own controls and the overlay stays hidden.
@@ -450,6 +480,6 @@
       });
     })();
   </script>
-  <script src="hero.js?v=15" defer></script>
+  <script src="hero.js?v=16" defer></script>
 </body>
 </html>
