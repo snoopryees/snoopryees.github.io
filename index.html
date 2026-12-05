@@ -14,9 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="tokens.css?v=12">
-  <link rel="stylesheet" href="base.css?v=12">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="tokens.css?v=13">
+  <link rel="stylesheet" href="base.css?v=13">
+  <link rel="stylesheet" href="style.css?v=13">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -135,24 +135,78 @@
       <h2 id="projects-heading">Recent projects</h2>
       <div class="section-body cards">
 
-        <article class="card card-wide reveal">
+        <article class="card card-wide card-feature reveal">
+          <div class="card-media feature-stage">
+            <div class="feature-video">
+              <video controls preload="none" playsinline width="1280" height="720" poster="assets/projects/pantry-pilot-poster.webp" aria-label="Pantry Pilot demo, a 3-minute narrated walkthrough with captions">
+                <source src="assets/projects/pantry-pilot.mp4" type="video/mp4">
+                <a href="assets/projects/pantry-pilot.mp4">Download the Pantry Pilot demo video (MP4, 18 MB)</a>
+              </video>
+              <button class="feature-play" type="button" hidden>
+                <span class="feature-play-label"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Watch the demo <span class="feature-play-time">3:00</span></span>
+              </button>
+            </div>
+            <ol class="feature-screens" aria-label="Screens from the app" tabindex="0">
+              <li><figure>
+                <img src="assets/projects/pantry-pilot-review.webp" width="448" height="855" alt="Review receipt for a 34-item Walmart receipt: the bought-on date, a prompt to count produce from one photo, and six items flagged for a quick look" loading="lazy">
+                <figcaption><span aria-hidden="true">01</span>Check what was read</figcaption>
+              </figure></li>
+              <li><figure>
+                <img src="assets/projects/pantry-pilot-pantry.webp" width="448" height="855" alt="Pantry of 56 items with best-before estimates from USDA FoodKeeper; chicken drumsticks, ground pork and spinach sit at the top marked 1 day" loading="lazy">
+                <figcaption><span aria-hidden="true">02</span>Pantry, soonest first</figcaption>
+              </figure></li>
+              <li><figure>
+                <img src="assets/projects/pantry-pilot-deck.webp" width="448" height="855" alt="Swipe deck of suggested meals: Easy Spanish chicken from TheMealDB, with chips for the pantry items it uses and the days each has left" loading="lazy">
+                <figcaption><span aria-hidden="true">03</span>Swipe to pick meals</figcaption>
+              </figure></li>
+              <li><figure>
+                <img src="assets/projects/pantry-pilot-plan.webp" width="448" height="855" alt="This week's plan: six meals, starting with Easy Spanish chicken for tonight's dinner" loading="lazy">
+                <figcaption><span aria-hidden="true">04</span>The week, planned</figcaption>
+              </figure></li>
+            </ol>
+          </div>
           <div class="card-head">
             <h3>Pantry Pilot</h3>
-            <p class="card-about">Team project, COMP 4989. In progress; the repository is private.</p>
-            <p class="when">Oct 2026 to present</p>
-            <p class="stat">
-              <span class="stat-num">17% <span class="arrow" aria-hidden="true">→</span><span class="visually-hidden"> to </span> 83%</span>
-              <span class="stat-label">correct product matches on unseen real receipts after adding synthetic training data</span>
-            </p>
+            <p class="card-about">Team of 4, COMP 4989 (AI agents)</p>
+            <p class="when">Oct to Dec 2026</p>
+            <p class="card-summary">A phone app that turns a photo of a grocery receipt into a pantry with best-before dates, then plans a week of meals around what expires first. An LLM drafts the plan; a plain-Python critic checks every ingredient, allergen and diet before anyone sees it.</p>
           </div>
-          <ul class="points">
-            <li>Built a Python pipeline that turns a photo of a grocery receipt into a pantry with best-before estimates: a fine-tuned Donut vision model reads each line, then code decodes item codes into barcodes, looks them up in Open Food Facts and estimates shelf life from USDA FoodKeeper data.</li>
-            <li>Wrote a synthetic receipt generator (thermal-print layouts with curl, tilt, fading, blur and lighting effects); adding 400 generated receipts to training raised correct product matches on unseen real receipts from 17% to 83%.</li>
-            <li>Fine-tuned the Donut reader with Hugging Face Transformers on a single 11 GB GPU.</li>
-          </ul>
+          <div class="slip-wrap">
+            <div class="slip">
+              <p class="slip-head">Pantry Pilot<br>Results on unseen receipts</p>
+              <dl>
+                <div><dt>Items read, 21 real receipts</dt><dd>96%</dd></div>
+                <div><dt>Food usable end to end</dt><dd>80%</dd></div>
+                <div><dt>Long receipts, read in tiles</dt><dd>14<span aria-hidden="true">→</span><span class="visually-hidden"> to </span>82%</dd></div>
+                <div><dt>Expiring food planned</dt><dd>94%</dd></div>
+                <div><dt>Tests, all offline</dt><dd>1,065</dd></div>
+              </dl>
+              <p class="slip-total">
+                <span class="slip-total-label">Total: right product found, synthetic receipts added</span>
+                <span class="slip-total-num">17% <span class="arrow" aria-hidden="true">→</span><span class="visually-hidden"> to </span> 83%</span>
+              </p>
+              <p class="slip-foot">Thank you for scanning</p>
+            </div>
+          </div>
+          <div class="feature-detail">
+            <ul class="points">
+              <li>Fine-tuned a Donut vision model with Hugging Face Transformers on one 11 GB GPU to read every item line on a receipt; reading tall receipts in half-overlapping tiles raised usable food items on long receipts from 14% to 82% with no retraining.</li>
+              <li>Wrote a synthetic receipt generator (Walmart Canada layouts with real company prefixes, then curl, tilt, fading and blur); adding 400 generated receipts to 31 real ones raised correct product matches on unseen receipts from 17% to 83%.</li>
+              <li>Built the FastAPI path from receipt to pantry: rebuilds printed item codes into barcodes, looks them up in Open Food Facts, names the rest with one LLM call after scrubbing card numbers, and estimates best-before dates from USDA FoodKeeper data.</li>
+              <li>Built the scan flow in the React PWA (crop the photo, read it in the background, confirm flagged lines), plus Supabase login with per-user pantries and allergy and diet onboarding.</li>
+            </ul>
+            <figure class="feature-figure">
+              <img src="assets/projects/pantry-pilot-synthetic.webp" width="1600" height="720" alt="Five generated Walmart-style receipts side by side: short and long, straight and tilted, photographed on dark and wooden desks" loading="lazy">
+              <figcaption>Five receipts from the generator. None of these purchases happened: the layout, codes and prices are generated, then the print is curled, faded and blurred.</figcaption>
+            </figure>
+          </div>
           <ul class="tags" aria-label="Technologies">
-            <li>Python</li><li>Hugging Face Transformers</li><li>Donut</li><li>synthetic data</li>
+            <li>Python</li><li>Hugging Face Transformers</li><li>Donut</li><li>FastAPI</li><li>LangGraph</li><li>React PWA</li><li>Supabase</li>
           </ul>
+          <p class="actions">
+            <a class="text-link" href="https://github.com/snoopryees/pantry-pilot-4989"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
+            <a class="text-link" href="https://docs.google.com/document/d/1ejhS-bSDPKT8pp_XgzOSiGH4r7CX4AlZitEFyliiQCI/edit?usp=sharing"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Paper (IEEE format)</a>
+          </p>
         </article>
 
         <article class="card card-wide reveal">
@@ -264,11 +318,11 @@
         </div>
         <div>
           <dt>AI/ML</dt>
-          <dd>model fine-tuning (Hugging Face Transformers), synthetic data generation, LLM integration (Gemini API), game AI, minimax and alpha-beta search</dd>
+          <dd>model fine-tuning (Hugging Face Transformers), document understanding (Donut), synthetic data generation, LLM agents (LangGraph) and integration (Gemini API), game AI, minimax and alpha-beta search</dd>
         </div>
         <div>
           <dt>Web</dt>
-          <dd>React, Node.js, Express, MongoDB, progressive web apps, HTML, CSS, responsive design</dd>
+          <dd>React, Node.js, Express, FastAPI, MongoDB, Supabase (Postgres), progressive web apps, HTML, CSS, responsive design</dd>
         </div>
         <div>
           <dt>UX/UI design</dt>
@@ -358,6 +412,21 @@
         }).observe(play);
       }
 
+      // Featured talk: one press on the poster plays it with sound; native controls take over after.
+      // Without script the video keeps its own controls and the overlay stays hidden.
+      document.querySelectorAll(".feature-video").forEach(function (box) {
+        var video = box.querySelector("video");
+        var start = box.querySelector(".feature-play");
+        video.controls = false;
+        start.hidden = false;
+        start.addEventListener("click", function () {
+          start.hidden = true;
+          video.controls = true;
+          video.focus();
+          video.play().catch(function () {});
+        });
+      });
+
       // Copy email: icon crossfades to a check, label confirms, then it resets.
       document.querySelectorAll(".copy").forEach(function (button) {
         var label = button.querySelector(".copy-label");
@@ -382,6 +451,6 @@
       });
     })();
   </script>
-  <script src="hero.js?v=12" defer></script>
+  <script src="hero.js?v=13" defer></script>
 </body>
 </html>
