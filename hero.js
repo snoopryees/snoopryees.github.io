@@ -1,6 +1,9 @@
-/* Hero: the terminal field behind the name, and "Dodge the lasers", a small
-   bullet-hell game in the same characters, framed in them too. Everything here is built by script,
-   so without JS the hero is plain ink. Colours and the mono face come from tokens.css. */
+/* Hero: the first screen is the arena. A terminal field drifts across all of it, and
+   "Dodge the lasers", a small bullet-hell game in the same characters on the same grid,
+   runs over the whole screen. At rest the demo keeps clear of the name and the text;
+   once someone presses Play the text dims and the lasers cross where it stood.
+   Everything here is built by script, so without JS the hero is plain ink.
+   Colours and the mono face come from tokens.css. */
 (function () {
   "use strict";
 
@@ -16,6 +19,9 @@
     accent: tok("--color-accent")
   };
   var MONO = tok("--font-mono");
+
+  // One terminal grid for the field and the game, so their characters line up.
+  var CW = 10, CH = 17, FONT = "13px ";
 
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function ramp(x, a, b) { return clamp((x - a) / (b - a), 0, 1); }
@@ -39,16 +45,37 @@
     heroVisible = true;
   }
 
-  /* ---------- The field: drifting characters on the hero's empty right side ---------- */
+  // The calm areas: the name, the statement and the buttons, in hero pixels.
+  // The field fades out around them and the demo never draws inside them.
+  var calm = [];
+  function measureCalm() {
+    var hr = hero.getBoundingClientRect();
+    calm = [];
+    document.querySelectorAll(".site-nav a, .hero-copy h1 .word, .hero-statement, .hero-copy .actions, .dodge-hud, .dodge-overlay:not([hidden])").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.width) return;
+      calm.push({ l: r.left - hr.left - 12, r: r.right - hr.left + 12, t: r.top - hr.top - 8, b: r.bottom - hr.top + 8 });
+    });
+  }
+  function calmDistance(x, y) {
+    var d = Infinity;
+    for (var n = 0; n < calm.length; n++) {
+      var c = calm[n];
+      var dx = Math.max(c.l - x, 0, x - c.r), dy = Math.max(c.t - y, 0, y - c.b);
+      d = Math.min(d, Math.hypot(dx, dy));
+    }
+    return d;
+  }
 
-  var box = null;      // the game's box, once built; the field frames it and stops at its edge
+  /* ---------- The field: drifting characters across the whole screen ---------- */
+
   var field = { refresh: function () {} };
 
   (function () {
     var canvas = document.createElement("canvas");
     var ctx = canvas.getContext("2d");
-    var RAMP = " .,:-=+*#", CW = 10, CH = 17;
-    var w = 0, h = 0, dpr = 1, cols = 0, rows = 0, outline = null;
+    var RAMP = " .,:-=+*#";
+    var w = 0, h = 0, dpr = 1, cols = 0, rows = 0, weight = [];
     var raf = 0, last = 0, t0 = performance.now(), elapsed = 0, wasRunning = false;
 
     canvas.className = "hero-field";
@@ -63,52 +90,38 @@
       canvas.height = Math.round(h * dpr);
       cols = Math.ceil(w / CW);
       rows = Math.ceil(h / CH);
-      // The game box on the field's grid: its edge cells carry the frame
-      outline = null;
-      if (box) {
-        var hr = hero.getBoundingClientRect(), br = box.getBoundingClientRect();
-        outline = {
-          l: Math.floor((br.left - hr.left) / CW),
-          r: Math.ceil((br.right - hr.left) / CW) - 1,
-          t: Math.floor((br.top - hr.top) / CH),
-          b: Math.ceil((br.bottom - hr.top) / CH) - 1
-        };
+      measureCalm();
+      // Per-cell strength: quiet near the text and under the nav, fullest far from them,
+      // softer toward the foot.
+      var navFoot = 0;
+      var nav = document.querySelector(".site-header");
+      if (nav) navFoot = nav.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
+      var reach = clamp(w * 0.16, 60, 220); // how far from the text the field takes to reach full strength
+      weight = new Float32Array(cols * rows);
+      for (var r = 0; r < rows; r++) {
+        for (var q = 0; q < cols; q++) {
+          var x = q * CW + CW / 2, y = r * CH + CH / 2;
+          weight[r * cols + q] = ramp(calmDistance(x, y), 16, reach) * ramp(y, navFoot, navFoot + 64) * (1 - 0.5 * ramp(y / h, 0.6, 1));
+        }
       }
     }
 
     function draw(t) {
-      var narrow = w < 640;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      ctx.font = "13px " + MONO;
+      ctx.font = FONT + MONO;
       ctx.textBaseline = "top";
       ctx.fillStyle = COLOR.glyph;
       for (var r = 0; r < rows; r++) {
         for (var q = 0; q < cols; q++) {
-          if (outline && q >= outline.l && q <= outline.r && r >= outline.t && r <= outline.b) continue;
-          var u = q / cols, v = r / rows;
-          // Strongest on the empty right; never behind the paragraph or the buttons.
-          var m = narrow ? ramp(u, 0.3, 0.8) * (1 - ramp(v, 0.2, 0.34)) : ramp(u, 0.45, 0.85);
+          var m = weight[r * cols + q];
           if (m <= 0) continue;
           var n = Math.sin(q * 0.21 + t * 0.32) + Math.sin(r * 0.29 - t * 0.23) + Math.sin((q + r) * 0.11 + t * 0.17);
           var val = (n + 3) / 6 * m;
           var i = Math.min(RAMP.length - 1, Math.floor(val * RAMP.length));
           if (i <= 0) continue;
-          ctx.globalAlpha = 0.08 + val * 0.26;
+          ctx.globalAlpha = 0.09 + val * 0.3;
           ctx.fillText(RAMP[i], q * CW, r * CH);
-        }
-      }
-      // The frame, in the field's own characters
-      if (outline) {
-        ctx.globalAlpha = 0.5;
-        for (var c = outline.l; c <= outline.r; c++) {
-          var edge = c === outline.l || c === outline.r ? "+" : "-";
-          ctx.fillText(edge, c * CW, outline.t * CH);
-          ctx.fillText(edge, c * CW, outline.b * CH);
-        }
-        for (var s = outline.t + 1; s < outline.b; s++) {
-          ctx.fillText("|", outline.l * CW, s * CH);
-          ctx.fillText("|", outline.r * CW, s * CH);
         }
       }
       ctx.globalAlpha = 1;
@@ -136,28 +149,27 @@
     draw(reduceMotion ? 6 : 0);
     field.refresh = function () { size(); draw(now()); };
     ambientListeners.push(sync);
-    if ("ResizeObserver" in window) {
-      new ResizeObserver(function () { size(); draw(now()); }).observe(hero);
-    }
   })();
 
   /* ---------- Dodge the lasers ---------- */
 
-  box = document.createElement("div");
+  var box = document.createElement("div");
   box.className = "dodge";
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Dodge the lasers, a small game");
   box.innerHTML =
-    '<div class="dodge-hud">' +
-      '<span class="dodge-time">time 0.0s</span>' +
-      '<span class="dodge-best"></span>' +
-      '<button class="dodge-pause" type="button"></button>' +
-    "</div>" +
     '<div class="dodge-stage" tabindex="-1">' +
       '<canvas aria-hidden="true"></canvas>' +
+    "</div>" +
+    '<div class="container dodge-ui">' +
+      '<div class="dodge-hud">' +
+        '<span class="dodge-time">time 0.0s</span>' +
+        '<span class="dodge-best"></span>' +
+        '<button class="dodge-pause" type="button"></button>' +
+      "</div>" +
       '<div class="dodge-overlay">' +
         '<p class="dodge-hint"></p>' +
-        '<button class="button button-primary dodge-start" type="button"></button>' +
+        '<button class="button dodge-start" type="button"></button>' +
       "</div>" +
     "</div>" +
     '<p class="visually-hidden" role="status" aria-live="polite"></p>';
@@ -173,10 +185,10 @@
   var bestEl = box.querySelector(".dodge-best");
   var pauseBtn = box.querySelector(".dodge-pause");
   var statusEl = box.querySelector("[role=status]");
-  var statement = hero.querySelector(".hero-statement");
 
-  var CW = 8, CH = 14, SPEED = 230;
+  var BASE_SPEED = 230;
   var W = 0, H = 0, dpr = 1, cols = 0, rows = 0;
+  var scale = 1, speed = BASE_SPEED; // a bigger arena gets more hazards and a quicker player
   var mode = "attract"; // attract | play | paused | dead
   var P, hazards, clock, nextLaser, nextBullet, nextBurst, deadFor;
   var keys = {}, pointer = null, aiPick = 0, aiDir = [0, 0], hudTick = 0;
@@ -193,8 +205,30 @@
   function cellX(x) { return clamp(Math.floor(x / CW), 0, cols - 1); }
   function cellY(y) { return clamp(Math.floor(y / CH), 0, rows - 1); }
 
+  // Where a new player starts: a round starts in the middle; the demo starts
+  // on the cell farthest from the text, off the walls.
+  function home() {
+    if (mode !== "attract") return { x: Math.floor(cols / 2) * CW + CW / 2, y: Math.floor(rows / 2) * CH + CH / 2 };
+    // Under 60rem the text sits on top and the arena opens below the buttons,
+    // so the demo starts in that strip, not in a margin beside the name.
+    var top = 3;
+    var actions = hero.querySelector(".hero-copy .actions");
+    if (actions && W < 960) {
+      top = Math.ceil((actions.getBoundingClientRect().bottom - hero.getBoundingClientRect().top) / CH) + 2;
+      if (top > rows - 6) top = 3;
+    }
+    var spot = null, far = -1;
+    for (var r = top; r < rows - 3; r += 2) {
+      for (var q = 3; q < cols - 3; q += 2) {
+        var x = q * CW + CW / 2, y = r * CH + CH / 2, d = calmDistance(x, y);
+        if (d > far) { far = d; spot = { x: x, y: y }; }
+      }
+    }
+    return spot || { x: W / 2, y: H / 2 };
+  }
+
   function reset() {
-    P = { x: Math.floor(cols / 2) * CW + CW / 2, y: Math.floor(rows / 2) * CH + CH / 2 };
+    P = home();
     hazards = [];
     clock = 0;
     nextLaser = 1.4;
@@ -208,7 +242,7 @@
   }
 
   function spawn(dt) {
-    var d = difficulty();
+    var d = difficulty(), s = Math.sqrt(scale);
     nextLaser -= dt;
     nextBullet -= dt;
     nextBurst -= dt;
@@ -218,7 +252,7 @@
       var idx = horiz ? Math.floor(Math.random() * rows) : Math.floor(Math.random() * cols);
       if (Math.random() < 0.45) idx = horiz ? cellY(P.y) : cellX(P.x); // some lasers hunt you
       hazards.push({ k: "laser", h: horiz, i: idx, t: 0, warn: Math.max(0.5, 0.95 - clock * 0.006), fire: 0.28 });
-      nextLaser = Math.max(0.3, 1.5 / d) * (0.7 + Math.random() * 0.6);
+      nextLaser = Math.max(0.3, 1.5 / d) * (0.7 + Math.random() * 0.6) / s;
     }
 
     if (nextBullet <= 0) {
@@ -228,9 +262,9 @@
       else if (edge === 2) { x = Math.random() * W; y = -CH; }
       else { x = Math.random() * W; y = H + CH; }
       var ax = P.x + (Math.random() - 0.5) * 90 - x, ay = P.y + (Math.random() - 0.5) * 70 - y;
-      var len = Math.hypot(ax, ay) || 1, sp = 75 + 28 * d;
+      var len = Math.hypot(ax, ay) || 1, sp = (75 + 28 * d) * Math.min(1.6, s);
       hazards.push({ k: "bullet", x: x, y: y, vx: ax / len * sp, vy: ay / len * sp, ch: "*" });
-      nextBullet = Math.max(0.07, 0.55 / d) * (0.6 + Math.random() * 0.8);
+      nextBullet = Math.max(0.07, 0.55 / d) * (0.6 + Math.random() * 0.8) / scale;
     }
 
     if (nextBurst <= 0) {
@@ -241,7 +275,7 @@
         tries++;
       } while (Math.hypot(bx - P.x, by - P.y) < 90 && tries < 12);
       hazards.push({ k: "burst", x: bx, y: by, t: 0, warn: 0.7, n: 10 + Math.floor(d * 2) });
-      nextBurst = Math.max(1.8, 5.5 / d) * (0.8 + Math.random() * 0.4);
+      nextBurst = Math.max(1.8, 5.5 / d) * (0.8 + Math.random() * 0.4) / s;
     }
   }
 
@@ -262,7 +296,7 @@
       } else if (h.k === "burst") {
         h.t += dt;
         if (h.t >= h.warn) {
-          var sp = 55 + 20 * difficulty(), off = Math.random() * Math.PI;
+          var sp = (55 + 20 * difficulty()) * Math.min(1.6, Math.sqrt(scale)), off = Math.random() * Math.PI;
           for (var b = 0; b < h.n; b++) {
             var a = off + (b / h.n) * Math.PI * 2;
             keep.push({ k: "bullet", x: h.x, y: h.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.75, ch: "o" });
@@ -282,8 +316,8 @@
   function moveBy(dx, dy, dt) {
     var len = Math.hypot(dx, dy);
     if (len > 1) { dx /= len; dy /= len; }
-    P.x = clamp(P.x + dx * SPEED * dt, CW / 2, W - CW / 2);
-    P.y = clamp(P.y + dy * SPEED * dt, CH / 2, H - CH / 2);
+    P.x = clamp(P.x + dx * speed * dt, CW / 2, W - CW / 2);
+    P.y = clamp(P.y + dy * speed * dt, CH / 2, H - CH / 2);
   }
 
   function playerInput() {
@@ -296,7 +330,8 @@
     return [x, y];
   }
 
-  // The demo player: looks a quarter second ahead and steps away from danger.
+  // The demo player: looks a quarter second ahead and steps away from danger,
+  // and keeps out from behind the text.
   function danger(x, y) {
     var cx = Math.floor(x / CW), cy = Math.floor(y / CH), score = 0;
     for (var n = 0; n < hazards.length; n++) {
@@ -312,8 +347,10 @@
         if (bd < 5) score += 3 / (bd + 1);
       }
     }
-    // Stay off the walls, where it gets cornered.
+    // Stay off the walls, where it gets cornered, and out of the text.
     score += Math.pow(Math.abs(x / W - 0.5) * 2, 4) * 3 + Math.pow(Math.abs(y / H - 0.5) * 2, 4) * 3;
+    var cd = calmDistance(x, y);
+    if (cd < 48) score += (48 - cd) * 0.6;
     return score;
   }
 
@@ -324,7 +361,7 @@
       var bestDir = [0, 0], bestScore = Infinity;
       for (var dx = -1; dx <= 1; dx++) {
         for (var dy = -1; dy <= 1; dy++) {
-          var s = danger(P.x + dx * SPEED * 0.25, P.y + dy * SPEED * 0.25) + Math.random() * 0.4;
+          var s = danger(P.x + dx * speed * 0.25, P.y + dy * speed * 0.25) + Math.random() * 0.4;
           if (s < bestScore) { bestScore = s; bestDir = [dx, dy]; }
         }
       }
@@ -352,37 +389,40 @@
   }
 
   function render() {
+    var demo = mode === "attract";
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
-    g.font = "12px " + MONO;
+    g.font = FONT + MONO;
     g.textBaseline = "top";
 
-    // Faint terminal dot grid
-    g.fillStyle = COLOR.muted;
-    g.globalAlpha = 0.14;
-    for (var r = 0; r < rows; r += 2) {
-      for (var c = r % 4 === 0 ? 0 : 1; c < cols; c += 2) g.fillText(".", c * CW, r * CH);
+    // While the demo runs, nothing is drawn behind the text.
+    g.save();
+    if (demo && calm.length) {
+      g.beginPath();
+      g.rect(0, 0, W, H);
+      calm.forEach(function (c) { g.rect(c.l, c.t, c.r - c.l, c.b - c.t); });
+      g.clip("evenodd");
     }
 
+    var dim = demo ? 0.6 : 1;
+    g.fillStyle = COLOR.glyph;
     for (var n = 0; n < hazards.length; n++) {
       var h = hazards[n];
       if (h.k === "laser") {
         var firing = h.t >= h.warn;
-        g.fillStyle = COLOR.glyph;
-        g.globalAlpha = firing ? 1 : (Math.floor(h.t * 12) % 2 ? 0.55 : 0.22);
+        g.globalAlpha = dim * (firing ? 1 : (Math.floor(h.t * 12) % 2 ? 0.55 : 0.22));
         var ch = firing ? (h.h ? "=" : "|") : (h.h ? "-" : ":");
         if (h.h) { for (var q = 0; q < cols; q++) g.fillText(ch, q * CW, h.i * CH); }
         else { for (var s = 0; s < rows; s++) g.fillText(ch, h.i * CW, s * CH); }
       } else if (h.k === "burst") {
-        g.fillStyle = COLOR.glyph;
-        g.globalAlpha = Math.floor(h.t * 12) % 2 ? 0.9 : 0.35;
+        g.globalAlpha = dim * (Math.floor(h.t * 12) % 2 ? 0.9 : 0.35);
         g.fillText("+", Math.floor(h.x / CW) * CW, Math.floor(h.y / CH) * CH);
       } else {
-        g.fillStyle = COLOR.glyph;
-        g.globalAlpha = 0.95;
+        g.globalAlpha = dim * 0.95;
         g.fillText(h.ch, Math.floor(h.x / CW) * CW, Math.floor(h.y / CH) * CH);
       }
     }
+    g.restore();
 
     g.globalAlpha = 1;
     g.fillStyle = COLOR.accent;
@@ -405,8 +445,14 @@
 
   function syncPause() {
     if (mode === "play") pauseBtn.textContent = "Pause";
-    else pauseBtn.textContent = ambientOn ? "Pause" : "Resume";
+    else pauseBtn.textContent = ambientOn ? "Pause" : "Animate";
     pauseBtn.setAttribute("aria-label", mode === "play" ? "Pause the game" : (ambientOn ? "Pause the background animation" : "Resume the background animation"));
+  }
+
+  // The text steps back while a round is on, and comes back for the overlay.
+  function setPlaying(on) {
+    box.classList.toggle("is-playing", on);
+    hero.classList.toggle("is-playing", on);
   }
 
   function running() {
@@ -438,12 +484,12 @@
   }
 
   function start() {
+    mode = "play";
     reset();
     keys = {};
     pointer = null;
-    mode = "play";
     overlay.hidden = true;
-    box.classList.add("is-playing");
+    setPlaying(true);
     statusEl.textContent = "Game started. Use the arrow keys or WASD.";
     stage.focus({ preventScroll: true });
     syncPause();
@@ -456,15 +502,15 @@
     mode = "paused";
     keys = {};
     pointer = null;
-    box.classList.remove("is-playing");
-    showOverlay("Paused", "At " + clock.toFixed(1) + "s so far", "Resume");
+    setPlaying(false);
+    showOverlay("Paused", "At " + clock.toFixed(1) + "s so far", "Continue");
     syncPause();
   }
 
   function resume() {
     mode = "play";
     overlay.hidden = true;
-    box.classList.add("is-playing");
+    setPlaying(true);
     stage.focus({ preventScroll: true });
     syncPause();
     kick();
@@ -474,7 +520,7 @@
     mode = "dead";
     keys = {};
     pointer = null;
-    box.classList.remove("is-playing");
+    setPlaying(false);
     var record = clock > best;
     if (record) { best = clock; saveBest(best); }
     render();
@@ -488,10 +534,32 @@
     syncPause();
   }
 
+  // With the motion paused (or reduced) the demo still shows a moment of play:
+  // run it a few seconds ahead, to a frame with a laser firing and shots in the air.
+  function holdFrame() {
+    var dt = 1 / 30;
+    for (var t = 0; t < 8; t += dt) {
+      if (deadFor > 0) { deadFor -= dt; if (deadFor <= 0) reset(); continue; }
+      step(dt);
+      if (t < 2.5) continue;
+      // Count only what the frame will show: on the canvas and outside the text.
+      var firing = 0, shots = 0;
+      hazards.forEach(function (h) {
+        if (h.k === "laser" && h.t >= h.warn) firing++;
+        if (h.k === "bullet" && h.x >= 0 && h.x < W && h.y >= 0 && h.y < H && calmDistance(h.x, h.y) > 0) shots++;
+      });
+      if (firing && shots >= 5 && !deadFor) return;
+    }
+  }
+
+  // The hint speaks to the device in hand.
+  var HINT = window.matchMedia("(pointer: coarse)").matches ? "Drag to move" : "Arrows or WASD to move";
+
   function toAttract() {
     mode = "attract";
     reset();
-    showOverlay("Dodge the lasers", "Arrows or WASD, or drag on a phone", "Play");
+    if (!ambientOn) holdFrame();
+    showOverlay("Dodge the lasers", HINT, "Play");
     syncPause();
     render();
     hud(true);
@@ -566,8 +634,10 @@
     cv.height = Math.round(H * dpr);
     cols = Math.max(8, Math.floor(W / CW));
     rows = Math.max(6, Math.floor(H / CH));
-    // Beside the text on wide screens: the box starts level with the statement.
-    hero.style.setProperty("--dodge-top", statement ? statement.offsetTop + "px" : "auto");
+    // The original box was about 100,000 square pixels; the whole screen gets
+    // proportionally more traffic, on a square-root curve so it stays playable.
+    scale = clamp(Math.sqrt((W * H) / 100000), 1, 3.2);
+    speed = BASE_SPEED * Math.min(1.6, Math.sqrt(scale));
     if (P) {
       P.x = clamp(P.x, CW / 2, W - CW / 2);
       P.y = clamp(P.y, CH / 2, H - CH / 2);
@@ -582,8 +652,9 @@
       size();
       if (mode !== "play") render();
     });
-    ro.observe(stage);
     ro.observe(hero);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size(); render(); });
+  // The hero's text settles in over 0.8s; measure the calm areas again once it has landed.
+  setTimeout(function () { size(); if (mode !== "play") render(); }, 900);
 })();

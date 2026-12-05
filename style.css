@@ -1,16 +1,18 @@
-/* Hallmark · shape: kept · genre: editorial · theme: brand · redesign: restyle
- * paper: oklch(92.7% 0.015 81) · accent: oklch(78.7% 0.113 351) · display: Bricolage Grotesque · body: Instrument Sans · hero: kept · nav: kept · footer: kept · signature: the two games pinned on an ink screen while the cream sheet slides over them, a terminal field drifting behind the name
- * axes: light/grotesk-heavy/chromatic-pink · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the layout stays by request, so the ink opening screen, the ink close and the section head scale carry the change */
-/* Hallmark · answered F4 · each game tile's one action is its play button, and the resume download is the hero's; three filled controls, never two in one view */
-/* Hallmark · dismissed 23 · the mark is the brand's highlight behind two words of the statement, well under 5% of any viewport */
+/* Hallmark · shape: feature-stack · genre: editorial · theme: brand · redesign: full · draw: 76a226 · job: hire · copy: verbatim
+ * paper: oklch(92.7% 0.015 81) · accent: oklch(78.7% 0.113 351) · display: Bricolage Grotesque · body: Instrument Sans · hero: Poster, the whole first screen is the arena · nav: edge-aligned (swapped from masthead: the poster-size name already is the masthead) · footer: statement, the email set large as the closing line, the links beneath
+ * signature: the first screen is a playable arena, Dodge the lasers running behind the name until Play dims the text and hands the screen over · imagery: own screenshots, the team's talk, the receipt as a printed slip · axes: light/grotesk-heavy/chromatic-pink · posture: restrained · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5 · weakest: E and R, the receipt keeps its drop shadow and its mono print, two exceptions the page's other surfaces never take */
+/* Hallmark · answered F4 · three filled controls: the resume download in the hero, and each game's own Play button in its tile; never two in one view at 1440 */
+/* Hallmark · dismissed 23 · the mark is the brand's highlight behind three words of the statement, under 5% of the 1440 viewport */
 /* Hallmark · dismissed 41 · no text sits on the sakura fill but --color-ink at 9.9:1; --color-accent-ink is the brand's link rose on paper (5:1), never ink on the accent */
-/* Hallmark · waive 59 · the hero-to-Play seam is a band-rule hairline on one ink screen, every other gap is 120px or more · the 104px gap keeps the two game screenshots cresting the 1440 fold under the name */
-/* Hallmark · waive 39b · .dodge-pause is a text control inside the game's HUD at 32px, with a 44px hit area from its ::after · a 48px control would crowd the time and best readouts in the arena's header row */
-/* Hallmark · dismissed 59 · ten sections is the page as it stood; a restyle keeps every section, and merging any is a full redesign */
-/* Hallmark · reworded "Projects" to "Recent projects" · 54 names a bare category head; it now pairs with "Earlier projects" */
-/* Hallmark · finish-review: subagent · 7 findings · 5 resolved 1 partial 1 unresolved · gap: the hero's bare right side, a full-redesign question */
-/* Hallmark · feature: Pantry Pilot leads Recent projects with an ink stage (its talk, then four app screens) and its results printed as a till receipt, the page's second signature after the terminal field · the receipt's drop shadow is the one exception to --shadow-card: none, there to lift a paper object off paper · its play label is ink, not a fourth sakura fill */
+/* Hallmark · waive 38iii · one <mark>, on three words of the hero statement and nowhere else · the sakura highlight is the brand's own mark, carried over from the page before the redesign */
+/* Hallmark · waive 39b · .dodge-pause is a text control inside the game's HUD at 32px, with a 44px hit area from its ::after · a 48px control would crowd the time and best readouts */
+/* Hallmark · dropped the Play curtain (the cream sheet sliding over the games) · the feature stack's sticky panes are the page's one scroll pattern, and the games now sit after the projects */
+/* Hallmark · dropped earlier-projects, earlier-heading · the two earlier projects are the two playable games, so their class notes fold into each game's tile under a disclosure */
+/* Hallmark · dropped "Earlier projects" · the heading went with the section, merged into Play in your browser */
+/* Hallmark · moved the hero's facts paragraph to open Experience · the poster hero holds the name, one sentence and two actions */
+/* Hallmark · hero-review: fix · 5 findings · 5 resolved */
+/* Hallmark · finish-review: subagent · 6 findings · 5 resolved 1 partial · gap: at 375 the game's Play control sits just under the fold, below the arena strip that opens under the buttons · the Pantry Pilot build bullets stay unfolded beside the screens they explain */
 /* tokens.css and base.css load as <link>s before this file in index.html */
 
 /* Nathan Hong portfolio. Tokens live in tokens.css; base.css holds the shared floor. */
@@ -22,10 +24,9 @@ html {
   scrollbar-color: var(--color-ink) var(--color-paper);
 }
 
-/* The page ground is ink: the cream lives on one sheet that slides over the games */
 body {
-  background: var(--color-band);
-  color: var(--color-on-band);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 ::selection {
@@ -44,13 +45,15 @@ dd {
 }
 
 ul,
+ol,
 dl,
 dd,
 figure {
   margin: 0;
 }
 
-ul {
+ul,
+ol {
   padding: 0;
   list-style: none;
 }
@@ -71,24 +74,17 @@ a:hover {
   border-radius: 2px;
 }
 
-.wrap {
-  width: 100%;
-  max-width: var(--container);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
 .skip-link {
   position: absolute;
   left: var(--gutter);
-  top: -4rem;
-  z-index: var(--z-modal);
+  top: calc(-1 * var(--space-3xl));
+  z-index: var(--z-toast);
   padding: var(--space-xs) var(--space-sm);
   background: var(--color-accent);
   color: var(--color-ink);
 }
 
-.skip-link:focus {
+.skip-link:focus-visible {
   top: var(--space-xs);
   color: var(--color-ink);
 }
@@ -105,27 +101,47 @@ a:hover {
   stroke-linejoin: round;
 }
 
-/* Header: sentence-case links in the body face */
+/* The ink surfaces: the hero, the games and the close. Text and the focus ring swap with them. */
+.site-header,
+.hero,
+.section-play,
+.section-contact,
+.site-footer {
+  --color-focus: var(--color-accent);
+  background-color: var(--color-band);
+  color: var(--color-on-band);
+}
+
+/* Nav: one line over the hero, sections at the left edge, the way out at the right */
+
+.site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-raised);
+  background-color: transparent;
+}
 
 .site-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-lg);
-  padding-block: var(--space-xs);
-  font-size: var(--text-md);
-  font-weight: 600;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 72px;
 }
 
-@media (max-width: 30rem) {
-  .site-nav {
-    column-gap: var(--space-sm);
-  }
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
 }
 
 .site-nav a {
+  display: inline-block;
   padding-block: var(--space-sm);
   color: var(--color-on-band);
+  font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .site-nav a:hover {
@@ -134,58 +150,157 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-/* Hero: the name at poster scale */
+@media (max-width: 40rem) {
+  .site-nav ul {
+    column-gap: var(--space-md);
+  }
+
+  .nav-sections li:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* Hero: a poster. The arena fills the screen; the name, one sentence and two actions rest low on the left */
 
 .hero {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(var(--space-xl), 5vw, var(--space-2xl)) var(--space-xl);
+  display: grid;
+  align-content: end;
+  min-height: 100svh;
+  padding-block: var(--space-3xl) var(--space-2xl);
+  overflow: clip;
 }
 
-/* The terminal field drawn by the inline script: behind the content, quiet at the edges */
 .hero-field {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, var(--color-ink) 82%, transparent);
-  mask-image: linear-gradient(90deg, var(--color-ink) 82%, transparent);
 }
 
-/* Dodge the lasers: built by hero.js. Under the buttons on narrow screens,
-   beside the text (level with the statement) on wide ones. No fill or border of
-   its own: the field draws a frame of + - | around it and stops at its edge. */
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+/* While a round is on, the text steps back and lets the arena have the screen */
+.hero.is-playing .hero-copy {
+  opacity: 0.14;
+  pointer-events: none;
+  transition-duration: var(--dur-long);
+}
+
+.hero h1 {
+  max-width: none;
+  font-size: clamp(3.5rem, 14vw, 13.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+}
+
+.hero h1 .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.08em 0.2em;
+  margin-block: -0.08em -0.2em;
+}
+
+.hero h1 .word > span {
+  display: inline-block;
+}
+
+/* On a phone the name stacks, one word a line, so it can be set twice as large */
+@media (max-width: 40rem) {
+  .hero h1 {
+    font-size: 26vw;
+  }
+
+  .hero h1 .word {
+    display: block;
+  }
+}
+
+.hero-statement {
+  max-width: 24ch;
+  margin-top: var(--space-xl);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1rem + 2vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* The brand's one sakura highlight */
+.hero-statement mark {
+  padding-inline: 0.12em;
+  margin-inline: -0.04em;
+  border-radius: 0.12em;
+  background: var(--color-accent);
+  color: var(--color-ink);
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Dodge the lasers, built by hero.js: the stage covers the hero, the HUD sits top right
+   under the nav and the overlay bottom right, both on the page's container */
+/* No z-index here, so the stage and the UI layer sit in the hero's own stack:
+   the arena under the text (1), the text (2), the HUD and overlay above both (3) */
 .dodge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dodge-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.dodge-stage:focus-visible {
+  outline-offset: -6px;
+}
+
+.dodge-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* While playing, a drag on the arena steers instead of scrolling the page */
+.dodge.is-playing .dodge-stage {
+  pointer-events: auto;
+}
+
+.dodge.is-playing canvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.dodge-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  height: 16rem;
-  margin-top: var(--space-xl);
-  padding: var(--space-md) var(--space-sm);
-  color: var(--color-on-band);
-}
-
-@media (min-width: 72rem) {
-  .dodge {
-    position: absolute;
-    top: var(--dodge-top, auto);
-    right: var(--gutter);
-    bottom: var(--space-xl);
-    width: min(24rem, 30%);
-    height: auto;
-    margin: 0;
-  }
+  padding-block: var(--space-3xl) var(--space-2xl);
 }
 
 .dodge-hud {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: var(--space-md);
-  padding-bottom: var(--space-2xs);
   color: var(--color-on-band-muted);
   font: var(--text-sm) / 1 var(--font-mono);
   font-variant-numeric: tabular-nums;
+  pointer-events: auto;
 }
 
 .dodge-time {
@@ -195,7 +310,6 @@ a:hover {
 .dodge-pause {
   position: relative;
   min-height: 32px;
-  margin-left: auto;
   padding: 0 var(--space-2xs);
   border: 0;
   background: transparent;
@@ -220,38 +334,20 @@ a:hover {
   transition-duration: var(--dur-short);
 }
 
-.dodge-stage {
-  position: relative;
-  min-height: 0;
+.dodge-pause:active {
+  color: var(--color-accent);
 }
 
-.dodge-stage:focus-visible {
-  outline-offset: -3px;
-}
-
-.dodge-stage canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* While playing, a drag on the arena steers instead of scrolling the page */
-.dodge.is-playing canvas {
-  touch-action: none;
-  cursor: crosshair;
-}
-
-/* One line at the bottom, so the demo stays in view above it */
 .dodge-overlay {
-  position: absolute;
-  inset: auto 0 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-md);
-  padding-top: var(--space-lg);
-  background: linear-gradient(transparent, color-mix(in oklab, var(--color-band) 88%, transparent) 45%);
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: end;
+  justify-self: end;
+  gap: var(--space-sm);
+  max-width: 18rem;
+  text-align: right;
+  pointer-events: auto;
 }
 
 .dodge-hint {
@@ -259,65 +355,34 @@ a:hover {
   font-size: var(--text-sm);
 }
 
-.dodge .button {
-  min-height: 44px;
-  padding: 0 var(--space-md);
-}
+/* Under 60rem the name comes first: the text sits at the top and the arena opens
+   below the buttons, the HUD and the Play control along its foot */
+@media (max-width: 60rem) {
+  .hero {
+    align-content: start;
+    padding-bottom: calc(var(--space-4xl) * 2 + var(--space-2xl));
+  }
 
-/* The one rule on the dark opening screen: name above, games below */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: var(--color-band-rule);
-}
+  .dodge-ui {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    row-gap: var(--space-sm);
+    padding-top: 0;
+    padding-bottom: var(--space-lg);
+  }
 
-.hero h1 {
-  max-width: none;
-  font-size: clamp(3.5rem, 15vw, 11rem);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-}
+  .dodge-hud {
+    grid-row: 2;
+  }
 
-.hero h1 .word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-block: 0.08em 0.2em;
-  margin-block: -0.08em -0.2em;
-}
-
-.hero h1 .word > span {
-  display: inline-block;
-}
-
-.hero-statement {
-  max-width: 26ch;
-  margin-top: var(--space-xl);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.6rem, 4vw, 2.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-/* The brand's one sakura highlight */
-.hero-statement mark {
-  padding-inline: 0.12em;
-  margin-inline: -0.04em;
-  border-radius: 0.12em;
-  background: var(--color-accent);
-  color: var(--color-ink);
-  white-space: nowrap;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-.hero-facts {
-  max-width: 50ch;
-  margin-top: var(--space-md);
-  color: var(--color-on-band-muted);
+  .dodge-overlay {
+    grid-row: 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    justify-self: stretch;
+    max-width: none;
+    text-align: left;
+  }
 }
 
 /* Controls: squared, 48px, one press */
@@ -325,8 +390,13 @@ a:hover {
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-sm);
   margin-top: var(--space-lg);
+}
+
+.hero .actions {
+  margin-top: var(--space-xl);
 }
 
 .button {
@@ -385,6 +455,22 @@ a:hover {
   padding: 0 var(--space-md);
 }
 
+/* Outlined controls on ink */
+.hero .button:not(.button-primary),
+.section-play .button:not(.button-primary),
+.section-contact .button {
+  border-color: var(--color-on-band);
+  color: var(--color-on-band);
+}
+
+.hero .button:hover,
+.section-play .button:hover,
+.section-contact .button:hover {
+  border-color: var(--color-on-band);
+  background: var(--color-on-band);
+  color: var(--color-ink);
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -393,43 +479,27 @@ a:hover {
   font-weight: 600;
 }
 
-/* Sections: heading rail on the left, content on the right */
+/* Sections: each owns its paper and its block padding; the container owns the width */
 
 .section {
-  padding-block: calc(var(--section-gap-s) / 2 + var(--space-xs));
-  border-top: 1px solid var(--color-rule);
+  padding-block: var(--section-gap);
 }
 
+/* One scale: every section head at the display step, every item title
+   (a job, a project, a game) at the section step beneath it */
 .section h2 {
-  margin-bottom: var(--space-lg);
-  font-size: clamp(2rem, 1.2rem + 1.6vw, 2.75rem);
+  font-size: var(--text-display);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.job-head h3,
+.industry-text h3,
+.stack-pane h3,
+.play-tile h3 {
+  font-size: var(--text-section);
   line-height: 1.02;
   letter-spacing: -0.03em;
-}
-
-/* Seams: one pale rule between cream sections, a change of paper at the ink bands;
-   the section after a band needs no rule of its own */
-#experience {
-  border-top: 0;
-}
-
-#projects {
-  padding-top: calc(var(--section-gap) / 2 + var(--space-lg));
-}
-
-@media (min-width: 60rem) {
-  .section {
-    display: grid;
-    grid-template-columns: 17rem minmax(0, 1fr);
-    column-gap: var(--space-xl);
-    align-items: start;
-  }
-
-  .section h2 {
-    position: sticky;
-    top: var(--space-lg);
-    margin-bottom: 0;
-  }
 }
 
 h3 {
@@ -448,7 +518,6 @@ h3 {
 .points {
   display: grid;
   gap: var(--space-sm);
-  margin-top: var(--space-md);
   max-width: var(--measure);
 }
 
@@ -468,264 +537,6 @@ h3 {
   background: var(--color-accent-ink);
 }
 
-/* Ink bands: the nav, hero and games open on one launcher-dark screen;
-   Contact and the footer close on it */
-
-.site-header,
-.hero,
-#play,
-#contact,
-.site-footer {
-  --color-focus: var(--color-accent);
-  background-color: var(--color-band);
-  color: var(--color-on-band);
-  border-top: 0;
-  border-image: linear-gradient(var(--color-band), var(--color-band)) fill 0 / 0 / 0 100vmax;
-}
-
-#play {
-  padding-block: var(--space-2xl) var(--section-gap-s);
-}
-
-/* Curtain: Play pins at the top of the screen, or, when it is taller than the screen,
-   once its bottom meets the screen's bottom (the script measures --play-h); then the
-   cream sheet slides up over it. Without script, nothing pins. */
-.js #play {
-  position: sticky;
-  top: min(0px, calc(100svh - var(--play-h, 100svh)));
-}
-
-.sheet {
-  position: relative;
-  z-index: var(--z-raised);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  box-shadow: 0 -12px 32px color-mix(in oklab, var(--color-ink) 60%, transparent);
-}
-
-#contact {
-  position: relative;
-  z-index: var(--z-raised);
-}
-
-#play h2,
-#contact h2 {
-  color: var(--color-on-band);
-}
-
-.hero .button:not(.button-primary),
-#contact .button {
-  border-color: var(--color-on-band);
-  color: var(--color-on-band);
-}
-
-.hero .button:hover,
-#contact .button:hover,
-#play .button-primary:hover {
-  border-color: var(--color-on-band);
-  background: var(--color-on-band);
-  color: var(--color-ink);
-}
-
-/* Play strip: the two browser-playable games */
-
-.play-tiles {
-  display: grid;
-  gap: var(--space-lg);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-}
-
-.play-tile {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-band-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-band-2);
-  color: var(--color-on-band);
-  transition: border-color calc(var(--dur-short) * 0.7) var(--ease-out);
-}
-
-.play-tile:has(a:hover) {
-  border-color: var(--color-accent);
-  transition-duration: var(--dur-short);
-}
-
-.play-tile .media {
-  display: block;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-bottom: 1px solid var(--color-band-rule);
-  background: var(--color-band);
-}
-
-.play-tile .media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.pixel {
-  image-rendering: pixelated;
-}
-
-.play-tile-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: var(--space-lg);
-}
-
-.play-tile h3 {
-  color: var(--color-on-band);
-}
-
-.play-tile p {
-  margin-top: var(--space-xs);
-  color: var(--color-on-band-muted);
-}
-
-.play-tile .actions {
-  margin-top: auto;
-  padding-top: var(--space-lg);
-}
-
-/* Experience */
-
-.job-media {
-  max-width: var(--measure);
-  margin-top: var(--space-lg);
-  overflow: hidden;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.job-media img {
-  width: 100%;
-  height: auto;
-}
-
-.job-role {
-  margin-top: var(--space-2xs);
-  font-weight: 600;
-}
-
-.job-summary {
-  max-width: var(--measure);
-  margin-top: var(--space-md);
-}
-
-.job-env {
-  max-width: var(--measure);
-  margin-top: var(--space-md);
-  color: var(--color-muted);
-}
-
-.job-env strong {
-  color: var(--color-ink);
-  font-weight: 600;
-}
-
-/* Project cards */
-
-.cards {
-  display: grid;
-  gap: var(--space-lg);
-}
-
-.card {
-  --pad: var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  padding: var(--pad);
-  background: var(--color-paper-2);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-}
-
-/* Media bleeds to the card edge, so its top corners share the card's radius
-   (inner radius = outer radius - border) and its bottom corners are square. */
-.card-media {
-  margin: calc(var(--pad) * -1) calc(var(--pad) * -1) var(--pad);
-  overflow: hidden;
-  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
-  border-bottom: 1px solid var(--color-rule);
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.card-media img,
-.card-media video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: top;
-}
-
-/* One large shot plus two stacked: all 16:9, so the 2:1 split lines up exactly */
-.card-gallery {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-3xs);
-}
-
-.card-gallery img:first-child {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 46rem) {
-  .card-gallery {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .card-gallery img:first-child {
-    grid-column: auto;
-    grid-row: 1 / 3;
-    height: 100%;
-  }
-}
-
-.card-about {
-  margin-top: var(--space-xs);
-  font-weight: 600;
-}
-
-.card .points {
-  line-height: 1.55;
-}
-
-/* The one number each project is proudest of */
-.stat {
-  display: grid;
-  gap: var(--space-2xs);
-  margin-top: var(--space-lg);
-}
-
-.stat-num {
-  white-space: nowrap;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--text-3xl);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-num .arrow {
-  color: var(--color-accent-ink);
-}
-
-.stat-label {
-  max-width: 28ch;
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: 1.4;
-}
-
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -742,70 +553,279 @@ h3 {
   font-weight: 600;
 }
 
-.card .actions {
-  margin-top: auto;
-  padding-top: var(--space-lg);
+/* A screenshot's frame: the card radius and a faint inset keyline */
+.shot img,
+.feature-video {
+  border-radius: var(--radius-card);
+  outline: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  outline-offset: -1px;
 }
 
-@media (min-width: 46rem) {
-  .card-wide {
-    --pad: var(--space-xl);
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      "media media"
-      "head points"
-      "tags points"
-      "actions points";
-    column-gap: var(--space-xl);
-  }
-
-  .card-wide .card-media {
-    grid-area: media;
-  }
-
-  .card-wide .card-head {
-    grid-area: head;
-  }
-
-  .card-wide h3 {
-    font-size: var(--text-2xl);
-    letter-spacing: -0.025em;
-  }
-
-  .card-wide .points {
-    grid-area: points;
-    align-content: start;
-    margin-top: var(--space-2xs);
-  }
-
-  .card-wide .tags {
-    grid-area: tags;
-  }
-
-  .card-wide .actions {
-    grid-area: actions;
-    align-self: end;
-  }
+.shot figcaption {
+  margin-top: var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  max-width: 60ch;
 }
 
-/* Pantry Pilot, the featured project: one ink stage above the card (the talk, then
-   four app screens) and its results printed as a till receipt */
+.job-role,
+.card-about,
+.school-where {
+  margin-top: var(--space-xs);
+  font-weight: 600;
+}
 
-.feature-stage {
-  --color-focus: var(--color-accent);
+.job-env {
+  max-width: var(--measure);
+  color: var(--color-muted);
+}
+
+.job-env strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Experience: the head and the lead split across the row, then the job as a statement */
+
+.section-experience {
+  padding-block: var(--section-gap-l) var(--section-gap-s);
+}
+
+.head-split {
   display: grid;
   gap: var(--space-lg);
-  padding-bottom: var(--space-lg);
+  margin-bottom: var(--space-2xl);
 }
+
+.head-split .lead {
+  max-width: 52ch;
+  color: var(--color-ink-2);
+}
+
+.job {
+  display: grid;
+  gap: var(--space-lg) var(--gap-columns);
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--color-rule);
+}
+
+.job-summary {
+  max-width: var(--measure);
+}
+
+.job .job-summary {
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-display-s);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.points-two,
+.job-points {
+  max-width: none;
+}
+
+.job-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-rule);
+}
+
+.job-foot .actions {
+  margin-top: 0;
+}
+
+@media (min-width: 60rem) {
+  .head-split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap-columns);
+    align-items: end;
+  }
+
+  .head-split h2 {
+    grid-column: 1 / 6;
+  }
+
+  .head-split .lead {
+    grid-column: 7 / 13;
+  }
+
+  .job {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .job-head {
+    grid-column: 1 / 5;
+    grid-row: 1 / 4;
+  }
+
+  .job > :not(.job-head) {
+    grid-column: 5 / 13;
+  }
+
+  .points-two,
+  .job-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap-columns);
+  }
+}
+
+/* Industry project: a split, the text on five columns beside the screens on seven */
+
+.section-industry {
+  padding-block: var(--section-gap-s) var(--section-gap);
+}
+
+.section-industry h2 {
+  margin-bottom: var(--space-2xl);
+}
+
+.industry {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.industry-text .job-summary {
+  margin-top: var(--space-md);
+}
+
+.industry-text .points {
+  margin-top: var(--space-md);
+}
+
+.industry-text .job-env {
+  margin-top: var(--space-md);
+}
+
+.industry-media img {
+  width: 100%;
+}
+
+@media (min-width: 60rem) {
+  .industry {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-2xl);
+    align-items: center;
+  }
+}
+
+/* Recent projects: a feature stack. Each project's facts hold still in a pane
+   while its screens scroll past on the other side. */
+
+.section-projects {
+  padding-block: var(--section-gap) var(--section-gap-s);
+  border-top: 1px solid var(--color-rule);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-xl);
+  padding-block: var(--space-3xl);
+}
+
+.stack + .stack {
+  border-top: 1px solid var(--color-rule);
+}
+
+.stack:last-child {
+  padding-bottom: 0;
+}
+
+.card-summary {
+  max-width: var(--measure);
+  margin-top: var(--space-md);
+}
+
+.stack-captures {
+  display: grid;
+  gap: var(--space-3xl);
+}
+
+.capture {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: start;
+}
+
+.capture img {
+  width: 100%;
+}
+
+.capture-note {
+  max-width: 60ch;
+  color: var(--color-ink-2);
+}
+
+@media (min-width: 60rem) {
+  .stack {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .stack-pane {
+    position: sticky;
+    top: var(--space-2xl);
+  }
+
+  /* Neighbours change side and ratio */
+  .stack-mirror {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .stack-mirror .stack-pane {
+    order: 2;
+  }
+
+  .stack-narrow {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+
+/* The stat Abalone is proudest of */
+.stat {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xl);
+}
+
+.stat-num {
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-display-s);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  max-width: 28ch;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* Pantry Pilot's talk: the whole poster is the play target */
 
 .feature-video {
   position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
 }
 
-/* The whole poster is the play target; the label sits bottom right, clear of the title */
+.feature-video video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
 .feature-play {
   position: absolute;
   inset: 0;
@@ -858,23 +878,23 @@ h3 {
   color: var(--color-ink);
 }
 
+.feature-play:active .feature-play-label {
+  transform: translateY(1px);
+}
+
 /* Four screens: a swipeable row on phones, a staggered row of four from 46rem */
 .feature-screens {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(9.5rem, 1fr);
   gap: var(--space-md);
-  margin: 0;
-  padding: 0 var(--space-lg) var(--space-2xs);
-  list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--space-lg);
-  scrollbar-color: var(--color-band-rule) transparent;
+  scrollbar-color: var(--color-rule) transparent;
 }
 
 .feature-screens:focus-visible {
-  outline-offset: -3px;
+  outline-offset: 4px;
 }
 
 .feature-screens li {
@@ -886,70 +906,50 @@ h3 {
   gap: var(--space-xs);
 }
 
-.feature-stage .feature-screens img {
+.feature-screens img {
   aspect-ratio: 448 / 855;
-  border: 1px solid var(--color-band-rule);
+  border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
 }
 
 .feature-screens figcaption {
   display: flex;
   gap: var(--space-xs);
-  color: var(--color-on-band-muted);
+  color: var(--color-muted);
   font-size: var(--text-sm);
   line-height: 1.3;
 }
 
 .feature-screens figcaption span {
-  color: var(--color-accent);
-  font-family: var(--font-mono);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (min-width: 46rem) {
-  .feature-stage {
-    padding-bottom: var(--space-xl);
-  }
-
   .feature-screens {
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-lg);
-    padding-inline: var(--space-xl);
     overflow: visible;
   }
 
   .feature-screens li:nth-child(even) {
     margin-top: var(--space-xl);
   }
+}
 
-  .card-feature {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      "media media"
-      "head points"
-      "slip points"
-      "tags points"
-      "actions points";
-  }
-
-  .card-feature .slip-wrap {
-    grid-area: slip;
-  }
-
-  .card-feature .feature-detail {
-    grid-area: points;
+/* The receipt beside the line it proves */
+@media (min-width: 46rem) {
+  .capture-slip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-xl);
+    align-items: center;
   }
 }
 
-.card-summary {
-  margin-top: var(--space-md);
-}
-
-/* The results as a till receipt: mono caps, dashed rules, a torn zig-zag foot.
+/* The results as a till receipt: mono print, dashed rules, a torn zig-zag foot.
    The wrapper carries the shadow because the mask would clip it. */
 .slip-wrap {
-  margin-top: var(--space-lg);
   filter: drop-shadow(0 0 0.5px var(--color-muted))
     drop-shadow(0 6px 10px color-mix(in oklab, var(--color-ink) 12%, transparent));
 }
@@ -959,9 +959,7 @@ h3 {
   padding: var(--space-md) var(--space-md) calc(var(--space-md) + var(--tooth));
   background: var(--color-receipt);
   color: var(--color-ink);
-  font: var(--text-xs) / 1.5 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font: var(--text-sm) / 1.5 var(--font-mono);
   font-variant-numeric: tabular-nums;
   -webkit-mask: conic-gradient(from -45deg at bottom, transparent, var(--color-ink) 1deg 89deg, transparent 90deg) 50% / calc(var(--tooth) * 2) 100%;
   mask: conic-gradient(from -45deg at bottom, transparent, var(--color-ink) 1deg 89deg, transparent 90deg) 50% / calc(var(--tooth) * 2) 100%;
@@ -1007,6 +1005,7 @@ h3 {
   font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .slip-total-num .arrow {
@@ -1023,50 +1022,181 @@ h3 {
   }
 }
 
-.feature-figure {
-  max-width: var(--measure);
-  margin-top: var(--space-lg);
-}
-
-.feature-figure img {
-  width: 100%;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-}
-
-.feature-figure figcaption {
-  margin-top: var(--space-xs);
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
-/* Earlier projects: smaller cards than the main three */
-
-.cards-small {
+.shot-pair {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-md);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 
-.card-small .points {
-  gap: var(--space-xs);
-  font-size: var(--text-md);
+/* Play in your browser: the two games on ink, big, each with its class notes folded away */
+
+.section-play {
+  padding-block: var(--section-gap) var(--section-gap-l);
 }
 
-.card-small .tags {
+.section-play h2 {
+  margin-bottom: var(--space-2xl);
+  color: var(--color-on-band);
+}
+
+.play-tiles {
+  display: grid;
+  gap: var(--space-2xl) var(--gap-columns);
+}
+
+@media (min-width: 46rem) {
+  .play-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.play-tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.play-tile .media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  outline: 1px solid var(--color-band-rule);
+  outline-offset: -1px;
+  background: var(--color-band-2);
+}
+
+.play-tile .media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pixel {
+  image-rendering: pixelated;
+}
+
+.play-tile-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-top: var(--space-lg);
+}
+
+.play-tile h3 {
+  color: var(--color-on-band);
+}
+
+.play-tile-body > p:not(.actions) {
+  max-width: 52ch;
+  margin-top: var(--space-xs);
+  color: var(--color-on-band-muted);
+}
+
+.section-play a:not(.button) {
+  color: var(--color-accent);
+}
+
+.section-play a:not(.button):hover {
+  color: var(--color-on-band);
+}
+
+.section-play .points li::before {
+  background: var(--color-accent);
+}
+
+.section-play .when {
+  color: var(--color-on-band-muted);
+}
+
+.section-play .tags li {
+  background: var(--color-band-2);
+  color: var(--color-accent);
+}
+
+/* The class notes: a disclosure under the Play button */
+.notes {
+  margin-top: var(--space-lg);
+  border-top: 1px solid var(--color-band-rule);
+}
+
+.notes summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding-block: var(--space-xs);
+  color: var(--color-on-band);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.notes summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns to a minus: two bars, one of which folds flat */
+.notes summary::after {
+  content: "";
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: auto;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.notes[open] summary::after {
+  transform: rotate(90deg);
+  background:
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+
+.notes summary:hover {
+  color: var(--color-accent);
+}
+
+.notes summary:focus-visible {
+  outline-offset: 2px;
+}
+
+.notes .when {
+  margin-top: 0;
+}
+
+.notes .points {
+  margin-top: var(--space-md);
+  color: var(--color-on-band);
+}
+
+.notes .tags {
   margin-top: var(--space-md);
 }
 
-.card-small .actions {
-  gap: var(--space-md);
-  padding-top: var(--space-md);
+.notes .actions {
+  margin-top: var(--space-sm);
 }
 
-/* Skills */
+/* Skills and education: a table across eight columns, the school beside it */
+
+.section-skills {
+  padding-block: var(--section-gap-l) var(--section-gap);
+}
+
+.skills-grid {
+  display: grid;
+  gap: var(--space-3xl) var(--gap-columns);
+}
+
+.skills-main h2,
+.education h2 {
+  margin-bottom: var(--space-xl);
+}
 
 .skills {
   display: grid;
-  max-width: 52rem;
 }
 
 .skills > div {
@@ -1076,9 +1206,8 @@ h3 {
   border-top: 1px solid var(--color-rule);
 }
 
-.skills > div:first-child {
-  padding-top: 0;
-  border-top: 0;
+.skills > div:last-child {
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .skills dt {
@@ -1087,16 +1216,14 @@ h3 {
 
 @media (min-width: 36rem) {
   .skills > div {
-    grid-template-columns: 9rem minmax(0, 1fr);
+    grid-template-columns: 10rem minmax(0, 1fr);
     gap: var(--space-lg);
   }
 }
 
-/* Education */
-
-.school-where {
-  margin-top: var(--space-2xs);
-  font-weight: 600;
+.education h3 {
+  font-size: var(--text-2xl);
+  letter-spacing: -0.025em;
 }
 
 .school-detail {
@@ -1104,52 +1231,95 @@ h3 {
   margin-top: var(--space-md);
 }
 
-/* Contact and footer, on the closing ink band */
+@media (min-width: 60rem) {
+  .skills-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 
-#contact {
-  padding-block: calc(var(--section-gap-s) * 0.8) calc(var(--section-gap-s) / 2);
+  .skills-main {
+    grid-column: 1 / 8;
+  }
+
+  .education {
+    grid-column: 8 / 13;
+    padding-left: var(--space-xl);
+    border-left: 1px solid var(--color-rule);
+  }
 }
 
-.contact-list {
-  display: grid;
-  gap: var(--space-xs);
+/* Contact: the close. The address itself is the closing statement */
+
+.section-contact {
+  padding-block: var(--section-gap) var(--section-gap-s);
 }
 
-.contact-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-md);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.375rem, 1rem + 1.6vw, 2.25rem);
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-
-.contact-line a {
-  display: inline-block;
-  padding-block: var(--space-2xs);
-}
-
-#contact a {
-  color: var(--color-accent);
-}
-
-#contact a:hover {
+.section-contact h2 {
   color: var(--color-on-band);
 }
 
+.contact-mail {
+  margin-top: var(--space-xl);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 7.6vw, 7.25rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.contact-mail a {
+  display: inline-block;
+  padding-block: var(--space-2xs);
+  color: var(--color-accent);
+  text-decoration-thickness: 0.04em;
+  text-underline-offset: 0.12em;
+}
+
+.contact-mail a:hover {
+  color: var(--color-on-band);
+}
+
+.contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  margin-top: var(--space-lg);
+}
+
 .contact-alt {
-  margin-bottom: var(--space-md);
   color: var(--color-on-band-muted);
   font-size: var(--text-sm);
 }
 
-.site-footer {
-  padding-block: calc(var(--section-gap-s) / 2) var(--space-xl);
+.section-contact a {
+  color: var(--color-accent);
+}
+
+.section-contact a:hover {
+  color: var(--color-on-band);
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-xl);
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-lg);
   border-top: 1px solid var(--color-band-rule);
+}
+
+.contact-links a {
+  display: inline-block;
+  padding-block: var(--space-2xs);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+}
+
+.site-footer {
+  padding-block: var(--space-xl);
   color: var(--color-on-band-muted);
   font-size: var(--text-sm);
 }
@@ -1183,14 +1353,15 @@ html:not(.js) .copy {
   transform: none;
 }
 
-#contact .copy.copied {
+.section-contact .copy.copied {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-ink);
 }
 
-/* Motion. Everything above renders in its final state; the hidden "before"
-   states below exist only when motion is welcome (and, for scroll reveals, JS runs). */
+/* Motion. Everything above renders in its final state; the "before" states below
+   exist only when motion is welcome. One hero settle; the sticky panes are the
+   page's only scroll motion, so nothing else animates in. */
 
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -1207,7 +1378,6 @@ html:not(.js) .copy {
   }
 
   .hero-statement,
-  .hero-facts,
   .hero .actions {
     animation: settle 560ms var(--ease-out) both;
   }
@@ -1216,24 +1386,8 @@ html:not(.js) .copy {
     animation-delay: 120ms;
   }
 
-  .hero-facts {
-    animation-delay: 180ms;
-  }
-
   .hero .actions {
-    animation-delay: 240ms;
-  }
-
-  /* The page's one scroll reveal: cards rise in as they arrive */
-  .js .reveal {
-    opacity: 0;
-    transform: translateY(var(--space-xs));
-    transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
-  }
-
-  .js .reveal.in {
-    opacity: 1;
-    transform: none;
+    animation-delay: 200ms;
   }
 
   .copy.copied {
@@ -1265,8 +1419,10 @@ html:not(.js) .copy {
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .play-tile,
+  .hero-copy,
   .dodge-pause,
+  .notes summary::after,
+  .feature-play-label,
   .copy-icons .icon {
     transition: none;
   }
