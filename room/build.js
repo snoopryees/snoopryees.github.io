@@ -48,7 +48,7 @@ export class Room {
     this.scene = new Scene();
     this.actors = new Scene();
     this.casters = new Scene();
-    this.camera = new PerspectiveCamera(36, 1, 0.1, 400);
+    this.camera = new PerspectiveCamera(36, 1, 0.25, 400);
   }
 
   *raise(letters, sheet, standees) {

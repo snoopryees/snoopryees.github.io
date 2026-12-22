@@ -176,7 +176,7 @@ class Coaster {
     this.write();
     document.fonts.load("40px Minoru").then(() => this.write()).catch(() => {});
     return model(pictureMaterial(uniforms, this.map, 0.9), (k) => {
-      k.at(WAIT.x, WAIT.y, WAIT.z, WAIT.yaw, (s) => s.tip(0, 0, 0, { pitch: WAIT.lean }, (t) => t.patch([-WAIT.w / 2, 0.21, 0.262], [WAIT.w, 0, 0], [0, WAIT.h, 0], paint("#ffffff"), { fit: true, grain: 9 })));
+      k.at(WAIT.x, WAIT.y, WAIT.z, WAIT.yaw, (s) => s.tip(0, 0, 0, { pitch: WAIT.lean }, (t) => t.patch([-WAIT.w / 2, 0.21, 0.285], [WAIT.w, 0, 0], [0, WAIT.h, 0], paint("#ffffff"), { fit: true, grain: 9 })));
     });
   }
 

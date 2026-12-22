@@ -561,7 +561,10 @@ class Show {
 
   point({ at, to, lens: [l, r, t, b] }) {
     const { camera } = this.room;
-    const { near, far } = camera;
+    // From the far side of the room, a glass and the phone behind it are only told apart if
+    // nothing is measured from right up against the lens
+    const near = this.mode === "title" ? 4 : camera.near;
+    const { far } = camera;
     camera.position.set(...at);
     camera.lookAt(...to);
     camera.projectionMatrix.makePerspective(l * near, r * near, t * near, b * near, near, far);

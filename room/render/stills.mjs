@@ -27,6 +27,7 @@ async function photograph() {
 
   const take = async (wide, high, { at, to, fov }, files) => {
     room.resize(wide, high, 1);
+    room.camera.near = 4;
     room.camera.fov = fov;
     room.camera.updateProjectionMatrix();
     room.camera.position.set(...at);

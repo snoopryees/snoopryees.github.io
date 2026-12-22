@@ -34,7 +34,7 @@ if (!still.matches) {
 const stage = document.querySelector("[data-stage]"), plays = $$("[data-walk]");
 if (window.WebGL2RenderingContext && window.HTMLDialogElement) {
   let room;
-  const load = () => (room ??= import("./room/index.js?v=23").then((m) => m.mount(stage, { calm: still.matches })));
+  const load = () => (room ??= import("./room/index.js?v=24").then((m) => m.mount(stage, { calm: still.matches })));
   const play = async (button) => {
     const label = button?.textContent;
     if (button) { button.disabled = true; button.textContent = "Setting it up"; }
@@ -66,7 +66,7 @@ const near = new IntersectionObserver((entries) => {
     if (!isIntersecting) continue;
     near.unobserve(target);
     const { name, box } = target.toy;
-    import(`./toys/${name}.js?v=23`).then((toy) => toy.default(box)).catch((e) => console.error(e));
+    import(`./toys/${name}.js?v=24`).then((toy) => toy.default(box)).catch((e) => console.error(e));
   }
 }, { rootMargin: "900px 0px" });
 for (const [name, selector] of Object.entries(toys)) {
