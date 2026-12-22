@@ -39,7 +39,7 @@
 
 .stage {
   position: relative;
-  height: clamp(18rem, max(58svh, 40vw), 74svh);
+  height: clamp(18rem, max(54svh, 36vw), 72svh);
   overflow: hidden;
   background: #b9b8dc;
 }
@@ -167,7 +167,7 @@
   --tile: 180px;
   background-blend-mode: multiply;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 2rem clamp(2rem, 4.5vw, 4.5rem);
   align-items: center;
   padding: clamp(2.1rem, 2.9vw, 2.75rem) max(var(--edge), (100vw - var(--max)) / 2) clamp(2.5rem, 4vw, 3.75rem);
@@ -179,17 +179,17 @@
 .play { font-size: 1.5rem; }
 
 /* His logos as a sheet of stickers, each put down by hand */
-.stickers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.7rem 1.1rem; }
+.stickers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.7rem 2.6%; }
 .stickers a { width: calc(var(--w) * 1%); rotate: var(--r); transition: rotate var(--slow) var(--out), scale var(--slow) var(--out); }
 .stickers img { width: 100%; filter: drop-shadow(0 2px 1.5px rgb(60 10 45 / 0.45)); }
 .stickers a:hover, .stickers a:focus-visible { rotate: 0deg; scale: 1.09; }
-.stickers a:nth-child(1) { --w: 20.5; --r: -4deg; }
-.stickers a:nth-child(2) { --w: 28; --r: 2deg; }
-.stickers a:nth-child(3) { --w: 21.5; --r: -2deg; }
-.stickers a:nth-child(4) { --w: 31; --r: -2.5deg; }
-.stickers a:nth-child(5) { --w: 21; --r: 3deg; }
-.stickers a:nth-child(6) { --w: 27; --r: -2deg; }
-.stickers a:nth-child(7) { --w: 27; --r: 2.5deg; }
+.stickers a:nth-child(1) { --w: 18.5; --r: -4deg; }
+.stickers a:nth-child(2) { --w: 24.5; --r: 2deg; }
+.stickers a:nth-child(3) { --w: 18.5; --r: -2deg; }
+.stickers a:nth-child(4) { --w: 27; --r: -2.5deg; }
+.stickers a:nth-child(5) { --w: 22; --r: 3deg; }
+.stickers a:nth-child(6) { --w: 30; --r: -2deg; }
+.stickers a:nth-child(7) { --w: 29; --r: 2.5deg; }
 
 /* ---- The seven cloths ---- */
 
@@ -228,7 +228,7 @@
   margin-top: var(--row);
 }
 .race > p { margin-top: 0.6rem; max-width: 40rem; }
-.race-track, .race .more { margin-top: 1.4rem; }
+.race-track, .hiips-body .more { margin-top: 1.4rem; }
 
 /* ---- Pantry Pilot ---- */
 
@@ -267,7 +267,7 @@
 
 .wall { position: relative; margin-block: clamp(2rem, 4vw, 3.5rem); }
 .wall img { width: 100%; min-height: 11rem; object-fit: cover; object-position: 0 0; }
-.wall figcaption { width: min(44rem, 100% - 2 * var(--edge)); margin: -2.25rem max(var(--edge), (100vw - var(--max)) / 2) 0 auto; padding-top: 1.35rem; }
+.wall figcaption { position: relative; width: min(44rem, 100% - 2 * var(--edge)); margin: -2.25rem max(var(--edge), (100vw - var(--max)) / 2) 0 auto; padding-top: 1.35rem; }
 
 .app {
   display: grid;
@@ -419,13 +419,13 @@ html:not(.js) .console-wide { display: none; }
   .intro .actions { gap: 0.9rem 1.15rem; }
   .play { flex-basis: 100%; }
   .stickers { gap: 0.8rem 0.9rem; }
-  .stickers a:nth-child(1) { --w: 29; }
-  .stickers a:nth-child(2) { --w: 42; }
-  .stickers a:nth-child(3) { --w: 34; }
-  .stickers a:nth-child(4) { --w: 52; }
-  .stickers a:nth-child(5) { --w: 31; }
-  .stickers a:nth-child(6) { --w: 41; }
-  .stickers a:nth-child(7) { --w: 42; }
+  .stickers a:nth-child(1) { --w: 26; }
+  .stickers a:nth-child(2) { --w: 37; }
+  .stickers a:nth-child(3) { --w: 27; }
+  .stickers a:nth-child(4) { --w: 50; }
+  .stickers a:nth-child(5) { --w: 33; }
+  .stickers a:nth-child(6) { --w: 43; }
+  .stickers a:nth-child(7) { --w: 43; }
 
   .in.patch { width: calc(100% - 1.25rem); padding-inline: 1.35rem; }
   .hiips { background-position: 50% 5rem, 50% 0; background-size: 200px 60px, var(--tile); }
@@ -455,7 +455,15 @@ html:not(.js) .console-wide { display: none; }
   .console-wide { margin-inline: -0.35rem; }
   .console-wide .screen { aspect-ratio: 5 / 6; }
 
-  .skills > div { display: block; }
+  /* Labels and skills run on as a paragraph instead of a column of short lines */
+  .facts { display: block; margin-top: 1.25rem; padding: 1.1rem 1.2rem 1rem; }
+  .facts div, .facts dt, .facts dd { display: inline; }
+  .facts dt::after, .skills dt::after { content: ": "; }
+  .facts dd::after { content: ". "; }
+  .facts .full::after { content: " "; }
+  .skills { gap: 0.6rem; }
+  .skills > div { display: block; line-height: 1.45; }
+  .skills dt, .skills dd { display: inline; }
   .contact { min-height: 36rem; }
 }
 
