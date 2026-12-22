@@ -92,8 +92,8 @@ def sweep(shape, dx, dy):
     return unary_union(parts)
 
 
-def stitches(shape, inset, dash, gap, thick):
-    """Little straight stitches running round inside the edge of a shape."""
+def dashes(shape, inset, dash, gap):
+    """Where a running stitch round the inside of a shape would go: a list of (from, to)."""
     out = []
     for p in polygons(shape.buffer(-inset, quad_segs=6)):
         for line in [p.exterior, *p.interiors]:
@@ -104,7 +104,12 @@ def stitches(shape, inset, dash, gap, thick):
                 a = line.interpolate((i + 0.5) * step - dash / 2)
                 b = line.interpolate((i + 0.5) * step + dash / 2)
                 out.append(((a.x, a.y), (b.x, b.y)))
-    return unary_union([LineString(s).buffer(thick / 2, cap_style="square") for s in out]) if out else Polygon()
+    return out
+
+
+def stitches(shape, inset, dash, gap, thick):
+    sewn = dashes(shape, inset, dash, gap)
+    return unary_union([LineString(s).buffer(thick / 2, cap_style="square") for s in sewn]) if sewn else Polygon()
 
 
 def move(shape, dx=0, dy=0, s=1, turn=0, about=(0, 0)):
@@ -116,4 +121,4 @@ def move(shape, dx=0, dy=0, s=1, turn=0, about=(0, 0)):
     return affinity.translate(shape, dx, dy)
 
 
-__all__ = ["LineString", "MultiPolygon", "Point", "Polygon", "affinity", "bar", "box", "dee", "math", "move", "oval", "polygons", "ring", "rings", "soften", "stitches", "sweep", "unary_union"]
+__all__ = ["LineString", "MultiPolygon", "Point", "Polygon", "affinity", "bar", "box", "dashes", "dee", "math", "move", "oval", "polygons", "ring", "rings", "soften", "stitches", "sweep", "unary_union"]

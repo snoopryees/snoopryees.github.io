@@ -21,7 +21,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from shapely import constrained_delaunay_triangles
 
-from shapes import LineString, bar, box, dee, math, move, oval, polygons, ring, rings, soften, stitches, sweep, unary_union
+from shapes import LineString, bar, box, dashes, dee, math, move, oval, polygons, ring, rings, soften, stitches, sweep, unary_union
 
 HERE = Path(__file__).parent
 CAP = 720
@@ -259,17 +259,20 @@ def build(path, family, color=False):
 def cushion(shape, depth=125, steps=(0, 14, 34, 62, 88)):
     """One half of a stuffed letter: rings of points stepping in from the seam, each step
     higher than the last. The room mirrors it for the back."""
-    shape = shape.simplify(1.6)
+    # Cloth can't be sewn into a sharp inside corner, so ease those
+    shape = shape.buffer(20, quad_segs=6).buffer(-20, quad_segs=6).simplify(1.0)
     levels = [shape] + [shape.buffer(-d, quad_segs=3).simplify(1.2) for d in steps[1:]]
     top = steps[-1]
     points, index, faces = [], {}, []
+
+    def rise(d):
+        return depth * (1 - (1 - min(1, d / top)) ** 2.4) ** (1 / 2.4)
 
     def corner(p, k):
         key = (round(p[0]), round(p[1]), k)
         if key not in index:
             index[key] = len(points)
-            rise = depth * (1 - (1 - min(1, steps[k] / top)) ** 2.4) ** (1 / 2.4)
-            points.append([key[0], key[1], round(rise)])
+            points.append([key[0], key[1], round(rise(steps[k]))])
         return index[key]
 
     for k, level in enumerate(levels):
@@ -285,7 +288,8 @@ def cushion(shape, depth=125, steps=(0, 14, 34, 62, 88)):
                 if len(set(ids)) == 3:
                     faces.append(ids)
     seam = [[[round(x), round(y)] for x, y in r] for r in rings(shape)]
-    return {"width": round(shape.bounds[2] - shape.bounds[0]), "points": points, "faces": faces, "seam": seam}
+    sewn = [[[round(a[0]), round(a[1])], [round(b[0]), round(b[1])], round(rise(46))] for a, b in dashes(shape, 46, 46, 36)]
+    return {"width": round(shape.bounds[2] - shape.bounds[0]), "points": points, "faces": faces, "seam": seam, "stitches": sewn}
 
 
 if __name__ == "__main__":

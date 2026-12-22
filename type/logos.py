@@ -272,14 +272,18 @@ def piper(st, x, y, k):
     whole = unary_union([body, tail, hind, head, mop, near, far, *paws]).buffer(10, quad_segs=5).buffer(-10, quad_segs=5)
     put(whole.buffer(17, quad_segs=6), dark)
     put(unary_union([body, tail]), fur)
-    put(soften(fluff([(60, 360, 84), (140, 338, 82), (-10, 366, 60), (96, 300, 60)]), 0, 14) & body, grey)
+    # Her spots: one on her left side, one by her tail
+    put(soften(fluff([(22, 236, 48), (74, 218, 50), (52, 262, 46), (108, 240, 36)]), 0, 14) & body, grey)
+    put(soften(fluff([(272, 262, 40), (312, 236, 38), (304, 278, 34)]), 0, 12) & unary_union([body, tail]), grey)
     put(unary_union([body, tail]) - affinity.translate(unary_union([body, tail]), -14, 40), soft)
     put(hind.buffer(7), line_)
     put(hind, fur)
-    put([tuft(-60, 190, 40), tuft(60, 150, 40, 10), tuft(230, 236, 44, 24), tuft(150, 190, 34, 12), tuft(352, 330, 30, 80)], line_)
+    put([tuft(-60, 190, 40), tuft(70, 142, 40, 10), tuft(230, 236, 44, 24), tuft(150, 190, 34, 12), tuft(352, 330, 30, 80)], line_)
     # Head on top, casting a little shade on her shoulder
     put(affinity.translate(unary_union([head, near]), 26, -10) & body, soft)
-    put(far, "#8d91a6")
+    # The far ear is white and the near one grey
+    put(far.buffer(8), line_)
+    put(far, "#f3f4fa")
     put(unary_union([head, mop]), fur)
     put(affinity.translate(head, 0, 0) - affinity.translate(head, -6, 26), soft)
     for paw in paws:
