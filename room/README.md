@@ -30,13 +30,14 @@ A few details make it feel better to play:
 - Holding jump goes higher, and holding it in the air opens the cloak.
 - The bed is a trampoline, and the steam from the hotpot carries you up.
 - The cloak changes to the colours of whichever place you are in.
+- The cloak is real cloth. Its rates are per 1/120 s and not per frame, so it hangs the same on a 60 Hz and a 240 Hz screen (`cloth()` in `hero.js`).
 
 ## Everything else
 
 - [`piper.js`](piper.js): Piper is clay with 22 thin shells of fur over her, each with more of it missing.
 - [`life.js`](life.js): the rollercoaster, fans, steam, vacuum and paper plane, and the marbles on the bed, which play real games of Abalone with the engine from the page.
 - [`screens.js`](screens.js): what is on the monitors and handhelds, drawn live.
-- [`sound.js`](sound.js): every sound is synthesised, and it is off until you turn it on.
+- [`sound.js`](sound.js): every sound is synthesised, and it is off until you turn it on. It all stops when you leave the room or hide the tab.
 - [`input.js`](input.js), [`hud.js`](hud.js): keyboard, touch and gamepad, and the cards. The cards copy their words from the page, so there is one version of the text.
 
 ## Testing
