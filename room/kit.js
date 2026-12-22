@@ -435,7 +435,7 @@ export class Kit {
           const o = (rim + k) * 3;
           this.copy(o, nn);
         }
-        for (let k = 0; k < n; k++) this.index.push(c, first + (at ? k : k + 1), first + (at ? k + 1 : k));
+        for (let k = 0; k < n; k++) this.index.push(c, first + (at ? k + 1 : k), first + (at ? k : k + 1));
       }
     }
     return this;

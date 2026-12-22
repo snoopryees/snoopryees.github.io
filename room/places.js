@@ -166,13 +166,21 @@ function dirk(k) {
     s.post(0, 0, 0, 2.7, 5.4);
   });
   // Two lamps on it
+  const shell = paint("#2c2836", "metal", 3);
+  const metal = paint("#8d889c", "metal", 3);
   for (const [x, z, aim] of [[-1.6, 21.6, 2.2], [6.6, 21.9, -2.5]]) k.at(x, 0.34, z, aim, (s) => {
     for (let i = 0; i < 3; i++) s.tube([[0, 3.6, 0], [Math.sin((i / 3) * TAU) * 1.2, 0, Math.cos((i / 3) * TAU) * 1.2]], 0.13, 6, black);
-    s.tip(0, 4, 0, { pitch: 0.18 }, (q) => {
-      q.tube([[0, 0, -0.9], [0, 0, 0.9]], 0.75, 16, black, { ends: true });
-      q.tip(0, 0, 0.92, { pitch: Math.PI / 2 }, (e) => e.drum(0, 0, 0, 0.62, 0.62, 0.06, 16, paint("#fff0cf", "bulb", 1, { glow: g })));
+    // It hangs in a yoke, with ribs round the back to let the heat out
+    s.tube([[-0.9, 4.6, 0], [-0.9, 4.1, 0], [-0.62, 3.68, 0], [0, 3.56, 0], [0.62, 3.68, 0], [0.9, 4.1, 0], [0.9, 4.6, 0]], 0.08, 6, metal, { ends: true });
+    s.tip(0, 4.6, 0, { pitch: 0.18 }, (q) => {
+      for (const x of [-0.9, 0.9]) q.ball(x, 0, 0, 0.12, 0.19, 0.19, metal, { rows: 6, cols: 10 });
+      q.tip(0, 0, 0, { pitch: Math.PI / 2 }, (e) => {
+        const ribs = [-1, -0.8, -0.6].flatMap((y) => [[0.46, y - 0.07], [0.6, y - 0.05], [0.6, y + 0.05], [0.46, y + 0.07]]);
+        e.lathe(0, 0, 0, [[0, -1.24], [0.3, -1.22], [0.46, -1.12], ...ribs, [0.76, -0.42], [0.76, 0.74], [0.85, 0.78], [0.85, 1], [0.72, 1], [0.68, 0.9], [0, 0.9]], 24, shell);
+        e.drum(0, 0.88, 0, 0.66, 0.66, 0.06, 20, paint("#fff0cf", "bulb", 1, { glow: g }));
+      });
     });
-    s.post(0, 0, 0, 0.7, 4.6);
+    s.post(0, 0, 0, 0.7, 5.4);
   });
   standee(k, "dirk", -8.6, 0.34, 14.2, 5.6, g, { legs: 1.6 });
 }
