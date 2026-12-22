@@ -200,7 +200,7 @@ class Sticker:
         file = OUT / f"{self.name}.svg"
         file.write_text(svg, encoding="utf8")
         big = max(polygons(cut), key=lambda p: p.area).simplify(4)
-        pts = [[round((x - x0) / w, 4), round((y - y0) / h, 4)] for x, y in rings(big)[0]]
+        pts = [[round((x - x0) / w, 4), round((y1 - y) / h, 4)] for x, y in rings(big)[0]]
         print(f"{file.name}: {round(w)} x {round(h)}, {file.stat().st_size // 1024} KB, {len(pts)} points round the edge")
         return {"wide": round(w), "tall": round(h), "edge": pts}
 

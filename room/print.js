@@ -56,14 +56,14 @@ function printRuler(ctx, x, y, w, h) {
   ctx.fillStyle = "#ecc88f";
   ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
   ctx.fillStyle = "#4b2c33";
-  ctx.font = `${h * 0.4}px Minoru, sans-serif`;
+  ctx.font = `${h * 0.36}px Minoru, sans-serif`;
   ctx.textAlign = "center";
-  const cm = w / 26;
-  for (let i = 0; i < 260; i++) {
+  const cm = w / 18;
+  for (let i = 0; i < 180; i++) {
     const long = i % 10 === 0 ? 0.42 : i % 5 === 0 ? 0.3 : 0.18;
     ctx.fillRect(x + (i / 10) * cm + cm * 0.5, y, i % 10 === 0 ? 3 : 1.6, h * long);
   }
-  for (let i = 1; i < 26; i++) ctx.fillText(String(i), x + i * cm + cm * 0.5, y + h * 0.86);
+  for (let i = 1; i < 18; i++) ctx.fillText(String(i), x + i * cm + cm * 0.5, y + h * 0.86, cm * 0.86);
 }
 
 function printTape(ctx, x, y, w, h) {

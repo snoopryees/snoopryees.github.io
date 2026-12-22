@@ -55,18 +55,17 @@ export function buildDesk(kit) {
     h.solid(0, 0, -0.6, 5.4, 1.3, 5);
   });
 
-  // A round black microphone on a boom
-  const arm = [[52.6, top, -50.6], [52.6, top + 3, -50.6], [50.4, 33.8, -51], [41.2, 35, -47.6], [40.7, 33.4, -46.4]];
-  for (let i = 0; i + 1 < arm.length; i++) kit.tube([arm[i], arm[i + 1]], 0.26, 8, black, { ends: true });
-  for (const p of arm.slice(1, 4)) kit.ball(...p, 0.5, 0.5, 0.5, steel, { rows: 6, cols: 9 });
-  kit.tip(40.7, 31.4, -46.2, {}, (m) => {
+  // A round black microphone on a bent stand
+  kit.lathe(30.6, top, -50, [[1.9, 0], [1.9, 0.3], [0.5, 0.7]], 20, black, { solid: true });
+  kit.tube([[30.6, top, -50], [30.6, 24, -50], [30.2, 28.4, -50.2], [29, 31.4, -49.6], [28, 31.8, -48], [27.6, 30.6, -47]], 0.24, 8, black);
+  kit.tip(27.5, 28.6, -46.8, {}, (m) => {
     m.ball(0, 1.1, 0, 1.15, 1.25, 1.15, paint("#24232c", "mesh", 1), { rows: 9, cols: 16 });
     m.drum(0, -0.9, 0, 0.75, 0.85, 1.3, 16, black, { bottom: true });
     m.tube(ring(24, 1.75, 0.6), 0.14, 6, black, { closed: true });
   });
 
   // Shortline's sign goes over the station
-  standee(kit, "shortline", 47.4, 32.6, -47.9, 5.5, CIRCUIT.shortline, { legs: 0.25, solid: false });
+  standee(kit, "shortline", 46.6, 32.5, -47.7, 5.7, CIRCUIT.shortline, { legs: 0.25, solid: false });
 }
 
 export function buildNook(kit) {
@@ -122,7 +121,7 @@ export function buildWays(kit) {
   // Bed to desk
   kit.ramp([15.5, 13.5, -28.6], [27.6, 19.35, -42.4], 3, 0.36, pale, { round: 0.12 });
   // Floor back up to the shelf you started on
-  kit.ramp([33.4, 0.3, 48.7], [2.6, 18.2, 48.7], 3.2, 0.45, pale, { round: 0.12 });
+  kit.ramp([0.5, 0.3, 51], [31.6, 18.2, 51], 3.2, 0.45, pale, { round: 0.12 });
 }
 
 // Behind you ----------------------------------------------------------------------------------

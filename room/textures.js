@@ -92,6 +92,21 @@ const DRAW = {
   },
   curtain: (u, v) => grey(0.5 + (noise(u, v, 64, 37, 24) - 0.5) * 0.04 + (noise(u, v, 24, 38, 64) - 0.5) * 0.03),
   glass: () => grey(0.5),
+  // Soup: slow swirls, and rings of oil floating on top
+  broth: (u, v) => {
+    const swirl = fbm(u + noise(u, v, 3, 81) * 0.25, v + noise(u, v, 3, 82) * 0.25, 4, 83);
+    const [x, y] = [u * 7, v * 7];
+    let oil = 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const [cx, cy] = [Math.floor(x) + i, Math.floor(y) + j];
+      const [wx, wy] = [((cx % 7) + 7) % 7, ((cy % 7) + 7) % 7];
+      const r = 0.1 + hash(wx, wy, 84) * 0.3;
+      const d = Math.hypot(x - cx - hash(wx, wy, 85), y - cy - hash(wx, wy, 86));
+      if (hash(wx, wy, 87) > 0.35) oil = Math.max(oil, d < r ? 0.35 + 0.65 * Math.max(0, 1 - (r - d) / 0.07) : 0);
+    }
+    const k = 0.44 + (swirl - 0.5) * 0.24;
+    return [k + oil * 0.1, k + oil * 0.075, k + oil * 0.02];
+  },
   bulb: () => grey(0.5),
   wall: (u, v) => grey(0.5 + (noise(u, v, 64, 39) - 0.5) * 0.028 + (fbm(u, v, 3, 40) - 0.5) * 0.012),
   thread: (u, v) => grey(0.46 + 0.1 * wave((u * 2 + v * 5) % 1)),
@@ -108,7 +123,7 @@ export const LAYER = Object.fromEntries([...NAMES, ...DRAWN].map((name, i) => [n
 // How each material takes the light: fuzz is the pale edge soft cloth gets when you look
 // along it, gloss is how much of a highlight it has.
 const FUZZ = { felt: 0.9, knit: 0.7, weave: 0.3, cord: 0.5, curtain: 0.35, duvet: 0.45, rug: 0.5, thread: 0.4 };
-const GLOSS = { plastic: 0.55, metal: 0.8, glass: 1, bulb: 1, floor: 0.16, wood: 0.1, logo: 0.12 };
+const GLOSS = { plastic: 0.55, metal: 0.8, glass: 1, broth: 0.35, bulb: 1, floor: 0.16, wood: 0.1, logo: 0.12 };
 export const LAYERS = NAMES.length + DRAWN.length;
 const table = (from) => `float[${LAYERS}](${Object.keys(LAYER).map((name) => (from[name] ?? 0).toFixed(2)).join(",")})`;
 export const FUZZ_TABLE = table(FUZZ);

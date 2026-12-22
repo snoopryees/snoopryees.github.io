@@ -36,13 +36,17 @@ export function standee(k, name, x, y, z, high, glow, { legs = 1.6, bulbs = "#ff
     const loop = [...path, path[0]];
     const seg = loop.slice(1).map((p, i) => Math.hypot(p[0] - loop[i][0], p[1] - loop[i][1]));
     const total = seg.reduce((a, b) => a + b, 0);
+    const turns = Math.sign(path.reduce((sum, p, i) => sum + p[0] * loop[i + 1][1] - loop[i + 1][0] * p[1], 0));
     const n = Math.round(total / 1.05);
     let [i, run] = [0, 0];
     for (let j = 0; j < n; j++) {
       const at = (j / n) * total;
       while (run + seg[i] < at) run += seg[i++];
       const t = (at - run) / seg[i];
-      bulb(k, loop[i][0] + (loop[i + 1][0] - loop[i][0]) * t, loop[i][1] + (loop[i + 1][1] - loop[i][1]) * t, z - 0.1, 0.24, bulbs, glow, (j % 6) / 6);
+      const [dx, dy] = [loop[i + 1][0] - loop[i][0], loop[i + 1][1] - loop[i][1]];
+      // Just outside the edge, so none of them sits on the lettering
+      const out = (turns * 0.16) / seg[i];
+      bulb(k, loop[i][0] + dx * t + dy * out, loop[i][1] + dy * t - dx * out, z - 0.1, 0.23, bulbs, glow, (j % 6) / 6);
     }
   }
   if (legs) for (const s of [-1, 1]) {

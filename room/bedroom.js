@@ -17,8 +17,8 @@ export const WINDOW = { z0: -46, z1: -17, y0: 17, y1: 48 };
 export const DESK = { x0: 26, x1: 55, z0: -57, z1: -33, top: 19 };
 
 // You start on the end of a ruler, sticking out over the room like a diving board
-export const RULER = { x: -7.2, z0: 43.2, z1: 66, wide: 3.5, top: 18.6 };
-export const START = { x: -7, y: RULER.top, z: 45.6, yaw: Math.PI - 0.12 };
+export const RULER = { x: -5.6, z0: 43.2, z1: 66, wide: 3.5, top: 18.6 };
+export const START = { x: -5.4, y: RULER.top, z: 45.6, yaw: Math.PI - 0.08 };
 
 // The box it all happens in ---------------------------------------------------------------
 
@@ -319,7 +319,7 @@ export function buildWalls(kit) {
   });
 
   // A dog-eared cap on a peg
-  kit.at(-37.5, 38.6, z + 2.6, 0.12, (c) => {
+  kit.at(-27.4, 44.4, z + 2.6, 0.12, (c) => {
     const fur = paint("#f6f4f8", "felt", 3);
     const ear = paint("#2d2b36", "felt", 3);
     c.ball(0, 2.6, 0, 2.7, 3.3, 2.5, fur, { rows: 9, cols: 14 });
@@ -376,12 +376,12 @@ export function buildStart(kit) {
   kit.patch([x - wide / 2 + 0.06, top + 0.012, z0], [0, 0, long], [wide - 0.12, 0, 0], ink, { fit: true });
   for (let i = start; i < kit.count; i++) {
     kit.surface[i * 3] = u0 + (u1 - u0) * kit.surface[i * 3];
-    kit.surface[i * 3 + 1] = v0 + (v1 - v0) * (1 - kit.surface[i * 3 + 1]);
+    kit.surface[i * 3 + 1] = v0 + (v1 - v0) * kit.surface[i * 3 + 1];
   }
 
   // It lies across the top of a low white shelf
-  const [w, h, d] = [66, 18, 11];
-  const sz = 56;
+  const [w, h, d] = [66, 18, 9];
+  const sz = 57.2;
   const t = 1;
   const inside = paint("#d9d7e6", "plastic", 4);
   kit.slab(-1, 0, sz, w, t, d, 0.2, white, { solid: false });
@@ -390,5 +390,20 @@ export function buildStart(kit) {
   for (let i = 0; i <= 5; i++) kit.slab(-1 - w / 2 + t / 2 + ((w - t) * i) / 5, 0, sz, t, h, d, 0.2, white, { solid: false });
   kit.slab(-1, h / 2 - t / 2, sz, w, t, d - 0.4, 0.2, white, { solid: false });
   kit.solid(-1, 0, sz, w, h, d);
+
+  // Fabric bins, folded clothes and a few boxes in the cubbies
+  const cell = (w - t) / 5;
+  const cubby = (i, j, draw) => kit.at(-1 - w / 2 + t / 2 + cell * (i + 0.5), j ? h / 2 + t / 2 : t, sz, 0, draw);
+  const bin = (color) => (k) => {
+    k.slab(0, 0, 0.2, cell - 2.4, 6.4, 8.6, 0.7, paint(color, "felt", 5), { solid: false });
+    k.slab(0, 4.2, -4.2, 2.6, 0.9, 0.4, 0.2, pale, { solid: false, seg: 1 });
+  };
+  const pile = (colors) => (k) => colors.forEach((c, i) => k.slab((i % 2) * 0.3 - 0.15, i * 1.25, -0.2, 8.6 - i * 0.2, 1.3, 7, 0.55, paint(c, "knit", 3), { solid: false }));
+  cubby(0, 0, bin("#6f86d6"));
+  cubby(1, 1, bin("#ffb1d2"));
+  cubby(2, 0, pile(["#4d4b5e", "#e8e4ee", "#ffcf6b", "#93a4e6"]));
+  cubby(3, 1, bin("#ffcf6b"));
+  cubby(3, 0, bin("#7fc9a3"));
+  cubby(4, 1, pile(["#e8e4ee", "#ff9fc6", "#4d4b5e"]));
 }
 

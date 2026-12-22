@@ -187,7 +187,7 @@ vec3 galaxy(vec3 p, vec3 n) {
   float far = length(d);
   d /= far;
   float facing = max(dot(n, -d), 0.0) * 0.85 + 0.15;
-  vec2 q = d.xz / (1.0 + abs(d.y)) * 0.5 + vec2(uTime * 0.004, d.y > 0.0 ? 0.0 : 0.43);
+  vec2 q = d.xz / (1.0 + abs(d.y)) * 0.5 + vec2(uTime * 0.004, 0.0);
   vec3 a = texture(uTex, vec3(q, ${LAYER.cloud}.0)).rgb;
   vec3 b = texture(uTex, vec3(q.yx * 2.3 + a.rg * 0.35 + 0.31, ${LAYER.cloud}.0)).rgb;
   float thick = smoothstep(0.38, 0.78, a.r * 0.62 + b.g * 0.42);
@@ -202,9 +202,13 @@ vec3 haze(vec3 c, vec3 p) {
   return mix(c, uAir, 1.0 - exp(-pow(far * uFog, 1.6)));
 }
 
-// What a shiny thing reflects: floor below, pale ceiling above, and the window.
+// What a shiny thing reflects: floor below, pale ceiling above, the window, and round the
+// walls the dark and light of furniture, which is what makes metal look like metal.
 vec3 mirror(vec3 d) {
   vec3 c = mix(uBounce, uAmbient * 1.3, smoothstep(-0.4, 0.5, d.y));
+  float a = atan(d.x, d.z);
+  float things = 0.5 + 0.5 * sin(a * 3.0 + 0.8) * cos(a * 5.0 - 0.6);
+  c *= mix(1.0, mix(0.42, 1.55, smoothstep(0.25, 0.75, things)), smoothstep(0.75, 0.1, abs(d.y - 0.05)));
   float f = dot(d, uSunDir);
   if (f > 0.1) {
     vec2 q = vec2(dot(d, uSunRight), dot(d, uSunUp)) / f;
@@ -278,7 +282,9 @@ void main() {
   #ifdef BAKED
   float seen = texelFetch(uBake, ivec2(gl_VertexID % ${BAKE_WIDTH}, gl_VertexID / ${BAKE_WIDTH}), 0).r * uBakeScale;
   float open = clamp(seen / max(up, 0.2), 0.0, 1.0);
-  vSky = vec2(seen, (1.0 - up) * mix(0.3, 1.0, open));
+  // Up by the ceiling even what faces down sees most of a bright room
+  float high = smoothstep(34.0, 60.0, vWorld.y);
+  vSky = vec2(seen + (1.0 - up) * 0.62 * high, (1.0 - up) * mix(0.3, 1.0, open));
   #else
   vSky = vec2(up, 1.0 - up);
   #endif

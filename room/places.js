@@ -10,7 +10,7 @@ import { TAU, black, book, bulb, circle, festoon, oak, pale, pencil, ring, stand
 
 export const SITES = {
   dirk: { x: 43, z: -41, yaw: 0 },
-  hiips: { x: 43, z: -5, yaw: -0.62 },
+  hiips: { x: 41, z: -7, yaw: -0.58 },
   pantry: { x: 45.5, z: 27, yaw: -1.4 },
   hotpot: { x: -40, z: -1.5, yaw: 0.42 },
   abalone: { x: -26, z: -19.2, yaw: 0 },
@@ -67,7 +67,7 @@ function hotpot(k) {
       const a = a0 + u * (Math.PI / 2 - 0.07);
       const r = 0.45 + v * (R - 0.85);
       return [Math.sin(a) * r, broth + Math.sin(a * 9 + r * 2) * 0.07, Math.cos(a) * r];
-    }, paint(color, "glass", 5, { glow: g }), { flip: true });
+    }, paint(color, "broth", 6, { glow: g }), { flip: true });
   });
   k.post(0, 0, 0, R - 0.2, broth, { bounce: 7 });
   for (let i = 0; i < 24; i++) {
@@ -119,7 +119,7 @@ function hotpot(k) {
   k.ramp([18.5, 0.75, 7.5], [5.2, 11.05, 1.4], 2.6, 0.7, white, { ghost: true });
 
   // The sign stands in the soup on two more
-  standee(k, "hotpot", -0.5, broth, -5.6, 5.6, g, { legs: 3.6 });
+  k.at(-1.4, broth, -3.4, -0.3, (s) => standee(s, "hotpot", 0, 0, 0, 5.8, g, { legs: 3.4 }));
 
   // Bowls and sauce
   for (const [x, z, s] of [[12.6, -3.4, 1], [13.8, 1.6, 0.82]]) k.at(x, 0, z, 0, (q) => {
@@ -151,7 +151,7 @@ function dirk(k) {
 
   // Unannounced, so it is under a cloth
   const velvet = paint("#6a3fb8", "felt", 3);
-  k.at(1.6, 0.34, 17.4, 0.2, (s) => {
+  k.at(2.6, 0.34, 17.4, 0.2, (s) => {
     s.drum(0, 0, 0, 3.1, 2.9, 0.9, 32, white);
     s.sheet(72, 20, (u, v) => {
       const a = u * TAU;
@@ -166,7 +166,7 @@ function dirk(k) {
     s.post(0, 0, 0, 2.7, 5.4);
   });
   // Two lamps on it
-  for (const [x, z, aim] of [[-3.2, 21.6, 2.2], [6.2, 21.9, -2.5]]) k.at(x, 0.34, z, aim, (s) => {
+  for (const [x, z, aim] of [[-1.6, 21.6, 2.2], [6.6, 21.9, -2.5]]) k.at(x, 0.34, z, aim, (s) => {
     for (let i = 0; i < 3; i++) s.tube([[0, 3.6, 0], [Math.sin((i / 3) * TAU) * 1.2, 0, Math.cos((i / 3) * TAU) * 1.2]], 0.13, 6, black);
     s.tip(0, 4, 0, { pitch: 0.18 }, (q) => {
       q.tube([[0, 0, -0.9], [0, 0, 0.9]], 0.75, 16, black, { ends: true });
@@ -174,7 +174,7 @@ function dirk(k) {
     });
     s.post(0, 0, 0, 0.7, 4.6);
   });
-  standee(k, "dirk", -11.8, 0.34, 14.6, 5.4, g, { legs: 1.5 });
+  standee(k, "dirk", -8.6, 0.34, 14.2, 5.6, g, { legs: 1.6 });
 }
 
 // HIIPS360: a ladder shelf going up as a building -----------------------------------------------
@@ -212,7 +212,7 @@ function hiips(k) {
   stick(k, [5.4, 9.85, 3.1], [-5, 14.9, 1.4], 2);
   stick(k, [-5.4, 14.85, -1.9], [5, 19.85, -2.4], 2);
 
-  standee(k, "hiips360", 0, 9.9, 8.7, 5.8, g, { legs: 0 });
+  standee(k, "hiips360", 0, 10.1, 8.9, 6, g, { legs: 0.25 });
 
   // A hard hat, taped edges, cones
   const hat = paint("#ffc72e", "plastic", 4);
@@ -259,7 +259,7 @@ function hiips(k) {
   });
 
   // Lights for a film shoot, one of the jobs an officer might be sent to
-  k.at(-14.6, 0, 1.4, 0.5, (s) => {
+  k.at(14.2, 0, 0.6, -0.3, (s) => {
     s.slab(0, 0.35, 0, 3.6, 1, 2.2, 0.25, paint("#3aa0c9", "plastic", 3));
     for (const [a, b] of [[-1.2, -1], [1.2, -1], [-1.2, 1], [1.2, 1]]) s.tip(a, 0.5, b, { pitch: Math.PI / 2 }, (q) => q.drum(0, -0.25, 0, 0.5, 0.5, 0.5, 14, black, { bottom: true }));
     for (let i = 0; i < 3; i++) for (const z of [-0.7, 0.7]) {
@@ -286,6 +286,15 @@ function can(k, x, y, z, color, r = 0.95, h = 2.4) {
   k.drum(x, y + h * 0.3, z, r + 0.015, r + 0.015, h * 0.4, 18, white, { open: true });
 }
 
+// Woven in bands, each one bulging a little
+function basket(k, x, y, z, w, h, d) {
+  const n = 7;
+  for (let i = 0; i < n; i++) k.slab(x, y + (h / n) * i, z, w - (i % 2) * 0.22, h / n + 0.06, d - (i % 2) * 0.22, 0.42, paint(i % 2 ? "#b97a3d" : "#d69b56", "wicker", 2.6), { solid: false });
+  k.slab(x, y + h - 0.1, z, w + 0.3, 0.7, d + 0.3, 0.34, paint("#a8692f", "wicker", 2), { solid: false });
+  k.slab(x, y + h * 0.58, z + d / 2 - 0.05, 2.4, 0.9, 0.3, 0.14, paint("#4a2f1c"), { solid: false, seg: 1 });
+  k.ball(x, y + h, z, w * 0.4, 0.9, d * 0.4, paint("#f3ece0", "knit", 3), { rows: 6, cols: 14 });
+}
+
 function carton(k, x, y, z, color, yaw = 0) {
   k.at(x, y, z, yaw, (c) => {
     c.slab(0, 0, 0, 1.8, 3, 1.8, 0.1, white, { seg: 1 });
@@ -305,11 +314,7 @@ function pantry(k) {
   k.box(0, 0, -d + 0.2, wide - 1, top, 0.2, back, { solid: false, faces: "s" });
 
   // Upstairs: two wicker baskets and the games
-  const wicker = paint("#c98a4c", "wicker", 1.6);
-  for (const x of [-9.4, 9.4]) {
-    k.slab(x, 10.3, -d / 2 + 0.3, cell - 0.7, cell - 1.4, d - 1.2, 0.5, wicker, { solid: false });
-    k.slab(x, 15, -0.55, 2.6, 0.9, 0.3, 0.14, paint("#3a2a24"), { solid: false });
-  }
+  for (const x of [-9.4, 9.4]) basket(k, x, 10.2, -d / 2 + 0.2, cell - 1, 6.6, d - 1.4);
   ["#e5534b", "#e5534b", "#ffc72e", "#e5534b", "#3aa0c9"].forEach((c, i) => k.slab(-1 + (i % 2) * 0.3, 10.25 + i * 1.05, -4 + (i % 3) * 0.2, 5.8, 0.95, 4.2, 0.1, paint(c, "plastic", 3), { solid: false, seg: 1 }));
 
   // Downstairs, open for business
@@ -407,8 +412,12 @@ function abalone(k) {
     k.ball(p[0], top - 0.1, p[1], 0.62, 0.62, 0.62, frame, { rows: 6, cols: 9 });
     k.at((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2, Math.atan2(-(q[1] - p[1]), q[0] - p[0]), (s) => s.solid(0, top - 2, 0, R + 0.9, 2.3, 1));
   });
-  const cup = paint("#19214d", "plastic", 2);
-  for (const [x, z] of cups()) k.lathe(x, top - 0.34, z, [[0.74, 0.02], [0.66, 0.05], [0.3, -0.12], [0.02, -0.16]].reverse(), 14, cup);
+  const cup = paint("#151b45", "plastic", 2);
+  const lip = paint("#4a5cb0", "plastic", 2);
+  for (const [x, z] of cups()) {
+    k.disc(x, top - 0.325, z, 0.66, 16, cup);
+    k.tube(ring(16, 0.7).map((p) => [p[0] + x, top - 0.33, p[2] + z]), 0.07, 4, lip, { closed: true });
+  }
   for (const a of [-1, 0, 1]) k.at(0, 0, 0, (a * Math.PI) / 3, (s) => s.solid(0, top - 2, 0, R * 1.0, 1.68, R * 1.732));
   for (let i = 0; i < 36; i++) {
     const [p, q] = [rim[Math.floor(i / 6)], rim[(Math.floor(i / 6) + 1) % 6]];
@@ -580,7 +589,7 @@ export function* buildPlaces(kit, line) {
   put("pantry", pantry);
   yield;
   put("abalone", abalone);
-  duvetPatch(kit, "abalone", -40.5, 1.6, 15.5);
+  duvetPatch(kit, "abalone", -35, 1.4, 16);
   shortline(kit, line);
   yield;
   put("arcade", arcade);
