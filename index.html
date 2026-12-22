@@ -2,484 +2,359 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nathan Hong</title>
-  <meta name="description" content="Nathan Hong, Richmond, BC. Game tools and AI features. BCIT Computer Systems Technology (AI/ML option), graduating December 2026.">
-  <meta name="theme-color" content="#100d0a">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nathan Hong, game tools and AI features</title>
+  <meta name="description" content="Nathan Hong, developer in Richmond, BC, building game tools, AI features and the systems underneath. BCIT Computer Systems Technology (AI/ML), graduated December 2026.">
+  <meta name="theme-color" content="#7db0e0">
   <meta property="og:title" content="Nathan Hong">
-  <meta property="og:description" content="Student developer building game tools, AI features and the systems underneath.">
+  <meta property="og:description" content="Developer building game tools, AI features and the systems underneath.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://snoopryees.github.io/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050505'/%3E%3Cpath d='M9 23V9h3.2l7.6 9.1V9H23v14h-3.2l-7.6-9.1V23z' fill='%23f19bc3'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="tokens.css?v=16">
-  <link rel="stylesheet" href="base.css?v=16">
-  <link rel="stylesheet" href="style.css?v=16">
-  <script>document.documentElement.classList.add("js");</script>
+  <meta property="og:image" content="https://snoopryees.github.io/town/card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f7b6dc' d='M0 0h32v32H0z'/%3E%3Cpath fill='%232a1b2c' d='M5 5h9.5v13L17 5h10v22h-9.500V14.500L15 27H5z'/%3E%3C/svg%3E">
+  <link rel="preload" href="type/no3road.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="type/radio-canada-big.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css?v=20">
+  <link rel="stylesheet" href="base.css?v=20">
+  <link rel="stylesheet" href="style.css?v=20">
+  <script>
+    document.documentElement.classList.add("js");
+    try { if (localStorage.getItem("motion") === "on") document.documentElement.dataset.motion = "on"; } catch {}
+  </script>
 </head>
 <body>
-  <!-- One icon set: 24px grid, 2px round strokes -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-  </svg>
+  <a class="skip" href="#work">Skip to the work</a>
 
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <header class="site-header">
-    <nav class="container site-nav" aria-label="Sections">
-      <ul class="nav-sections">
-        <li><a href="#play">Play</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#skills">Skills</a></li>
-      </ul>
-      <ul class="nav-out">
-        <li><a href="https://github.com/snoopryees">GitHub</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+  <header class="bar">
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#arcade">Games</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
     </nav>
+    <a href="resume.pdf" download="Nathan-Hong-Resume.pdf">Résumé</a>
   </header>
 
-  <main id="main">
-    <!-- The first screen is the arena: hero.js draws the terminal field and runs
-         Dodge the lasers across the whole of it. Without script it is plain ink. -->
-    <section class="hero">
-      <div class="container hero-copy">
-        <h1><span class="word"><span>Nathan</span></span> <span class="word"><span>Hong</span></span></h1>
-        <p class="hero-statement">Student developer building game tools, AI features and <mark>the systems underneath</mark>.</p>
-        <p class="actions">
-          <a class="button button-primary" href="resume.pdf" download="Nathan-Hong-Resume.pdf"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-download"/></svg>Download resume</a>
-          <a class="button" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=natexhong@gmail.com" target="_blank" rel="noopener"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-mail"/></svg>Email me</a>
-        </p>
+  <main>
+    <!-- The first screen is a still of the town. town/index.js swaps the live one in on
+         computers that can take it; everything on the page works without it. -->
+    <section class="town" aria-label="Introduction">
+      <div class="stage" data-stage>
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset="town/still-tall.webp">
+          <img class="still" src="town/still.webp" width="2400" height="1100" fetchpriority="high" alt="A small low-poly town under the North Shore mountains. The words NATHAN HONG stand in the middle of it as pink buildings, and a figure in a pink hooded cloak looks out at them from a station platform.">
+        </picture>
+      </div>
+
+      <div class="intro">
+        <div class="intro-say">
+          <h1>Nathan Hong, developer building game tools, AI features and the systems underneath.</h1>
+          <p class="intro-where">Graduated December 2026 from BCIT, Computer Systems Technology (AI/ML option). Richmond, BC.</p>
+          <p class="actions">
+            <button class="button" type="button" data-walk hidden>Walk around town</button>
+            <a class="button button-plain" href="resume.pdf" download="Nathan-Hong-Resume.pdf">Download résumé</a>
+            <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=natexhong@gmail.com" target="_blank" rel="noopener">Email me</a>
+            <a href="https://github.com/snoopryees">GitHub</a>
+          </p>
+        </div>
+
+        <!-- The same directory that stands beside the plaza -->
+        <nav class="directory" aria-label="Projects">
+          <a href="#dirk" style="--face:var(--dirk);--ink:var(--dirk-ink)"><span class="sign" style="--s:107.5%;--w:10.62"><span class="sign-in">Dirk Interactive</span></span> <span class="tenant">Paid Unreal tools work</span></a>
+          <a href="#hiips360" style="--face:var(--hiips-ink);--ink:#ff9d1f"><span class="sign" style="--s:232%;--w:10.62"><span class="sign-in">HIIPS360</span></span> <span class="tenant">Chosen by WorkSafeBC</span></a>
+          <a href="#pantry-pilot" style="--face:var(--pantry);--ink:var(--pantry-ink)"><span class="sign" style="--s:144.2%;--w:10.62"><span class="sign-in">Pantry Pilot</span></span> <span class="tenant">A model reads receipts</span></a>
+          <a href="#hotpot" style="--face:var(--hotpot);--ink:var(--hotpot-ink)"><span class="sign" style="--s:96.5%;--w:10.63"><span class="sign-in">Good Hotpot Game</span></span> <span class="tenant">Live on Roblox</span></a>
+          <a href="#abalone" style="--face:var(--abalone);--ink:var(--abalone-ink)"><span class="sign" style="--s:230.2%;--w:10.61"><span class="sign-in">Abalone</span></span> <span class="tenant">Play my evaluation</span></a>
+          <a href="#arcade" style="--face:var(--arcade);--ink:var(--arcade-ink)"><span class="sign" style="--s:268%;--w:10.62"><span class="sign-in">Arcade</span></span> <span class="tenant">Three browser games</span></a>
+          <a href="#shortline" style="--face:var(--shortline);--ink:var(--shortline-ink)"><span class="sign" style="--s:188.7%;--w:10.61"><span class="sign-in">Shortline</span></span> <span class="tenant">Ride wait alerts</span></a>
+        </nav>
       </div>
     </section>
 
-    <section class="section section-play" id="play" aria-labelledby="play-heading">
-      <div class="container">
-        <h2 id="play-heading">Play in your browser</h2>
-        <div class="play-tiles">
-
-          <article class="play-tile">
-            <div class="media clip" data-loop>
-              <a href="play/recoil-ascent/" tabindex="-1" aria-hidden="true">
-                <video class="pixel" data-inview muted loop playsinline preload="metadata" width="780" height="780" poster="assets/projects/recoil-ascent-poster.webp">
-                  <source src="assets/projects/recoil-ascent.webm" type="video/webm">
-                  <source src="assets/projects/recoil-ascent.mp4" type="video/mp4">
-                </video>
-              </a>
-              <button class="clip-toggle" type="button" hidden aria-label="Pause the Recoil Ascent clip">Pause</button>
-            </div>
-            <div class="play-tile-body">
-              <h3>Recoil Ascent</h3>
-              <p>A Java platformer where your gun’s recoil is how you move. Compiled to JavaScript, so it runs right here. Needs a keyboard.</p>
-              <p class="actions">
-                <a class="button button-primary" href="play/recoil-ascent/"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Play Recoil Ascent</a>
-                <a class="text-link" href="https://github.com/snoopryees/COMP-2522-202530-Term-Project-Nathan"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
-              </p>
-              <details class="notes">
-                <summary>Solo project, COMP 2522</summary>
-                <p class="when">Sep 2025 to Dec 2025</p>
-                <ul class="points">
-                  <li>Developed a 2D physics-based platformer in Java with the LibGDX framework, built around a recoil-driven movement system.</li>
-                  <li>Engineered 8-directional aiming logic and collision detection to manage player trajectory and environmental interactions.</li>
-                  <li>Designed a modular, object-oriented architecture for game states, entity rendering and input mapping; managed builds with Gradle so the game runs straight from the repo on Windows, macOS and Linux.</li>
-                </ul>
-                <ul class="tags" aria-label="Technologies">
-                  <li>Java</li><li>LibGDX</li><li>Gradle</li>
-                </ul>
-              </details>
-            </div>
-          </article>
-
-          <article class="play-tile">
-            <a class="media" href="play/dungeon-crawler/" tabindex="-1" aria-hidden="true">
-              <img src="assets/projects/dungeon-crawler.webp" width="1259" height="788" alt="" loading="lazy">
-            </a>
-            <div class="play-tile-body">
-              <h3>Dungeon Crawler</h3>
-              <p>A Python text roguelike with rock-paper-scissors combat, running unchanged in the browser on Pyodide.</p>
-              <p class="actions">
-                <a class="button button-primary" href="play/dungeon-crawler/"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Play Dungeon Crawler</a>
-                <a class="text-link" href="https://github.com/snoopryees/Chris_Term_Project"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
-              </p>
-              <details class="notes">
-                <summary>Solo class project, COMP 1510, Term 1</summary>
-                <p class="when">Mar 2025 to Apr 2025</p>
-                <ul class="points">
-                  <li>Built a text-based dungeon-crawler roguelike in Python: three themed floors, rock-paper-scissors combat, a potion shop, character upgrades and a final boss.</li>
-                  <li>Added save and load so a run can be resumed, storing the character as JSON.</li>
-                  <li>Wrote unit tests for the game’s functions with Python’s unittest (20 test files).</li>
-                </ul>
-                <ul class="tags" aria-label="Technologies">
-                  <li>Python</li><li>unittest</li>
-                </ul>
-              </details>
-            </div>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-experience" id="experience" aria-labelledby="experience-heading">
-      <div class="container">
-        <div class="head-split">
-          <h2 id="experience-heading">Experience</h2>
-          <p class="lead">Most recently: a localization scanner for an unannounced Unreal Engine 5 title, and model fallbacks that keep AI hazard suggestions working for WorkSafeBC officers. BCIT Computer Systems Technology (AI/ML), graduating December 2026. Richmond, BC.</p>
-        </div>
-
-        <article class="job">
-          <header class="job-head">
-            <h3>Dirk Interactive</h3>
-            <p class="job-role">Software Engineer (New Grad), Contract</p>
-            <p class="when">May 2026 to July 2026</p>
-          </header>
-          <p class="job-summary">Unannounced Unreal Engine 5 title. Joined for a one-month BCIT practicum, then was contracted for another month.</p>
-          <ul class="points job-points">
-            <li>Engineered a custom static analysis tool to scan the codebase and Blueprints for unlocalized design patterns and hardcoded strings, ensuring comprehensive internationalization compliance.</li>
-            <li>Built Blueprint-driven telemetry components in Unreal Engine 5 to track and collect data from a variety of runtime sources and collate it into a unified data stream for display.</li>
+    <div id="work">
+      <article class="lot dirk" id="dirk" data-place="dirk" aria-labelledby="dirk-name">
+        <h2 class="sign" id="dirk-name" style="--s:95.7%;--w:9.6"><span class="sign-in"><span class="line" style="--ls:146.5%;--lw:3.61">Dirk</span> <span class="line" style="--ls:75.7%;--lw:5.6">Interactive</span></span></h2>
+        <!-- The game has no public title, so its sign is the bar the letters get cut from -->
+        <p class="sign uncut" aria-hidden="true" style="--s:265.7%;--w:20"><span class="sign-in">Unannounced</span></p>
+        <div class="dirk-body">
+          <ul class="did">
+            <li data-card>Engineered a custom static analysis tool to scan the codebase and Blueprints for unlocalized design patterns and hardcoded strings, ensuring comprehensive internationalization compliance.</li>
+            <li data-card>Built Blueprint-driven telemetry components in Unreal Engine 5 to track and collect data from a variety of runtime sources and collate it into a unified data stream for display.</li>
           </ul>
-          <div class="job-foot">
-            <p class="job-env"><strong>Environment:</strong> Unreal Engine 5 (modular, plugin-based architecture), Blueprints, Perforce, agile team</p>
-            <p class="actions">
-              <a class="text-link" href="https://dirkinteractive.com"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>dirkinteractive.com</a>
-            </p>
+          <dl class="facts">
+            <div><dt>Role</dt><dd>Software Engineer (New Grad), Contract</dd></div>
+            <div><dt>When</dt><dd>May 2026 to July 2026</dd></div>
+            <div><dt>Project</dt><dd class="full">Unannounced Unreal Engine 5 title. Joined for a one-month BCIT practicum, then was contracted for another month.</dd></div>
+            <div><dt>Environment</dt><dd>Unreal Engine 5 (modular, plugin-based architecture), Blueprints, Perforce, agile team</dd></div>
+            <div><dt>Studio</dt><dd><a href="https://dirkinteractive.com">dirkinteractive.com</a></dd></div>
+          </dl>
+        </div>
+        <section class="scan" data-scan hidden aria-labelledby="scan-name">
+          <div class="scan-say">
+            <h3 id="scan-name">Scan this page for hardcoded strings</h3>
+            <p>A toy I made for this site. It isn’t the studio’s tool and shares no code with it. It marks every string on this page that is typed straight into the HTML and would have to move to a string table before anyone could translate it.</p>
           </div>
-        </article>
-      </div>
-    </section>
+          <div class="scan-do" data-scan-do></div>
+        </section>
+      </article>
 
-    <section class="section section-industry" id="industry" aria-labelledby="industry-heading">
-      <div class="container">
-        <h2 id="industry-heading">Industry project</h2>
-        <article class="industry">
-          <div class="industry-text">
-            <h3>HIIPS360 for WorkSafeBC</h3>
-            <p class="job-role">Developer, BCIT student team with WorkSafeBC as the client</p>
-            <p class="when">Sep 2026 to present</p>
-            <p class="job-summary">A hazard-identification app for WorkSafeBC prevention officers, built for the client through BCIT’s COMP 4800 industry project.</p>
-            <ul class="points">
-              <li>Built and tested the AI hazard-suggestion service in a React PWA for WorkSafeBC prevention officers: added fallback Gemini models so suggestions still arrive during outages and quota limits, fixed AI bugs from the team’s bug log, and wrote most of the AI test suite.</li>
-              <li>Built the Express and MongoDB auth API, landing and summary pages and PWA install; deployed the app on Railway; wrote the team’s AI vision architecture research report for the client.</li>
-            </ul>
-            <p class="job-env"><strong>Environment:</strong> React PWA, Node.js, Express, MongoDB, Gemini API, Railway, client-facing agile team</p>
-            <p class="actions">
-              <a class="text-link" href="https://github.com/anthonyherradura/comp_4800_g09_worksafebc_HIIPS360"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
-            </p>
+      <article class="lot hiips" id="hiips360" data-place="hiips" aria-labelledby="hiips-name">
+        <h2 class="sign" id="hiips-name" style="--s:134%;--w:6.41"><span class="sign-in"><span class="line" style="--ls:91.7%;--lw:4.6">HIIPS360</span></span></h2>
+        <div class="lead-row">
+          <div class="say">
+            <p class="big">In November 2026 the client, WorkSafeBC, chose to fork this app and host it on its own accounts.</p>
+            <p data-card>A hazard-identification app for WorkSafeBC prevention officers, built through BCIT’s COMP 4800 industry project. An officer describes the job in front of them, and AI finds the protocol sheet that covers it.</p>
           </div>
-          <figure class="industry-media shot">
-            <img src="assets/projects/hiips360.webp" width="1920" height="1080" alt="Three HIIPS360 phone screens: the landing page, the AI matching a described job to the motion picture protocol sheet, and the resulting hazards checklist" loading="lazy">
-          </figure>
-        </article>
-      </div>
-    </section>
-
-    <section class="section section-projects" id="projects" aria-labelledby="projects-heading">
-      <div class="container">
-        <h2 id="projects-heading">Recent projects</h2>
-
-        <!-- Feature stack: the project's facts hold still in a pane while its screens scroll past -->
-        <article class="stack stack-feature">
-          <div class="stack-pane">
-            <h3>Pantry Pilot</h3>
-            <p class="card-about">Team of 4, COMP 4989 (AI agents)</p>
-            <p class="when">Oct to Dec 2026</p>
-            <p class="card-summary">A phone app that turns a photo of a grocery receipt into a pantry with best-before dates, then plans a week of meals around what expires first. An LLM drafts the plan; a plain-Python critic checks every ingredient, allergen and diet before anyone sees it.</p>
-            <ul class="tags" aria-label="Technologies">
-              <li>Python</li><li>Hugging Face Transformers</li><li>Donut</li><li>FastAPI</li><li>LangGraph</li><li>React PWA</li><li>Supabase</li>
-            </ul>
-            <p class="actions">
-              <a class="text-link" href="https://github.com/snoopryees/pantry-pilot-4989"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Repository</a>
-              <a class="text-link" href="https://docs.google.com/document/d/1ejhS-bSDPKT8pp_XgzOSiGH4r7CX4AlZitEFyliiQCI/edit?usp=sharing"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Paper (IEEE format)</a>
-            </p>
-          </div>
-
-          <div class="stack-captures">
-            <div class="capture feature-video">
-              <video controls preload="none" playsinline width="1280" height="720" poster="assets/projects/pantry-pilot-poster.webp" aria-label="Pantry Pilot demo, a 3-minute narrated walkthrough with captions">
-                <source src="assets/projects/pantry-pilot.mp4" type="video/mp4">
-                <a href="assets/projects/pantry-pilot.mp4">Download the Pantry Pilot demo video (MP4, 18 MB)</a>
-              </video>
-              <button class="feature-play" type="button" hidden>
-                <span class="feature-play-label"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Watch the demo <span class="feature-play-time">3:00</span></span>
-              </button>
-            </div>
-
-            <div class="capture capture-screens">
-              <ol class="feature-screens" aria-label="Screens from the app" tabindex="0">
-                <li><figure>
-                  <img src="assets/projects/pantry-pilot-review.webp" width="448" height="855" alt="Review receipt for a 34-item Walmart receipt: the bought-on date, a prompt to count produce from one photo, and six items flagged for a quick look" loading="lazy">
-                  <figcaption><span aria-hidden="true">01</span>Check what was read</figcaption>
-                </figure></li>
-                <li><figure>
-                  <img src="assets/projects/pantry-pilot-pantry.webp" width="448" height="855" alt="Pantry of 56 items with best-before estimates from USDA FoodKeeper; chicken drumsticks, ground pork and spinach sit at the top marked 1 day" loading="lazy">
-                  <figcaption><span aria-hidden="true">02</span>Pantry, soonest first</figcaption>
-                </figure></li>
-                <li><figure>
-                  <img src="assets/projects/pantry-pilot-deck.webp" width="448" height="855" alt="Swipe deck of suggested meals: Easy Spanish chicken from TheMealDB, with chips for the pantry items it uses and the days each has left" loading="lazy">
-                  <figcaption><span aria-hidden="true">03</span>Swipe to pick meals</figcaption>
-                </figure></li>
-                <li><figure>
-                  <img src="assets/projects/pantry-pilot-plan.webp" width="448" height="855" alt="This week's plan: six meals, starting with Easy Spanish chicken for tonight's dinner" loading="lazy">
-                  <figcaption><span aria-hidden="true">04</span>The week, planned</figcaption>
-                </figure></li>
+          <dl class="facts">
+            <div><dt>Role</dt><dd>Developer, BCIT student team with WorkSafeBC as the client</dd></div>
+            <div><dt>When</dt><dd>Sep 2026 to Dec 2026</dd></div>
+            <div><dt>Built with</dt><dd>React PWA, Node.js, Express, MongoDB, Gemini API, Railway</dd></div>
+            <div><dt>Code</dt><dd><a href="https://github.com/anthonyherradura/comp_4800_g09_worksafebc_HIIPS360">Repository</a></dd></div>
+          </dl>
+        </div>
+        <div class="hiips-body">
+          <section class="race" data-race aria-labelledby="race-name">
+            <h3 id="race-name">If the model is down, the officer still gets an answer</h3>
+            <p data-card>I added two backup models. When the first fails or hasn’t answered in 2.5 seconds, the next one starts. The first answer wins and the others are cancelled.</p>
+            <div class="race-track" data-race-track>
+              <ol>
+                <li>gemma-4-26b-a4b-it</li>
+                <li>gemini-3.1-flash-lite</li>
+                <li>gemini-3.5-flash-lite</li>
               </ol>
-              <ul class="points points-two">
-                <li>Built the scan flow in the React PWA (crop the photo, read it in the background, confirm flagged lines), plus Supabase login with per-user pantries and allergy and diet onboarding.</li>
-                <li>Built the FastAPI path from receipt to pantry: rebuilds printed item codes into barcodes, looks them up in Open Food Facts, names the rest with one LLM call after scrubbing card numbers, and estimates best-before dates from USDA FoodKeeper data.</li>
-              </ul>
             </div>
+            <details class="more" open>
+              <summary>What else I built</summary>
+              <p>I also built the Express and MongoDB auth API, the landing and summary pages and the PWA install, wrote most of the AI test suite, deployed the app on Railway, and wrote the team’s AI vision architecture report for the client.</p>
+            </details>
+          </section>
+          <ul class="phones framed">
+            <li><figure><img src="assets/projects/hiips360-landing.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 landing page: sign in, create an account, or install the app on your phone"><figcaption>Landing and sign-in, which I built</figcaption></figure></li>
+            <li><figure><img src="assets/projects/hiips360-suggestion.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 matching the description “Crew rigging lights from a scissor lift” to the motion picture production protocol sheet"><figcaption>My suggestion service in a teammate’s screen</figcaption></figure></li>
+            <li><figure><img src="assets/projects/hiips360-hazard.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 naming a hazard, “Unsecured lights on the scissor lift platform”, from a typed description"><figcaption>The same service naming a hazard</figcaption></figure></li>
+          </ul>
+        </div>
+      </article>
 
-            <div class="capture capture-slip">
-              <div class="slip-wrap">
-                <div class="slip">
-                  <p class="slip-head">Pantry Pilot<br>Results on unseen receipts</p>
-                  <dl>
-                    <div><dt>Items read, 21 real receipts</dt><dd>96%</dd></div>
-                    <div><dt>Food usable end to end</dt><dd>80%</dd></div>
-                    <div><dt>Long receipts, read in tiles</dt><dd>14<span aria-hidden="true">→</span><span class="visually-hidden"> to </span>82%</dd></div>
-                    <div><dt>Expiring food planned</dt><dd>94%</dd></div>
-                    <div><dt>Tests, all offline</dt><dd>1,065</dd></div>
-                  </dl>
-                  <p class="slip-total">
-                    <span class="slip-total-label">Total: right product found, synthetic receipts added</span>
-                    <span class="slip-total-num">17% <span class="arrow" aria-hidden="true">→</span><span class="visually-hidden"> to </span> 83%</span>
-                  </p>
-                  <p class="slip-foot">Thank you for scanning</p>
-                </div>
-              </div>
-              <p class="capture-note">Fine-tuned a Donut vision model with Hugging Face Transformers on one 11 GB GPU to read every item line on a receipt; reading tall receipts in half-overlapping tiles raised usable food items on long receipts from 14% to 82% with no retraining.</p>
-            </div>
-
-            <div class="capture capture-wide">
-              <figure class="feature-figure shot">
-                <img src="assets/projects/pantry-pilot-synthetic.webp" width="1600" height="720" alt="Five generated Walmart-style receipts side by side: short and long, straight and tilted, photographed on dark and wooden desks" loading="lazy">
-                <figcaption>Five receipts from the generator. None of these purchases happened: the layout, codes and prices are generated, then the print is curled, faded and blurred.</figcaption>
-              </figure>
-              <p class="capture-note">Wrote a synthetic receipt generator (Walmart Canada layouts with real company prefixes, then curl, tilt, fading and blur); adding 400 generated receipts to 31 real ones raised correct product matches on unseen receipts from 17% to 83%.</p>
-            </div>
+      <article class="lot pantry" id="pantry-pilot" data-place="pantry" aria-labelledby="pantry-name">
+        <h2 class="sign" id="pantry-name" style="--s:98%;--w:7.61"><span class="sign-in"><span class="line" style="--ls:102%;--lw:4.42">Pantry</span> <span class="line" style="--ls:137.5%;--lw:4.11">Pilot</span></span></h2>
+        <div class="lead-row">
+          <div class="say">
+            <p class="big" data-card>Photograph a grocery receipt and get a pantry with best-before dates, then a week of meals planned around what expires first.</p>
+            <p data-card>An LLM drafts the plan; a plain-Python critic checks every ingredient, allergen and diet before anyone sees it.</p>
           </div>
-        </article>
-
-        <article class="stack stack-mirror">
-          <div class="stack-pane">
-            <h3>good HOTPOT game</h3>
-            <p class="card-about">Side project with 3 friends on Roblox</p>
-            <p class="when">June 2023 to Nov 2026</p>
-            <ul class="tags" aria-label="Technologies">
-              <li>Roblox Studio</li><li>Luau</li>
-            </ul>
-            <p class="actions">
-              <a class="text-link" href="https://www.roblox.com/games/13888564405/good-HOTPOT-game"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg>Play on Roblox</a>
-            </p>
-          </div>
-
-          <div class="stack-captures">
-            <div class="capture">
-              <figure class="shot">
-                <img src="assets/projects/hotpot-cooking.webp" width="768" height="432" alt="Close-up of a four-section hotpot with sliced beef cooking, labelled with its doneness" loading="lazy">
-              </figure>
-              <p class="capture-note">Designed and built a social hotpot restaurant game in Luau with an AI coding agent (Claude Code and Roblox Studio MCP): table claiming, NPC delivery, data-driven iPad ordering, and chopstick cooking with doneness stages.</p>
-            </div>
-            <div class="capture">
-              <div class="shot-pair">
-                <figure class="shot"><img src="assets/projects/hotpot-table.webp" width="768" height="432" alt="Players seated at table 27 with a hotpot and plates of ingredients" loading="lazy"></figure>
-                <figure class="shot"><img src="assets/projects/hotpot-restaurant.webp" width="768" height="432" alt="Overhead view of the restaurant floor with numbered hotpot tables" loading="lazy"></figure>
-              </div>
-              <p class="capture-note">Designed the monetization (game passes, developer products and a 37-item gacha with pity), backed by a ProfileStore save system and a purchase handler that never grants a purchase twice and passed 13 automated checks.</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="stack stack-narrow">
-          <div class="stack-pane">
-            <h3>Abalone AI Agent</h3>
-            <p class="card-about">Team of 4, COMP 3981</p>
-            <p class="when">Feb to Apr 2026</p>
-            <p class="stat">
-              <span class="stat-num">22 / 24</span>
-              <span class="stat-label">games won in a 48-game round-robin against three other agents</span>
-            </p>
-            <ul class="tags" aria-label="Technologies">
-              <li>Python</li><li>game AI</li><li>minimax</li>
-            </ul>
-            <p class="actions">
-              <a class="text-link" href="https://abalone-agent-game.onrender.com/"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Live demo</a>
-              <a class="text-link" href="https://docs.google.com/document/d/1a2S-Eq7NoX5QJbxgl5utCW6x5zCUEIhRedlGtwR5Dwo/edit?usp=sharing"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-external"/></svg>Project paper</a>
-            </p>
-          </div>
-
-          <div class="stack-captures">
-            <div class="capture">
-              <figure class="shot clip" data-loop>
-                <video data-inview muted loop playsinline preload="metadata" width="1600" height="900" poster="assets/projects/abalone-poster.webp" aria-label="The Abalone demo playing AI vs AI at two seconds a move, each move drawn as arrows and logged in the move history">
-                  <source src="assets/projects/abalone.webm" type="video/webm">
-                  <source src="assets/projects/abalone.mp4" type="video/mp4">
-                </video>
-                <button class="clip-toggle" type="button" hidden aria-label="Pause the Abalone clip">Pause</button>
-              </figure>
-              <ul class="points">
-                <li>Designed the heuristic evaluation function adopted by the team’s Python minimax agent (iterative deepening, alpha-beta pruning, transposition table): material, center and edge position, structural cohesion, tactical threats, and phase-aware weights.</li>
-                <li>Tuned the evaluation weights; the agent won 22 of 24 games (91.7%) in a 48-game round-robin against three other agents.</li>
-                <li>Built the game prototype and GUI, designed the state space generator architecture, improved GUI and generator performance, and produced the Figma wireframes.</li>
-              </ul>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section section-skills" id="skills" aria-labelledby="skills-heading">
-      <div class="container skills-grid">
-        <div class="skills-main">
-          <h2 id="skills-heading">Skills</h2>
-          <dl class="skills">
-            <div>
-              <dt>Languages</dt>
-              <dd>Python, Java, JavaScript, Luau, C, SQL</dd>
-            </div>
-            <div>
-              <dt>Game dev</dt>
-              <dd>Unreal Engine 5, Blueprints, Roblox Studio (Luau), game telemetry and analytics, localization (string tables)</dd>
-            </div>
-            <div>
-              <dt>AI/ML</dt>
-              <dd>model fine-tuning (Hugging Face Transformers), document understanding (Donut), synthetic data generation, LLM agents (LangGraph) and integration (Gemini API), game AI, minimax and alpha-beta search</dd>
-            </div>
-            <div>
-              <dt>Web</dt>
-              <dd>React, Node.js, Express, FastAPI, MongoDB, Supabase (Postgres), progressive web apps, HTML, CSS, responsive design</dd>
-            </div>
-            <div>
-              <dt>UX/UI design</dt>
-              <dd>user research, wireframing, prototyping, usability testing, user flows</dd>
-            </div>
-            <div>
-              <dt>Tools</dt>
-              <dd>Perforce (P4V), Git, Jira, Trello, Figma</dd>
-            </div>
+          <dl class="facts">
+            <div><dt>Team</dt><dd>4 people, COMP 4989 (AI agents)</dd></div>
+            <div><dt>When</dt><dd>Oct to Dec 2026</dd></div>
+            <div><dt>Built with</dt><dd>Python, Hugging Face Transformers, Donut, FastAPI, LangGraph, React PWA, Supabase</dd></div>
+            <div><dt>Read</dt><dd><a href="https://github.com/snoopryees/pantry-pilot-4989">Repository</a>, <a href="https://docs.google.com/document/d/1ejhS-bSDPKT8pp_XgzOSiGH4r7CX4AlZitEFyliiQCI/edit?usp=sharing">paper (IEEE format)</a></dd></div>
           </dl>
         </div>
 
-        <section class="education" id="education" aria-labelledby="education-heading">
-          <h2 id="education-heading">Education</h2>
-          <h3>British Columbia Institute of Technology</h3>
-          <p class="school-where">Diploma in Computer Systems Technology (AI/ML Option), Vancouver, BC</p>
-          <p class="when">January 2025 to present, expected graduation December 2026</p>
-          <p class="school-detail">Relevant coursework: Operating Systems, Artificial Intelligence (Python game-playing agents)</p>
-        </section>
+        <div class="long">
+          <figure class="receipt" data-receipt>
+            <div class="receipt-paper">
+              <img src="assets/projects/receipt-tiles.webp" width="726" height="1572" loading="lazy" alt="The item lines of a long generated grocery receipt, 37 items from shampoo to pork chops">
+            </div>
+          </figure>
+          <div class="long-say">
+            <h3>Long receipts broke the model, so I cut them into tiles</h3>
+            <p>Read whole, this receipt has to shrink to 354 pixels wide to fit the model, and the print goes with it. Cut into half-overlapping tiles, every line is read at full size and the results are merged. It is the same model with no retraining.</p>
+            <div class="receipt-do" data-receipt-do></div>
+            <p class="fine">Our model’s real output on one generated receipt. The unmarked line is a recycling fee, not a product.</p>
+
+            <div class="slip">
+              <p class="slip-head">Pantry Pilot<br>Results on unseen receipts</p>
+              <dl>
+                <div><dt>Items read, 21 real receipts</dt><dd>96%</dd></div>
+                <div><dt>Food usable end to end</dt><dd>80%</dd></div>
+                <div><dt>Same, long receipts, whole</dt><dd>14%</dd></div>
+                <div><dt>Same, long receipts, tiled</dt><dd>82%</dd></div>
+                <div><dt>Tests, all offline</dt><dd>1,000+</dd></div>
+              </dl>
+              <p class="slip-total"><span>Right product found, without and with the 400 generated receipts below</span> <strong>17% to 83%</strong></p>
+              <p class="slip-foot">Thank you for scanning</p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="wall">
+          <img src="assets/projects/receipt-wall.webp" width="2880" height="566" loading="lazy" alt="All 400 generated receipts in seven rows: short and long, straight and tilted, on dark, wooden and grey surfaces">
+          <figcaption>I had 31 real receipts to train on, so I wrote a generator for 400 more. These are all of them: real layouts and company prefixes, invented purchases, then curl, tilt, fading and blur. The model is a Donut fine-tune trained on one 11 GB GPU.</figcaption>
+        </figure>
+
+        <div class="app">
+          <ul class="phones phones-four">
+            <li><figure><img src="assets/projects/pantry-pilot-review.webp" width="448" height="855" loading="lazy" alt="Review receipt for a 34-item receipt: the bought-on date, a prompt to count produce from one photo, and six items flagged for a quick look"><figcaption>Check what was read</figcaption></figure></li>
+            <li><figure><img src="assets/projects/pantry-pilot-pantry.webp" width="448" height="855" loading="lazy" alt="Pantry of 56 items with best-before estimates from USDA FoodKeeper; chicken drumsticks, ground pork and spinach sit at the top marked 1 day"><figcaption>Pantry, soonest first</figcaption></figure></li>
+            <li><figure><img src="assets/projects/pantry-pilot-deck.webp" width="448" height="855" loading="lazy" alt="Swipe deck of suggested meals: Easy Spanish chicken from TheMealDB, with chips for the pantry items it uses and the days each has left"><figcaption>Swipe to pick meals</figcaption></figure></li>
+            <li><figure><img src="assets/projects/pantry-pilot-plan.webp" width="448" height="855" loading="lazy" alt="This week’s plan: six meals, starting with Easy Spanish chicken for tonight’s dinner"><figcaption>The week, planned</figcaption></figure></li>
+          </ul>
+          <div class="app-say">
+            <div class="talk" data-talk>
+              <video controls preload="none" playsinline width="1280" height="720" poster="assets/projects/pantry-pilot-poster.webp" aria-label="Pantry Pilot, a 3-minute narrated walkthrough with captions">
+                <source src="assets/projects/pantry-pilot.mp4" type="video/mp4">
+                <a href="assets/projects/pantry-pilot.mp4">Download the walkthrough (MP4, 18 MB)</a>
+              </video>
+              <button class="button" type="button" hidden>Watch the walkthrough, 3 min</button>
+            </div>
+            <details class="more" open>
+              <summary>What I built</summary>
+              <p>I built the scan flow in the React app (crop the photo, read it in the background, confirm the flagged lines), login with a pantry per person, and allergy and diet setup.</p>
+              <p>Behind it, I built the FastAPI path from receipt to pantry. It rebuilds printed item codes into barcodes, looks them up in Open Food Facts, names the rest with one LLM call after scrubbing card numbers, and dates everything from USDA FoodKeeper data.</p>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <article class="lot hotpot" id="hotpot" data-place="hotpot" aria-labelledby="hotpot-name">
+        <h2 class="sign" id="hotpot-name" style="--s:85.5%;--w:9.62"><span class="sign-in"><span class="line" style="--ls:131.2%;--lw:3.8">Good</span> <span class="line" style="--ls:108.7%;--lw:4.6">Hotpot</span> <span class="line" style="--ls:126%;--lw:3.81">Game</span></span></h2>
+        <div class="hotpot-shots">
+          <img src="assets/projects/hotpot-cooking.webp" width="768" height="432" loading="lazy" alt="Close-up of a four-section hotpot with sliced beef cooking, labelled with its doneness">
+          <img src="assets/projects/hotpot-table.webp" width="768" height="432" loading="lazy" alt="Players seated at table 27 with a hotpot and plates of ingredients">
+          <img src="assets/projects/hotpot-restaurant.webp" width="768" height="432" loading="lazy" alt="Overhead view of the restaurant floor with numbered hotpot tables">
+        </div>
+        <div class="lead-row">
+          <div class="say">
+            <p class="big" data-card>A Roblox restaurant where you claim a table with friends, order from an iPad and cook the beef yourself before it goes grey.</p>
+            <details class="more" open>
+              <summary>How it’s built</summary>
+              <p data-card>I designed and built the game in Luau with an AI coding agent (Claude Code and Roblox Studio MCP): table claiming, NPC delivery, data-driven ordering, and chopstick cooking with doneness stages.</p>
+              <p>It pays its way through game passes, developer products and a 37-item gacha with pity, on a ProfileStore save system and a purchase handler that never grants a purchase twice.</p>
+            </details>
+          </div>
+          <dl class="facts">
+            <div><dt>Team</dt><dd>Side project with 3 friends</dd></div>
+            <div><dt>When</dt><dd>June 2023 to Nov 2026</dd></div>
+            <div><dt>Built with</dt><dd>Roblox Studio, Luau</dd></div>
+            <div><dt>Play</dt><dd><a href="https://www.roblox.com/games/13888564405/good-HOTPOT-game">good HOTPOT game on Roblox</a></dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="lot abalone" id="abalone" data-place="abalone" aria-labelledby="abalone-name">
+        <h2 class="sign" id="abalone-name" style="--s:133.7%;--w:6.4"><span class="sign-in"><span class="line" style="--ls:92.2%;--lw:4.6">Abalone</span></span></h2>
+        <div class="abalone-body">
+          <div class="board" data-board>
+            <img src="assets/projects/abalone-poster.webp" width="1600" height="900" loading="lazy" alt="The Abalone project’s own board during a game between two agents, each move drawn as arrows">
+          </div>
+          <div class="abalone-say">
+            <p class="big" data-card>I wrote the evaluation function our minimax agent plays by. It won 22 of 24 games in a round-robin against three other agents.</p>
+            <details class="more" open>
+              <summary>How it sees the board</summary>
+              <div class="terms" data-terms></div>
+              <p data-card>I tuned its weights for each phase of the game, built the game prototype and GUI, and designed the state space generator.</p>
+              <p class="fine">Here you play a small JavaScript search that uses the same function. <a href="https://abalone-agent-game.onrender.com/">The team’s full Python agent</a> is online too, and takes half a minute to wake.</p>
+            </details>
+            <dl class="facts">
+              <div><dt>Team</dt><dd>4 people, COMP 3981</dd></div>
+              <div><dt>When</dt><dd>Feb to Apr 2026</dd></div>
+              <div><dt>Built with</dt><dd>Python: iterative deepening, alpha-beta pruning, transposition table</dd></div>
+              <div><dt>Read</dt><dd><a href="https://docs.google.com/document/d/1a2S-Eq7NoX5QJbxgl5utCW6x5zCUEIhRedlGtwR5Dwo/edit?usp=sharing">Project paper</a></dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="lot arcade" id="arcade" data-place="arcade" aria-labelledby="arcade-name">
+      <h2 class="sign" id="arcade-name" style="--s:146%;--w:6.02"><span class="sign-in"><span class="line" style="--ls:98.2%;--lw:4.21">Arcade</span></span></h2>
+      <div class="arena" data-arena></div>
+      <div class="cabinets">
+        <article class="cabinet">
+          <div class="clip" data-clip="Recoil Ascent">
+            <video muted loop playsinline preload="none" width="780" height="780" poster="assets/projects/recoil-ascent-poster.webp" aria-label="Recoil Ascent: a small gunman climbing two rooms by firing at the floor">
+              <source src="assets/projects/recoil-ascent.webm" type="video/webm">
+              <source src="assets/projects/recoil-ascent.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="cabinet-say">
+            <h3>Recoil Ascent</h3>
+            <p data-card>A platformer where your gun’s recoil is how you move. Java and LibGDX, compiled to JavaScript so it runs here.</p>
+            <p class="actions"><a class="button needs-keys" href="play/recoil-ascent/">Play Recoil Ascent</a> <a href="https://github.com/snoopryees/COMP-2522-202530-Term-Project-Nathan">Code</a></p>
+            <p class="no-keys">Needs a keyboard, so try it on a computer.</p>
+            <details class="more" open>
+              <summary>More about it</summary>
+              <p>Every shot replaces your velocity in one of eight directions, so aiming, jumping and falling are one decision. Tile walls are merged into a few large physics bodies, so you never catch on a seam.</p>
+              <p class="fine">Solo, COMP 2522, Sep to Dec 2025. Java, LibGDX, Gradle.</p>
+            </details>
+          </div>
+        </article>
+        <article class="cabinet">
+          <a class="clip" href="play/dungeon-crawler/" tabindex="-1" aria-hidden="true"><img src="assets/projects/dungeon-crawler.webp" width="1259" height="788" loading="lazy" alt=""></a>
+          <div class="cabinet-say">
+            <h3>Dungeon Crawler</h3>
+            <p data-card>A Python text roguelike with rock-paper-scissors combat, running unchanged in the browser on Pyodide.</p>
+            <p class="actions"><a class="button" href="play/dungeon-crawler/">Play Dungeon Crawler</a> <a href="https://github.com/snoopryees/Chris_Term_Project">Code</a></p>
+            <details class="more" open>
+              <summary>More about it</summary>
+              <p>Three themed floors, a potion shop, character upgrades, a final boss, and saves that resume a run.</p>
+              <p class="fine">Solo, COMP 1510, my first term, Mar to Apr 2025. Python, unittest.</p>
+            </details>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="section section-contact" id="contact" aria-labelledby="contact-heading">
-      <div class="container">
-        <h2 id="contact-heading">Contact</h2>
-        <p class="contact-mail">
-          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=natexhong@gmail.com" target="_blank" rel="noopener">natexhong@gmail.com</a>
-        </p>
-        <div class="contact-row">
-          <button class="button button-small copy" type="button" data-copy="natexhong@gmail.com">
-            <span class="copy-icons" aria-hidden="true"><svg class="icon icon-copy" width="17" height="17"><use href="#i-copy"/></svg><svg class="icon icon-check" width="17" height="17"><use href="#i-check"/></svg></span>
-            <span class="copy-label">Copy</span>
-          </button>
-          <span class="visually-hidden" role="status" aria-live="polite"></span>
-          <p class="contact-alt">Opens Gmail. Use something else? <a href="mailto:natexhong@gmail.com">Open your mail app</a> or copy the address.</p>
+    <article class="lot shortline" id="shortline" data-place="shortline" aria-labelledby="shortline-name">
+      <h2 class="sign" id="shortline-name" style="--s:158%;--w:9.02"><span class="sign-in"><span class="line" style="--ls:85.2%;--lw:5.2">Shortline</span></span></h2>
+      <div class="shortline-body">
+        <div class="waits" data-waits aria-hidden="true"></div>
+        <div class="say">
+          <p class="big" data-card>Your phone buzzes when a ride’s line at Walt Disney World gets short enough to walk to.</p>
+          <details class="more" open>
+            <summary>When it buzzes</summary>
+            <p data-card>Short enough means under the wait you set, or well below that ride’s usual for the hour. It has to hold for two checks in a row, two minutes apart, so one bad reading doesn’t send you across the park.</p>
+            <p class="fine">Solo, built in a day in December 2026. Node.js, Express, Web Push, a PWA with no build step. The repository is private; ask and I’ll walk you through it.</p>
+          </details>
         </div>
-        <ul class="contact-links">
-          <li><a href="https://github.com/snoopryees">github.com/snoopryees</a></li>
-          <li><a href="resume.pdf" download="Nathan-Hong-Resume.pdf">Resume (PDF)</a></li>
-        </ul>
+      </div>
+    </article>
+
+    <section class="know" id="skills" aria-label="Skills and education">
+      <div>
+        <h2>Skills</h2>
+        <dl class="skills">
+          <div><dt>Languages</dt><dd>Python, Java, JavaScript, Luau, C, SQL</dd></div>
+          <div><dt>Game dev</dt><dd>Unreal Engine 5, Blueprints, Roblox Studio (Luau), game telemetry and analytics, localization (string tables)</dd></div>
+          <div><dt>AI/ML</dt><dd>model fine-tuning (Hugging Face Transformers), document understanding (Donut), synthetic data generation, LLM agents (LangGraph) and integration (Gemini API), game AI, minimax and alpha-beta search</dd></div>
+          <div><dt>Web</dt><dd>React, Node.js, Express, FastAPI, MongoDB, Supabase (Postgres), progressive web apps, HTML, CSS, responsive design</dd></div>
+          <div><dt>UX/UI</dt><dd>user research, wireframing, prototyping, usability testing, user flows</dd></div>
+          <div><dt>Tools</dt><dd>Perforce (P4V), Git, Jira, Trello, Figma</dd></div>
+        </dl>
+      </div>
+      <div id="education">
+        <h2>Education</h2>
+        <p class="school">British Columbia Institute of Technology</p>
+        <p>Diploma in Computer Systems Technology (AI/ML option), Vancouver, BC</p>
+        <p>January 2025 to December 2026</p>
+        <p>Coursework included Operating Systems and Artificial Intelligence (Python game-playing agents).</p>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-name">
+      <img class="contact-town" src="town/night.webp" width="2400" height="1100" loading="lazy" alt="">
+      <div class="contact-say">
+        <h2 id="contact-name">If you’re hiring, I’d like to hear about it.</h2>
+        <p class="contact-mail"><a href="mailto:natexhong@gmail.com">natexhong@gmail.com</a></p>
+        <p class="actions">
+          <button class="button" type="button" data-copy="natexhong@gmail.com" hidden>Copy address</button>
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=natexhong@gmail.com" target="_blank" rel="noopener">Write in Gmail</a>
+          <a href="resume.pdf" download="Nathan-Hong-Resume.pdf">Résumé (PDF)</a>
+          <a href="https://github.com/snoopryees">github.com/snoopryees</a>
+        </p>
+        <p class="unseen" role="status" data-copied></p>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p>Nathan Hong, Richmond, BC</p>
-    </div>
+  <footer class="foot">
+    <p>Nathan Hong, Richmond, BC</p>
+    <p><button type="button" data-motion-switch hidden></button></p>
+    <p><a href="https://github.com/snoopryees/snoopryees.github.io/tree/main/town">How the town works</a></p>
   </footer>
 
-  <script>
-    (function () {
-      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      // Project clips loop only while on screen. Each has a visible pause; under reduced
-      // motion they start held, and the same button plays them on request.
-      var clips = document.querySelectorAll("video[data-inview]");
-      var player = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          entry.target.seen = entry.isIntersecting;
-          entry.target.syncClip();
-        });
-      }, { threshold: 0.4 }) : null;
-      clips.forEach(function (v) {
-        var box = v.closest("[data-loop]");
-        var toggle = box && box.querySelector(".clip-toggle");
-        var name = toggle ? toggle.getAttribute("aria-label").replace(/^Pause /, "") : "clip";
-        v.held = reduceMotion;
-        v.seen = !player;
-        v.syncClip = function () {
-          if (v.seen && !v.held) v.play().catch(function () {});
-          else v.pause();
-          if (toggle) {
-            toggle.textContent = v.held ? "Play" : "Pause";
-            toggle.setAttribute("aria-label", (v.held ? "Play " : "Pause ") + name);
-          }
-        };
-        if (toggle) {
-          toggle.hidden = false;
-          toggle.addEventListener("click", function () { v.held = !v.held; v.syncClip(); });
-        }
-        if (player) player.observe(v);
-        v.syncClip();
-      });
-
-      // Featured talk: one press on the poster plays it with sound; native controls take over after.
-      // Without script the video keeps its own controls and the overlay stays hidden.
-      document.querySelectorAll(".feature-video").forEach(function (box) {
-        var video = box.querySelector("video");
-        var start = box.querySelector(".feature-play");
-        video.controls = false;
-        start.hidden = false;
-        start.addEventListener("click", function () {
-          start.hidden = true;
-          video.controls = true;
-          video.focus();
-          video.play().catch(function () {});
-        });
-      });
-
-      // Copy email: icon crossfades to a check, label confirms, then it resets.
-      document.querySelectorAll(".copy").forEach(function (button) {
-        var label = button.querySelector(".copy-label");
-        var status = button.parentNode.querySelector("[role=status]");
-        var timer;
-        if (!navigator.clipboard) { button.hidden = true; return; }
-        button.addEventListener("click", function () {
-          navigator.clipboard.writeText(button.dataset.copy).then(function () {
-            clearTimeout(timer);
-            button.classList.remove("copied");
-            void button.offsetWidth; // restart the pulse on repeat clicks
-            button.classList.add("copied");
-            label.textContent = "Copied";
-            if (status) status.textContent = "Email address copied";
-            timer = setTimeout(function () {
-              button.classList.remove("copied");
-              label.textContent = "Copy";
-              if (status) status.textContent = "";
-            }, 1600);
-          }, function () { window.location.href = "mailto:" + button.dataset.copy; });
-        });
-      });
-    })();
-  </script>
-  <script src="hero.js?v=16" defer></script>
+  <script type="module" src="site.js?v=20"></script>
 </body>
 </html>
