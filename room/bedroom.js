@@ -313,7 +313,7 @@ export function buildWalls(kit) {
     l.tube([[-6.4, 0, 0.5], [6.4, 0, 0.5]], 0.75, 10, black, { ends: true });
     for (const x of [-5, 0, 5]) {
       l.tube([[x, 0.3, 0.7], [x, 1.5, 1.7]], 0.3, 7, black);
-      l.lathe(x, 1.2, 2, [[0.5, 0], [0.95, 0.3], [1.05, 1.6], [1.5, 3], [1.4, 3], [0.9, 1.6], [0.05, 0.8]], 16, black);
+      l.lathe(x, 1.2, 2, [[0.5, 0], [0.95, 0.3], [1.05, 1.6], [1.5, 3], [1.4, 3], [0.9, 1.6], [0, 0.8]], 16, black);
       l.ball(x, 3, 2, 0.75, 0.75, 0.75, paint("#ffe2a8", "bulb", 1, { glow: CIRCUIT.street }), { rows: 6, cols: 10 });
     }
   });
@@ -357,7 +357,7 @@ export function penguin(k, size = 1) {
     p.ball(0, 5.65, 1.95, 0.62, 0.34, 0.6, orange, { rows: 6, cols: 10 });
     p.tube(Array.from({ length: 18 }, (_, i) => [Math.sin((i / 18) * 6.2832) * 1.75, 4.45 + Math.cos((i / 18) * 6.2832) * 0.12, Math.cos((i / 18) * 6.2832) * 1.62]), 0.52, 8, red, { closed: true });
     p.tip(0.95, 4.2, 1.75, { roll: 0.2, pitch: -0.1 }, (s) => s.slab(0, -2.1, 0, 1, 2.2, 0.35, 0.15, red, { solid: false }));
-    p.lathe(0, 7, 0, [[1.95, 0], [2.05, 0.5], [1.75, 0.95], [1.5, 1.5], [0.9, 2.5], [0.05, 3.1]], 18, red);
+    p.lathe(0, 7, 0, [[1.95, 0], [2.05, 0.5], [1.75, 0.95], [1.5, 1.5], [0.9, 2.5], [0, 3.1]], 18, red);
     p.tube(Array.from({ length: 18 }, (_, i) => [Math.sin((i / 18) * 6.2832) * 1.9, 7.2, Math.cos((i / 18) * 6.2832) * 1.75]), 0.42, 8, front, { closed: true });
     p.ball(0.2, 10.2, 0, 0.75, 0.75, 0.75, front, { rows: 7, cols: 10 });
   }, size);

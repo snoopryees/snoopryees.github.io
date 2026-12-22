@@ -472,7 +472,7 @@ class Steam {
 
 function fanBlades(k) {
   const pale = paint("#cfd6ff", "plastic", 2);
-  k.tip(0, 0, 0, { pitch: Math.PI / 2 }, (h) => h.lathe(0, -0.1, 0, [[0.55, 0], [0.55, 0.18], [0.42, 0.28], [0.02, 0.32]], 20, black));
+  k.tip(0, 0, 0, { pitch: Math.PI / 2 }, (h) => h.lathe(0, -0.1, 0, [[0.55, 0], [0.55, 0.18], [0.42, 0.28], [0, 0.32]], 20, black));
   for (let i = 0; i < 9; i++) {
     k.sheet(6, 5, (u, v) => {
       const r = 0.5 + u * 1.45;
@@ -630,13 +630,13 @@ function vacuum(k) {
   const shell = paint("#f3f2f8", "plastic", 4);
   const bumper = paint("#3a3947", "plastic", 3);
   const grey = paint("#c9c8d8", "plastic", 3);
-  k.lathe(0, 0, 0, [[0.02, 0.1], [3.9, 0.1], [4.4, 0.4], [4.4, 1.25], [4.2, 1.45], [3.6, 1.45]], 48, bumper);
-  k.lathe(0, 0, 0, [[3.7, 1.4], [3.7, 2.3], [3.55, 2.5], [3.2, 2.6], [0.02, 2.6]], 48, shell);
+  k.lathe(0, 0, 0, [[0, 0.1], [3.9, 0.1], [4.4, 0.4], [4.4, 1.25], [4.2, 1.45], [3.6, 1.45]], 48, bumper);
+  k.lathe(0, 0, 0, [[3.7, 1.4], [3.7, 2.3], [3.55, 2.5], [3.2, 2.6], [0, 2.6]], 48, shell);
   k.tube(ring(48, 2.75, 2.6), 0.06, 5, grey, { closed: true });
   // The sensor dome at the back, and at the front a button and the one green light
   k.lathe(0, 2.58, -1.7, [[1.05, 0], [1.05, 0.1], [0.92, 0.15]], 28, bumper);
-  k.lathe(0, 2.72, -1.7, [[0.92, 0], [0.7, 0.09], [0.02, 0.12]], 28, shell);
-  k.lathe(0, 2.6, 0.9, [[0.55, 0], [0.5, 0.09], [0.02, 0.11]], 20, grey);
+  k.lathe(0, 2.72, -1.7, [[0.92, 0], [0.7, 0.09], [0, 0.12]], 28, shell);
+  k.lathe(0, 2.6, 0.9, [[0.55, 0], [0.5, 0.09], [0, 0.11]], 20, grey);
   k.ball(0, 2.62, 2.9, 0.34, 0.18, 0.34, paint("#2ff577", "plain", 1, { glow: CIRCUIT.eyes }), { rows: 6, cols: 12 });
 }
 
