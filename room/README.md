@@ -16,7 +16,7 @@ Anything solid also registers a simple collider as it is made, so the walls you 
 - **The sun** has a shadow map drawn once, because the furniture never moves. The hero has a small one that follows along.
 - **The time of day** is the progress bar. [`clock.js`](clock.js) moves the sun, sky and fog together as signs are switched on.
 
-The first screen is a path-traced picture of the same scene. The live room fades in on top from the same camera, so the page never waits for 3D.
+The first screen is a path-traced picture of the same scene: [`render/`](render/) exports the room from the browser and lights it in Blender. The live room fades in on top from the same camera, so the page never waits for 3D.
 
 ## Walking
 

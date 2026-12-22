@@ -383,6 +383,7 @@ html:not(.js) .console-wide { display: none; }
   background: var(--night);
   color: var(--cotton);
 }
+.contact picture { position: absolute; inset: 0; }
 .contact-room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .contact-say { position: relative; padding: clamp(2.5rem, 5vw, 5rem) max(var(--edge), (100vw - var(--max)) / 2) 3rem; }
 .contact h2 { max-width: 11em; font: 400 clamp(2.25rem, 0.9rem + 4.6vw, 5rem) / 1.06 var(--felt); font-palette: --on-night; color: var(--pink); }
