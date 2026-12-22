@@ -381,7 +381,7 @@ uniform vec3 uSun, uAmbient;
 ${FINISH}
 in float vShade;
 out vec4 pixel;
-void main() { pixel = vec4(finish(vec3(0.92, 0.47, 0.64) * vShade * (uSun * 0.42 + uAmbient * 0.6)), 1.0); }`,
+void main() { pixel = vec4(finish(vec3(0.92, 0.47, 0.64) * vShade * max(uSun * 0.42 + uAmbient * 0.6, vec3(0.42))), 1.0); }`,
     }),
   );
   mesh.frustumCulled = false;

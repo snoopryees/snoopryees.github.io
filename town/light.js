@@ -35,7 +35,7 @@ import {
 } from "./vendor/three.js";
 import { LAYER } from "./textures.js";
 
-export const LAMPS = 12;
+export const LAMPS = 15;
 export const GLOWS = 16;
 const BAKE_WIDTH = 1024;
 
@@ -115,6 +115,8 @@ float sunlight(vec3 p, vec3 n) {
   float s = (texture(uShadow, c) * 2.0
     + texture(uShadow, c + vec3(t, t * 0.4, 0.0)) + texture(uShadow, c + vec3(-t * 0.4, t, 0.0))
     + texture(uShadow, c + vec3(-t, -t * 0.4, 0.0)) + texture(uShadow, c + vec3(t * 0.4, -t, 0.0))) / 6.0;
+  // The map stops at the edge of town, so let shade run out before it does
+  s = mix(s, 1.0, smoothstep(62.0, 72.0, max(abs(p.x), abs(p.z))));
   #ifndef SELF
   vec3 h = (uHeroMatrix * vec4(p, 1.0)).xyz;
   if (h.x > 0.01 && h.x < 0.99 && h.y > 0.01 && h.y < 0.99 && h.z < 1.0) {
@@ -209,6 +211,10 @@ ${PRECISION}
 uniform vec3 cameraPosition;
 uniform sampler2DArray uTex;
 uniform float uGlow[${GLOWS}];
+#ifdef PICTURE
+uniform sampler2D uMap;
+uniform float uBright;
+#endif
 ${SKY}
 ${LIGHT}
 ${FINISH}
@@ -220,9 +226,15 @@ in vec2 vSky;
 flat in int vGlow;
 out vec4 pixel;
 void main() {
+  #ifdef PICTURE
+  vec4 grain = vec4(0.5);
+  vec3 g = vec3(1.0);
+  vec3 albedo = pow(texture(uMap, vSurface.xy).rgb, vec3(2.2)) * vTint;
+  #else
   vec4 grain = texture(uTex, vSurface);
   vec3 g = grain.rgb * 2.0;
   vec3 albedo = vTint * g * g;
+  #endif
   vec3 n = normalize(vNormal);
   #ifdef TWOSIDED
   if (!gl_FrontFacing) {
@@ -235,7 +247,19 @@ void main() {
   vec3 light = uSun * sun + uAmbient * vSky.x + uBounce * vSky.y;
   if (uNight > 0.0) light += lamps(vWorld, n) * uNight;
   light *= underfoot(vWorld, n);
+  #ifdef SOFT
+  light = max(light, uAmbient * 0.9 + uSun * 0.3);
+  #endif
   vec3 c = albedo * light;
+  #ifdef PICTURE
+  c = mix(c, albedo, uBright * (0.45 + 0.4 * uNight));
+  #endif
+  #ifdef SHINY
+  vec3 look = normalize(vWorld - cameraPosition);
+  vec3 bounceDir = reflect(look, n);
+  float edge = 0.05 + 0.5 * pow(1.0 - max(dot(-look, n), 0.0), 4.0);
+  c = mix(c, skyAt(bounceDir), edge) + uSun * pow(max(dot(bounceDir, uSunDir), 0.0), 90.0) * 0.8 * sun;
+  #endif
 
   int layer = int(vSurface.z + 0.5);
   if (layer == ${LAYER.glass} || layer == ${LAYER.windows}) {
@@ -262,6 +286,14 @@ export function worldMaterial(uniforms, defines = {}, more = {}) {
     defines,
     ...more,
   });
+}
+
+// A surface showing one picture of its own; `bright` is how much of it is a lit screen.
+export function pictureMaterial(uniforms, map, bright = 0) {
+  const material = worldMaterial(uniforms, { PICTURE: "" });
+  material.uniforms.uMap = { value: map };
+  material.uniforms.uBright = { value: bright };
+  return material;
 }
 
 export const LIGHT_CHUNK = LIGHT;

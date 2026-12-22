@@ -4,13 +4,13 @@
 
 import { hex, paint } from "./kit.js";
 
-export const CIRCUIT = { hotpot: 1, pantry: 2, hiips: 3, arcade: 4, abalone: 5, shortline: 6, dirk: 7, street: 8, cap: 9, beacon: 10 };
+export const CIRCUIT = { hotpot: 1, pantry: 2, hiips: 3, arcade: 4, abalone: 5, shortline: 6, dirk: 7, street: 8, cap: 9, name: 10 };
 
 export const SITES = {
-  hotpot: { x: -38, z: 2, yaw: 0.5, sign: "GOOD HOTPOT GAME", face: "#a3201f", ink: "#ffd98a" },
+  hotpot: { x: -35, z: 0, yaw: 0.5, sign: "GOOD HOTPOT GAME", face: "#a3201f", ink: "#ffd98a" },
   pantry: { x: -39, z: -23, yaw: 0.62, sign: "PANTRY PILOT", face: "#1c6b3a", ink: "#ffffff" },
-  hiips: { x: 39, z: -22, yaw: -0.6, sign: "HIIPS360", face: "#ee8b00", ink: "#2c2621" },
-  arcade: { x: 38, z: 2, yaw: -0.5, sign: "ARCADE", face: "#4a1f6b", ink: "#f7b6dc" },
+  hiips: { x: 39, z: -22, yaw: -0.6, sign: "HIIPS360", face: "#2c2621", ink: "#ff9d1f" },
+  arcade: { x: 39.5, z: 1, yaw: -0.5, sign: "ARCADE", face: "#4a1f6b", ink: "#f7b6dc" },
   abalone: { x: -37, z: 26, yaw: 0.35, sign: "ABALONE", face: "#1b2440", ink: "#ffffff" },
   shortline: { x: 39, z: 25, yaw: -0.3, sign: "SHORTLINE", face: "#1d4fd8", ink: "#ffffff" },
   dirk: { x: 0, z: -28, yaw: 0, sign: "DIRK INTERACTIVE", face: "#15161c", ink: "#f4f2ee" },
@@ -194,9 +194,16 @@ function hiips(k) {
   const w = 17;
   const d = 12;
   // Frame: each floor less finished than the one below
-  for (let f = 0; f <= 3; f++) {
-    if (f) k.box(f === 3 ? -3 : 0, F * f - 0.35, -1, f === 3 ? w - 6 : w, 0.35, d, slab);
-    if (f === 3) continue;
+  // A floor, with a slot left open where the ramp comes up through it
+  const deck = (y, from, to) => {
+    k.box(0, y - 0.35, -5.9, w, 0.35, 2.2, slab);
+    k.box(0, y - 0.35, 1.3, w, 0.35, 7.4, slab);
+    for (const [a, b] of [[-w / 2, from], [to, w / 2]]) if (b - a > 0.05) k.box((a + b) / 2, y - 0.35, -3.6, b - a, 0.35, 2.4, slab);
+  };
+  deck(F, 0.1, w / 2);
+  deck(F * 2, -7.4, -0.6);
+  k.box(-3, F * 3 - 0.35, -1, w - 6, 0.35, d, slab);
+  for (let f = 0; f < 3; f++) {
     for (const x of [-7.8, -2.6, 2.6, 7.8]) for (const z of [-6.4, -1, 4.4]) k.box(x, F * f, z, 0.62, F - 0.35, 0.62, column, { grain: 2 });
   }
   for (const x of [-7.8, -2.6, 2.6]) for (const z of [-6.4, -1, 4.4]) {
@@ -208,7 +215,7 @@ function hiips(k) {
   k.box(-7.9, F, -3.6, 0.2, F - 0.4, 5, orange);
   // Ramps between floors
   k.at(4.6, 0, -3.6, 0, (r) => r.wedge(0, 0, 0, 9, 2.2, F, 0.02, plank));
-  k.at(-3.2, F, -3.6, 0, (r) => r.wedge(0, 0, 0, 8.4, 2.2, F, 0.02, plank));
+  k.at(-4, F, -3.6, 0, (r) => r.wedge(0, 0, 0, 6.8, 2.2, F, 0.02, plank));
 
   // Scaffold across the front, planks on two lifts
   const zs = [5.6, 7.4];
@@ -422,12 +429,14 @@ export const PYLON = { x: 20.4, z: 17.5, yaw: -0.3, order: ["hiips", "pantry", "
 
 function pylon(k) {
   const post = paint("#e9e4da", "plain");
-  const w = 7;
-  const h = 1.02;
-  for (const x of [-w / 2 - 0.2, w / 2 + 0.2]) k.box(x, 0, 0, 0.42, 10.7, 0.8, post);
+  const w = 7.5;
+  const h = 1.17;
+  const step = h + 0.08;
+  const head = 2.02 + PYLON.order.length * step;
+  for (const x of [-w / 2 - 0.2, w / 2 + 0.2]) k.box(x, 0, 0, 0.42, head + 1.1, 0.8, post);
   k.box(0, 0, 0, w + 1.6, 0.5, 1.9, paint("#b9b0a8", "concrete", 3));
   PYLON.order.forEach((id, i) => {
-    const y = 8.5 - i * (h + 0.07);
+    const y = head - (i + 1) * step;
     const s = SITES[id];
     const g = CIRCUIT[id];
     sign(k, s.sign, 0, y, 0, w, h, s.face, s.ink, g, { pad: 0.2, depth: 0.62, rim: "#cfc9be" });
@@ -437,9 +446,10 @@ function pylon(k) {
       b.word(s.sign, -wide / 2, y + h * 0.2, 0.42, wide, h * 0.6, 0.11, paint(s.ink, "plain", 4, { glow: g }), { side: paint(s.face), grain: 9 });
     });
   });
-  k.box(0, 9.6, 0, w + 0.84, 1.3, 0.95, paint("#f3a0c7", "plain", 4, { glow: CIRCUIT.cap }), { solid: false });
-  k.word("NO.3 ROAD", -w / 2 + 0.15, 9.86, 0.56, w - 0.3, 0.8, 0.1, paint("#2a1b2c"), { side: paint("#f3a0c7"), grain: 9 });
-  k.at(0, 0, 0, Math.PI, (b) => b.word("NO.3 ROAD", -w / 2 + 0.15, 9.86, 0.56, w - 0.3, 0.8, 0.1, paint("#2a1b2c"), { side: paint("#f3a0c7"), grain: 9 }));
+  k.box(0, head, 0, w + 0.84, 1.3, 0.95, paint("#f3a0c7", "plain", 4, { glow: CIRCUIT.cap }));
+  for (const turn of [0, Math.PI]) {
+    k.at(0, 0, 0, turn, (b) => b.word("NO.3 ROAD", -w / 2 + 0.15, head + 0.26, 0.56, w - 0.3, 0.8, 0.1, paint("#2a1b2c"), { side: paint("#f3a0c7"), grain: 9 }));
+  }
 }
 
 export const STREET_LAMPS = [[-24.6, 8.6], [24.6, 8.6], [-20.5, 26], [20.5, 29.5], [0, -20.4], [-29, -9], [29, -9], [-9, -40.6], [9, -40.6]];
@@ -461,6 +471,8 @@ export function lampList() {
     return { id, reach, color, power, x: s.x + x * Math.cos(s.yaw) + z * Math.sin(s.yaw), y, z: s.z - x * Math.sin(s.yaw) + z * Math.cos(s.yaw) };
   });
   for (const [x, z] of STREET_LAMPS.slice(0, 5)) list.push({ id: "street", reach: 21, color: "#ffcf8a", power: 1.9, x, y: 4.7, z });
+  // Three floods on the plinth, washing up the front of the name
+  for (const x of [-15, 0, 15]) list.push({ id: "street", reach: 23, color: "#ff9ccb", power: 3.4, x, y: 0.9, z: 8.4 });
   return list;
 }
 

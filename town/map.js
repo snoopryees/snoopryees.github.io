@@ -2,9 +2,14 @@
 // x runs east, z runs south, y is up. One unit is roughly a metre.
 
 import { hex, paint } from "./kit.js";
+import { CIRCUIT } from "./places.js";
 
 export const SHORE = -58;
-export const EDGE = { west: -60, east: 60, north: -55, south: 52 };
+export const EDGE = { west: -60, east: 60, north: -55, south: 66.5 };
+
+// Where you come in: the station platform, a storey up, with the whole town in front of it
+export const PLATFORM = { x: -2, z: 61, width: 34, depth: 10, top: 5.8 };
+export const START = { x: -7.2, y: PLATFORM.top, z: 58.4, yaw: Math.PI - 0.1 };
 
 export const NAME = { width: 44, tall: 8, base: 0.5, front: 2.6, ledge: 2.2 };
 
@@ -14,7 +19,7 @@ export function buildGround(kit, garden) {
   const grass = paint(GRASS, "grass", 7);
   const far = paint("#879655", "grass", 26);
   const paving = paint("#c3ab98", "paving", 5, { jitter: 0.03 });
-  const paving2 = paint("#a98b86", "paving", 5);
+  const border = paint("#8d7a78", "concrete", 4);
   const curb = paint("#b9b0a8", "concrete", 5);
   const asphalt = paint("#5c6069", "asphalt", 6);
   const gravel = paint("#ab977a", "gravel", 4);
@@ -37,7 +42,8 @@ export function buildGround(kit, garden) {
 
   // The plaza
   kit.box(0, 0, 13, 52, 0.12, 41, paving, { top: paving });
-  kit.box(0, 0.12, 16, 9, 0.02, 34, paving2, { solid: false });
+  for (const x of [-4.9, 4.9]) kit.box(x, 0.12, 20, 0.34, 0.012, 27.4, border, { solid: false, faces: "t" });
+  for (const z of [6.5, 33.5]) kit.box(0, 0.12, z, 10.14, 0.012, 0.34, border, { solid: false, faces: "t" });
   for (const x of [-26.2, 26.2]) kit.box(x, 0, 13, 0.4, 0.2, 41, curb, { solid: false });
 
   // The road out front
@@ -49,6 +55,8 @@ export function buildGround(kit, garden) {
   const zebra = paint("#f2efe8");
   for (let i = 0; i < 9; i++) kit.box(-4 + i, 0.04, 42.5, 0.55, 0.015, 8.4, zebra, { solid: false, faces: "t" });
 
+  buildPlatform(kit);
+
   // Paths from the plaza to each front door
   const path = (x0, z0, x1, z1, w) => {
     const dx = x1 - x0;
@@ -56,7 +64,7 @@ export function buildGround(kit, garden) {
     const long = Math.hypot(dx, dz);
     kit.at((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(-dz, dx), (k) => k.box(0, 0, 0, long, 0.07, w, paving, { solid: false }));
   };
-  path(-26, 8, -33, 6, 6);
+  path(-26, 9, -29, 9, 6);
   path(26, 8, 33, 6, 6);
   path(-24, -2, -36, -12, 5);
   path(24, -2, 36, -12, 5);
@@ -83,9 +91,50 @@ export function buildGround(kit, garden) {
   }
 }
 
+function buildPlatform(kit) {
+  const { x, z, width, depth, top } = PLATFORM;
+  const slab = paint("#c4beb5", "concrete", 5);
+  const floor = paint("#94898a", "tile", 3);
+  const steel = paint("#5b6672");
+  kit.box(x, top - 0.75, z, width, 0.75, depth, slab, { top: floor });
+  kit.box(x, top - 1.5, z, width - 5, 0.75, 3, slab, { solid: false });
+  for (const dx of [-13, -4.4, 4.4, 13]) kit.drum(x + dx, 0, z, 0.75, 0.65, top - 1.5, 10, slab, { solid: true, open: true });
+  // The yellow bumps along the edge
+  const yellow = paint("#f2c230");
+  kit.box(x, top, z - depth / 2 + 0.75, width, 0.02, 0.62, yellow, { solid: false, faces: "tns" });
+  const stud = paint("#d9a71d");
+  for (let i = 0; i < width * 3; i++) for (const dz of [0.55, 0.75, 0.95]) kit.box(x - width / 2 + 0.17 + i / 3, top + 0.02, z - depth / 2 + dz, 0.1, 0.018, 0.1, stud, { solid: false, faces: "tsn", grain: 9 });
+  // Rails on the closed sides, and stairs down at the east end
+  const rail = (x0, z0, x1, z1) => {
+    const long = Math.hypot(x1 - x0, z1 - z0);
+    kit.at((x0 + x1) / 2, top, (z0 + z1) / 2, Math.atan2(-(z1 - z0), x1 - x0), (k) => {
+      for (const y of [0.55, 1.05]) k.box(0, y, 0, long, 0.06, 0.06, steel, { solid: false, grain: 4 });
+      for (let i = 0; i <= Math.round(long / 2); i++) k.box(-long / 2 + (i * long) / Math.round(long / 2), 0, 0, 0.07, 1.08, 0.07, steel, { solid: false, grain: 9 });
+      k.solid(0, 0, 0, long, 1.05, 0.14);
+    });
+  };
+  const [w, e, n, s] = [x - width / 2, x + width / 2, z - depth / 2, z + depth / 2];
+  rail(w + 0.1, n + 1.6, w + 0.1, s);
+  rail(w, s - 0.1, e, s - 0.1);
+  rail(e - 0.1, n + 1.2, e - 0.1, z - 1.6);
+  const steps = 16;
+  const run = 11;
+  const flight = z + 0.4;
+  for (let i = 0; i < steps; i++) {
+    const h = top * (1 - (i + 1) / (steps + 1));
+    kit.box(e + (run / steps) * (i + 0.5), Math.max(0, h - 0.32), flight, run / steps + 0.05, Math.min(h, 0.32), 3.4, slab, { solid: false, grain: 4 });
+  }
+  kit.at(e + run / 2, 0, flight, 0, (k) => k.solid(0, 0, 0, run, top - 0.3, 3.4, 0.05));
+  for (const dz of [-1.75, 1.75]) kit.tube([[e, top + 1, flight + dz], [e + run, 1, flight + dz]], 0.05, 5, steel);
+  // A shelter with a bench under it
+  for (const dx of [8.4, 13.6]) kit.box(x + dx, top, z + 3.4, 0.18, 3, 0.18, steel);
+  kit.box(x + 11, top + 3, z + 2.7, 6.6, 0.16, 3.2, paint("#3e7fb0"));
+  kit.box(x + 11, top + 0.44, z + 3.5, 4, 0.1, 0.6, paint("#b98a62", "planks", 2));
+}
+
 export function buildName(kit) {
   const { width, tall, base, front, ledge } = NAME;
-  const pink = paint("#f3a0c7", "stucco", 9);
+  const pink = paint("#f5a2d3", "stucco", 9, { glow: CIRCUIT.name });
   const deep = paint("#d9689b", "stucco", 9);
   const stone = paint("#cdbfb4", "concrete", 4);
   const half = width / 2;
@@ -123,6 +172,7 @@ export function buildName(kit) {
   flight(21, 4, base, base + tall, backs, 2.2);
   kit.box(1.4, base + tall - 0.16, backs, 5.4, 0.16, 2.4, wood);
   kit.box(-1.6, base + tall - 0.16, -2.6, 2.4, 0.16, 5.2, wood); // through to the ledge between the lines
+  for (const x of [-10.9, -1.07, 11.6]) kit.box(x, base + tall, 1.5, 2.8, 0.1, 1.5, wood); // over the gaps in the ledge
   flight(-1.2, -18, base + tall, base + tall * 2, backs, 2.2);
   kit.box(-20, base + tall * 2 - 0.16, backs + 0.5, 4.2, 0.16, 3.4, wood);
   for (const x of [1.4, -20]) {
@@ -131,8 +181,8 @@ export function buildName(kit) {
 }
 
 export const CHERRIES = [
-  [-25.4, 19.5, 1.1], [-23, 31, 1.2], [26.6, 17.4, 0.9], [25.4, 32.5, 1.1],
-  [-22, -11.5, 1.1], [22.5, -12, 1.1], [-27.5, -3.5, 1.0], [27.5, -4, 0.95],
+  [-30.5, 32.5, 1.2], [30.5, 34, 1.15], [27.5, -4, 0.95],
+  [-21, -13, 1.1], [22.5, -12, 1.1],
   [-9, -13, 0.9], [9.5, -13, 1.0],
   [-50.5, 14, 1.1], [51.5, 13, 1.0], [-50.5, 34, 1.0], [53.5, 32, 1.1],
   [-54, -34, 1.15], [-26, -34.5, 1.0], [-19, -35, 0.95], [18.5, -35, 1.05], [25, -34.5, 0.95], [55, -34, 1.1],

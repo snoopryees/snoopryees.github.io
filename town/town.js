@@ -19,13 +19,14 @@ import { makeMountains, makePetals, makeSky, makeWater } from "./backdrop.js";
 import { Garden } from "./plants.js";
 import { SHORE, buildGround, buildName, buildTrees } from "./map.js";
 import { CIRCUIT, SITES, TRACK, buildPlaces, lampList } from "./places.js";
+import { Life } from "./life.js";
 
 const tint = new Color();
 const CENTER = new Vector3(0, 6, -2);
 const RADIUS = 82;
 
 export class Town {
-  constructor(canvas, font) {
+  constructor(canvas, font, base = "/") {
     this.canvas = canvas;
     const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false });
     this.renderer = renderer;
@@ -58,11 +59,17 @@ export class Town {
     const plants = garden.build(this.uniforms);
     this.scene.add(plants.mesh);
 
+    this.life = new Life(this.uniforms, this.track, base);
+    this.scene.add(...this.life.groups);
+
     this.casters = new Scene();
     this.castPlain = castMaterial();
-    const shell = new Mesh(geometry, castMaterial());
-    shell.frustumCulled = false;
-    this.casters.add(shell, plants.caster);
+    for (const shape of [geometry, this.life.receipt.geometry]) {
+      const shell = new Mesh(shape, castMaterial());
+      shell.frustumCulled = false;
+      this.casters.add(shell);
+    }
+    this.casters.add(plants.caster);
 
     this.scene.add(makeSky(this.uniforms), makeMountains(this.uniforms), makeWater(this.uniforms, SHORE));
     this.hero = new Hero(this.uniforms);
@@ -84,9 +91,10 @@ export class Town {
     this.camera.updateProjectionMatrix();
   }
 
-  render(time) {
+  render(time, dt = 1 / 60) {
     if (this.bake && this.bake.step(8)) this.bake = null;
     this.uniforms.uTime.value = time;
+    this.life.update(time, dt);
     this.petals.material.uniforms.uAround.value = [this.camera.position.x * 0.5, 0, this.camera.position.z * 0.5];
     const { renderer, scene, actors, camera, hero } = this;
     renderer.info.reset();
@@ -114,6 +122,7 @@ export class Town {
     for (const [id, on] of Object.entries(this.lit)) uGlow.value[CIRCUIT[id]] = on * (0.34 + 0.5 * night);
     uGlow.value[CIRCUIT.street] = street;
     uGlow.value[CIRCUIT.cap] = street * 0.6;
+    uGlow.value[CIRCUIT.name] = street * 0.2;
     this.lamps.forEach((lamp, i) => {
       const on = lamp.id === "street" ? street : this.lit[lamp.id];
       const c = tint.set(lamp.color).multiplyScalar(lamp.power * on);
