@@ -50,7 +50,7 @@ export default function waits(root) {
   root.removeAttribute("aria-hidden");
   root.innerHTML = `
     <label class="wait-ask" for="wait-limit">Tell me at <output></output> or less</label>
-    <svg viewBox="0 -4 ${W} ${H + 8}" role="img" aria-label="A ride's wait over one made-up day, with the moments an alert is sent">
+    <svg viewBox="-20 -4 ${W + 40} ${H + 8}" role="img" aria-label="A ride's wait over one made-up day, with the moments an alert is sent">
       <path class="wait-posts" d="${posts}M0 ${H}H${W}"/>
       <path class="wait-usual" d="${usual}"/>
       <path class="wait-track" d="${line}"/>

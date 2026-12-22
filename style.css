@@ -234,10 +234,24 @@
 
 .long {
   display: grid;
-  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 44rem) minmax(0, 1fr); /* the receipt and its readings need all 44rem */
   gap: var(--row) clamp(2rem, 4vw, 4rem);
   align-items: start;
   margin-top: var(--row);
+}
+/* Too narrow for both: the buttons go straight above the receipt they change */
+@media (max-width: 84rem) {
+  .long { display: flex; flex-direction: column; gap: 0; }
+  .long-say { display: contents; }
+  .long .receipt { order: 1; width: 100%; margin-top: var(--row); }
+  .long-say > .fine, .long-say > .slip { order: 2; }
+  .long-say > .fine { margin-top: 0.8rem; }
+}
+/* Enough room for the slip beside it, though not for the words as well */
+@media (min-width: 76rem) and (max-width: 84rem) {
+  .long { display: grid; grid-template-columns: 44rem minmax(15rem, 22rem); column-gap: 1.75rem; }
+  .long-say > * { grid-column: 1 / -1; }
+  .long .receipt, .long-say > .slip { grid-column: auto; order: 1; margin-top: var(--row); }
 }
 .receipt-paper { position: relative; }
 .receipt-paper img { width: 100%; }
@@ -390,7 +404,7 @@ html:not(.js) .console-wide { display: none; }
 /* ---- Narrower ---- */
 
 @media (max-width: 66rem) {
-  .intro, .long, .app, .scan, .abalone-body, .hiips-body, .know .in { grid-template-columns: minmax(0, 1fr); }
+  .intro, .app, .scan, .abalone-body, .hiips-body, .know .in { grid-template-columns: minmax(0, 1fr); }
   .head { grid-template-columns: minmax(0, 1fr) 16rem; column-gap: 2rem; }
   .logo img { width: min(var(--wide), 100%); }
 }

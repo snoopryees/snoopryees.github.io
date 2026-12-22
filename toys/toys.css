@@ -119,12 +119,15 @@
 
 /* ---- Pantry Pilot: the paper, and what the model read off it ---- */
 
-.receipt { --beside: 17rem; position: relative; padding-right: var(--beside); }
+/* The paper is 27rem wide beside the readings: any narrower and its lines are closer than the text is tall */
+.receipt { --beside: 17rem; position: relative; max-width: 44rem; padding-right: var(--beside); }
 .receipt:not([data-way]) { --beside: 0rem; }
 .receipt-paper { position: relative; background: color-mix(in oklab, var(--cotton) 80%, var(--navy-soft)); }
 .receipt-paper img { width: 100%; }
 .receipt-paper .receipt-small { position: absolute; inset: 0; height: 100%; opacity: 0; }
 .receipt[data-way="whole"] .receipt-small { opacity: 1; }
+/* As tall as the paper and wide enough for the column beside it */
+.readings { position: absolute; inset: 0 calc(var(--beside) * -1) 0 0; }
 .readings li {
   position: absolute;
   inset-inline: 0;
@@ -136,6 +139,8 @@
   white-space: nowrap;
 }
 /* A highlighter stroke over the line on the paper */
+.readings li[data-read="merged"] { display: none; }
+.readings span { height: 1em; } /* the bold wrong characters would otherwise make the line taller */
 .readings li::before {
   content: "";
   position: absolute;
@@ -147,7 +152,7 @@
 .readings li[data-read="wrong"]::before { background: color-mix(in oklab, var(--hiips) 70%, var(--cotton)); }
 .readings li[data-read="missed"]::before { background: var(--night); opacity: 0.84; mix-blend-mode: normal; }
 /* A tick, a cross or a dash beside each line, so the three don't rest on colour */
-.readings li::after, .marks i { position: absolute; left: calc(100% - var(--beside) + 0.55rem); top: 50%; translate: 0 -50%; font: 800 1.25rem/1 var(--text); font-style: normal; }
+.readings li::after, .marks i { position: absolute; left: calc(100% - var(--beside) + 0.55rem); top: 50%; translate: 0 -50%; font: 800 1.0625rem/1 var(--text); font-style: normal; }
 .readings li[data-read="right"]::after, .marks .right::after { content: ""; width: 0.32rem; height: 0.62rem; border: solid currentColor; border-width: 0 3px 3px 0; translate: 0 -65%; rotate: 45deg; margin-left: 0.15rem; }
 .readings li[data-read="wrong"]::after, .marks .wrong::after { content: "×"; }
 .readings li[data-read="missed"]::after, .marks .missed::after { content: "–"; }
@@ -207,9 +212,9 @@
 
 /* ---- Arcade: the game on the console's screen ---- */
 
-/* :where so the page's console can size it however it likes */
-:where(.arena) { width: 100%; height: 100%; min-height: 24rem; }
-.arena { position: relative; overflow: hidden; background: var(--night); color: var(--cotton); }
+/* :where so the page's console can place and size it however it likes */
+:where(.arena) { position: relative; width: 100%; height: 100%; }
+.arena { overflow: hidden; background: var(--night); color: var(--cotton); }
 .arena:empty { display: none; }
 /* Held in from the edge so a rounded screen never cuts a character in half */
 .arena-stage { position: absolute; inset: 8px; }
@@ -254,6 +259,7 @@
 
 .waits:empty { display: none; }
 .waits {
+  max-width: 44rem;
   padding: 1.25rem 1.25rem 1.1rem;
   border: 9px solid var(--night);
   border-radius: 2.2rem;
@@ -276,7 +282,7 @@
 .wait-car rect { fill: var(--yellow); stroke: var(--navy); stroke-width: 2.5; }
 .wait-car .stripe { fill: var(--hotpot); stroke: none; }
 .wait-car circle { fill: var(--cotton); stroke: var(--navy); stroke-width: 3.5; }
-.wait-hours { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.9375rem; font-weight: 800; }
+.wait-hours { display: flex; justify-content: space-between; margin: 0.3rem 2.5% 0; font-size: 0.9375rem; font-weight: 800; }
 /* A chunky slider: a groove and a fat yellow knob */
 .waits input { display: block; width: 100%; height: 48px; margin: 0.6rem 0 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
 .waits input::-webkit-slider-runnable-track { height: 18px; border-radius: 9px; background: var(--wall); box-shadow: inset 0 3px 0 rgb(20 15 60 / 0.25); }
@@ -288,13 +294,20 @@
 
 /* ---- Narrower ---- */
 
+/* No room for a 27rem paper and its readings: just the paper and the marks */
+@media (max-width: 50rem) {
+  .receipt { --beside: 1.8rem; max-width: 29rem; }
+  .readings span { display: none; }
+  .readings li { padding-left: 0; }
+  .readings li::after { font-size: 0.75rem; }
+  .readings li[data-read="right"]::after { width: 0.2rem; height: 0.4rem; border-width: 0 2px 2px 0; }
+}
+
 @media (max-width: 40rem) {
   .course { --post: 2.7rem; }
   .lane-scale { margin-right: calc(2.7rem + 1.1rem); }
-  /* The top of the receipt is enough to see what went wrong; the marks stay beside it */
-  .receipt { --beside: 1.8rem; max-height: 21rem; overflow: hidden; }
-  .readings span { display: none; }
-  .readings li { padding-left: 0; }
+  /* The top of the receipt is enough to see what went wrong */
+  .receipt { max-height: 21rem; overflow: hidden; }
   .terms li { grid-template-columns: minmax(0, 11rem) minmax(4rem, 1fr); gap: 0.6rem; }
   .waits { padding: 0.9rem 0.8rem; border-width: 7px; border-radius: 1.7rem; }
 }

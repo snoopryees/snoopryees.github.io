@@ -12,7 +12,7 @@ Anything solid also registers a simple collider as it is made, so the walls you 
 
 [`light.js`](light.js) stores light at each corner instead of in textures.
 
-- **Bounced light** is far too slow to work out in a browser. The room comes out identical every time it is built, so [`bake/`](bake/) exports it, path traces every corner in Blender once, and saves the answer as a picture, one pixel per corner. If the picture no longer matches the room, the page works out a simpler version for itself.
+- **Light from all round** is worked out on the graphics card as the room loads. It draws the room's depth from about a hundred points overhead and counts how many of them each corner can see, which is what darkens the space under the desk.
 - **The sun** has a shadow map drawn once, because the furniture never moves. The hero has a small one that follows along.
 - **The time of day** is the progress bar. [`clock.js`](clock.js) moves the sun, sky and fog together as signs are switched on.
 

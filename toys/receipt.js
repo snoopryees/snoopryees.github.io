@@ -34,7 +34,7 @@ export default async function receipt(root) {
   list.className = "readings";
   list.setAttribute("aria-label", "What the model read, line by line");
   list.innerHTML = rows.map((r, i) => `<li style="top:${r.y}%;height:${r.h}%;--i:${i}"><span></span></li>`).join("");
-  root.append(list);
+  paper.append(list); // the rows are percentages of the paper's height, even where it is cut off
   const lines = [...list.children];
 
   box.innerHTML = `
@@ -49,13 +49,20 @@ export default async function receipt(root) {
   function show(way) {
     root.dataset.way = way;
     box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.way === way));
-    let found = 0, right = 0;
+    let found = 0, right = 0, run = -1; // where the current run of missed lines began
     rows.forEach((row, i) => {
       const read = way === "tiles" ? row : row.whole;
       const exact = read?.code === row.code;
       found += !!read; right += exact;
       lines[i].dataset.read = !read ? "missed" : exact ? "right" : "wrong";
       lines[i].firstChild.innerHTML = read ? `${compare(read.code, row.code)} ${compare(read.name, row.name)}` : "missed";
+      lines[i].style.height = row.h + "%";
+      // Lines missed one after another become one dark band with one mark
+      if (!read && run >= 0 && row.y - rows[i - 1].y - rows[i - 1].h < 0.5) {
+        lines[i].dataset.read = "merged";
+        lines[run].style.height = row.y + row.h - rows[run].y + "%";
+        lines[run].firstChild.textContent = `${i - run + 1} lines missed`;
+      } else run = read ? -1 : i;
     });
     tally.innerHTML = `<strong>${found}</strong> of ${rows.length} lines found, <strong>${right}</strong> with the right item code`;
   }

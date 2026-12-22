@@ -6,7 +6,7 @@ import { toGeometry } from "./mesh.js";
 import { Hero } from "./hero.js";
 import { makeTextures } from "./textures.js";
 import { printLogos, printRug, sheetTexture } from "./print.js";
-import { CIRCUIT, HeroShadow, SkyBake, aimWindow, castMaterial, drawSunShadow, loadLight, makeUniforms, useLight, worldMaterial } from "./light.js";
+import { CIRCUIT, HeroShadow, SkyBake, aimWindow, castMaterial, drawSunShadow, makeUniforms, worldMaterial } from "./light.js";
 import { setClock } from "./clock.js";
 import { BED, buildBed, buildRug, buildShell, buildStart, buildTrim, buildWalls, buildWindow } from "./bedroom.js";
 import { buildBehind, buildDesk, buildNook, buildWays } from "./desk.js";
@@ -23,11 +23,8 @@ export class Room {
   // `rest` is awaited between the heavy steps, so building the room never holds the page up.
   static async build(canvas, letters, { base = "/", rest = () => {}, ...options } = {}) {
     const paper = Promise.all([printLogos(base), fetch(`${base}logos/standees.json`).then((r) => r.json())]);
-    const stored = loadLight();
     const room = new Room(canvas, base, options);
     for (const _ of room.raise(letters, ...(await paper))) await rest();
-    // Light baked ahead of time if it still fits the room; otherwise it gathers as it goes
-    if (useLight(room.world, await stored)) room.bake = null;
     // The marbles, the editor and the pictures on the screens, which the stills show too
     await Promise.all([room.life.start(), room.screens.start()]);
     await Promise.all([[room.scene, room.camera], [room.actors, room.camera], [room.casters, room.camera]].map((pair) => room.renderer.compileAsync(...pair)));
@@ -88,7 +85,7 @@ export class Room {
     yield* buildPlaces(kit, this.track);
     // Piper is soft, but you can't walk through her: her body and her head
     kit.at(8.6, BED.top, -29.5, 0.12, (k) => {
-      k.solid(2, 0, -0.5, 9.5, 5.5, 6);
+      k.solid(0.5, 0, -0.5, 7, 5.5, 6);
       k.post(-5.7, 0, 1.6, 2.4, 5.5);
     });
 
