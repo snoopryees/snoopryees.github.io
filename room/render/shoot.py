@@ -1,14 +1,11 @@
-"""Step 2 of rendering the room's pictures: path trace them in Blender.
+"""Step 2 of rendering the good night picture: path trace it in Blender.
 
   node room/render/export.mjs
   python room/render/shoot.py        (needs: pip install bpy numpy pillow)
 
-Writes still.webp, still-1600.webp, still-tall.webp, night.webp, night-tall.webp and card.jpg
-into room/. Run both again after changing how anything in the room looks. About six minutes on
-a desktop graphics card; --test makes small quick ones in the temp folder instead.
-
-The cameras of the first two stills are TITLES in room/index.js, because the live room fades in
-on top of them. Change both or neither.
+Writes night.webp and night-tall.webp, the pictures behind the contact section, into room/. A
+few minutes on a desktop graphics card; --test makes small quick ones in the temp folder instead.
+The first screen's pictures come from stills.mjs.
 """
 import argparse, math, os, sys, tempfile, time
 import numpy as np
@@ -22,7 +19,7 @@ TEMP = f"{tempfile.gettempdir()}/room-render"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("src", nargs="?", default=TEMP, help="the folder export.mjs wrote")
-ap.add_argument("--only", default="still,tall,card,night,night-tall")
+ap.add_argument("--only", default="night,night-tall")
 ap.add_argument("--test", action="store_true", help="small and quick, PNGs in the temp folder instead of the repo")
 ap.add_argument("--crop", help="x0,y0,x1,y1 as fractions, to look closely at one corner while testing")
 ap.add_argument("--scale", type=float, default=0.4)
@@ -30,9 +27,6 @@ args = ap.parse_args()
 want = args.only.split(",")
 started = time.time()
 os.makedirs(f"{TEMP}/out", exist_ok=True); os.makedirs(f"{TEMP}/test", exist_ok=True)
-
-
-DAY_EXPOSURE = 0.55
 
 
 def glow(**levels):
@@ -44,7 +38,7 @@ def glow(**levels):
     return g
 
 
-def shot(room, name, wide, high, samples, exposure=DAY_EXPOSURE):
+def shot(room, name, wide, high, samples, exposure):
     if args.test:
         wide, high, samples = round(wide * args.scale), round(high * args.scale), 48
     if args.crop:
@@ -64,50 +58,6 @@ def webp(img, path, budget):
         if os.path.getsize(path) <= budget * 1000:
             break
     print(os.path.basename(path), img.size, os.path.getsize(path) // 1000, "KB q", q)
-
-
-# The live picture fades in over the stills and its shadows are pale, so open ours up a touch
-def soften(path):
-    return Image.open(path).convert("RGB").point(lambda v: round(255 * (v / 255) ** 0.9))
-
-
-# Late morning -----------------------------------------------------------------------------
-
-def morning(room):
-    room.sunshine("#ffd298", 14.5, 2.0)
-    # Sky through the window on the left, cool
-    room.softbox("window", (-54.5, 33, -31.5), (0, 20, -20), 29, 31, "#b9d0ff", 3.0)
-    # The roof is off: a little sky from above
-    room.softbox("sky", (0, 61.4, 1), (0, 0, 1), 108, 118, "#ccd8ff", 1.6)
-    # A photographer's board behind the camera, so faces and signs aren't in their own shade
-    room.softbox("board", (14, 40, 60), (-6, 14, -28), 50, 34, "#fff1e6", 1.0)
-    # Warm light off the floorboards and rug
-    room.softbox("floor", (-8, 0.9, 16), (-8, 30, 10), 60, 44, "#ffc090", 0.6)
-
-
-def day():
-    r = Room(args.src)
-    r.level.update(lift=0.065, nap=0.02)
-    r.build(glow(lamp=0.25, eyes=0.5))
-    morning(r)
-    print("day built at", round(time.time() - started, 1), "s", flush=True)
-    if "still" in want:
-        r.camera((-2, 24, 62), (-1.4, 13, -40), 49)
-        p = shot(r, "still", 2400, 1350, 128)
-        if not args.test:
-            big = soften(p)
-            webp(big, f"{ROOM_DIR}/still.webp", 380)
-            webp(big.resize((1600, 900), Image.LANCZOS), f"{ROOM_DIR}/still-1600.webp", 200)
-    if "tall" in want:
-        r.camera((-4, 25, 61.6), (-3.6, 12.6, -40), 58)
-        p = shot(r, "still-tall", 1080, 1240, 128)
-        if not args.test:
-            webp(soften(p), f"{ROOM_DIR}/still-tall.webp", 220)
-    if "card" in want:
-        r.camera((-8, 24.6, 62), (-10, 16, -30), 37)
-        p = shot(r, "card", 1200, 630, 192, 0.4)
-        if not args.test:
-            webp(Image.open(p).convert("RGB"), f"{ROOM_DIR}/card.jpg", 200)
 
 
 # Good night -------------------------------------------------------------------------------
@@ -174,8 +124,5 @@ def night():
             webp(Image.fromarray((img * keep + 0.5).clip(0, 255).astype(np.uint8)), f"{ROOM_DIR}/{name}.webp", 300 if name == "night" else 180)
 
 
-if set(want) & {"still", "tall", "card"}:
-    day()
-if set(want) & {"night", "night-tall"}:
-    night()
+night()
 print("done in", round(time.time() - started, 1), "s")

@@ -12,12 +12,16 @@ import { Hud } from "./hud.js";
 import { Sound } from "./sound.js";
 import { Confetti } from "./party.js";
 
+export const MOMENT = 14;
+// The clock runs from dusk, with the lamps on, to the galaxy lamp once every sign is lit
+export const DUSK = 0.84;
 const HERE = new URL("..", import.meta.url).pathname;
 const TOTAL = Object.keys(SITES).length;
 
-// The cameras the two stills were rendered with, so the live picture can lie exactly on top.
+// The stills are this same room, photographed by room/render/stills.mjs with these cameras, at
+// this moment and hour, with every sign on. So the live picture can take over unnoticed.
 // `hang` is the still's object-position.
-const TITLES = {
+export const TITLES = {
   wide: { at: [-2, 24, 62], to: [-1.4, 13, -40], fov: 49, aspect: 16 / 9, hang: 0.42 },
   tall: { at: [-4, 25, 61.6], to: [-3.6, 12.6, -40], fov: 58, aspect: 1080 / 1240, hang: 0.5 },
 };
@@ -66,8 +70,9 @@ class Show {
   constructor(stage, canvas, room, calm) {
     Object.assign(this, { stage, canvas, room, calm });
     this.mode = "title";
-    this.time = 14; // the moment the stills were taken
-    this.hour = 0;
+    this.time = MOMENT;
+    this.hour = DUSK;
+    this.house = 1; // the signs are all on in the title picture, and go out when you come in
     this.lit = {}; // seconds since each sign was switched on
     this.awake = false; // whether the title picture should move
     this.seen = true;
@@ -91,6 +96,8 @@ class Show {
     this.seat = new Vector3();
     this.zones = Object.entries(STOPS).map(([id, { at: [x, z], r, y }]) => ({ id, x, z, r, y }));
     this.uses = this.things();
+    room.setClock(DUSK);
+    for (const id in room.lit) room.light(id, 1);
 
     this.tick = this.tick.bind(this);
     new ResizeObserver(() => this.fit()).observe(canvas);
@@ -166,7 +173,8 @@ class Show {
     }
     this.canvas.classList.add("on");
     hud.open(this.canvas);
-    this.input = new Input(hud.dialog, hud.view, { onUsed: (what) => hud.used(what) });
+    this.input = new Input(hud.dialog, hud.view, { onUsed: (what) => hud.used(what), onHold: (held) => (this.boom.patience = held ? 3.5 : 1.1) });
+    this.input.hold();
     this.sharp = Math.min(devicePixelRatio, 2);
     this.slow = { sum: 0, n: 0 };
     this.stuck = 0;
@@ -195,6 +203,8 @@ class Show {
     });
     this.hud.dialog.addEventListener("cancel", (e) => {
       e.preventDefault();
+      // The Escape that lets go of the mouse doesn't leave as well
+      if (this.input?.holding || performance.now() - (this.input?.freed ?? -1e4) < 250) return this.input?.free();
       this.leave();
     });
     // A browser may shut a dialog by itself on a second Escape
@@ -245,6 +255,7 @@ class Show {
     hud.close();
     this.sharp = 0;
     this.leaving = false;
+    this.lights(1);
     this.fit();
     this.run();
     if (hash) {
@@ -417,7 +428,14 @@ class Show {
     if (count === TOTAL) this.ending = 1.4; // once the last sign has finished stuttering on
   }
 
-  // Signs stutter on, and the day moves along with them
+  // The signs nobody has switched on yet, all together
+  lights(on) {
+    if (on === this.house) return;
+    this.house = on;
+    for (const id in this.room.lit) if (!(id in this.lit)) this.room.light(id, on);
+  }
+
+  // Signs stutter on, and the night moves along with them
   glow(dt) {
     const { room, lit } = this;
     if (this.ending > 0 && this.mode === "walk" && (this.ending -= dt) <= 0) {
@@ -425,12 +443,13 @@ class Show {
       this.sound.tune();
       this.hud.finale();
     }
+    this.lights(MathUtils.clamp(this.house + (this.mode === "title" || this.home ? dt : -dt) * 1.6, 0, 1));
     for (const id in lit) {
       if (lit[id] > 2) continue;
       lit[id] += dt;
       room.light(id, stutter(lit[id]));
     }
-    const goal = Object.keys(lit).length / TOTAL;
+    const goal = DUSK + ((1 - DUSK) * Object.keys(lit).length) / TOTAL;
     if (Math.abs(goal - this.hour) < 0.0004) return;
     this.hour += (goal - this.hour) * (1 - Math.exp(-dt * 0.8));
     room.setClock(this.hour);
@@ -449,6 +468,7 @@ class Show {
     this.near = id;
     this.hud.card(id);
     if (!(id in this.lit)) this.visit(id);
+    this.input?.hold();
   }
 
   // The coaster --------------------------------------------------------------------------
