@@ -1,11 +1,5 @@
-/* The room in the page's picture, and then with the whole window to itself: sewing buttons
-   top left, tools top right, the current place's card bottom right, controls along the
-   bottom. Loaded by room/index.js. */
-
-/* The live picture lies over the still until it is ready to be seen */
-[data-stage] { position: relative; }
-[data-stage] > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-[data-stage] > canvas.on { opacity: 1; transition: opacity 700ms var(--out); }
+/* The room with the whole window to itself: sewing buttons top left, tools top right, the
+   current place's card bottom right, controls along the bottom. Loaded by room/index.js. */
 
 .walk {
   position: fixed;
@@ -102,7 +96,6 @@
 .walk-list img { width: auto; max-width: 100%; max-height: 56px; }
 
 .walk-tools { position: absolute; top: var(--near); right: var(--near); display: flex; gap: 0.5rem; }
-.walk-tools [aria-pressed="true"] { background: var(--yellow); }
 
 /* ---- The card: a cotton label with a running stitch inside its edge ---- */
 
@@ -112,7 +105,8 @@
   inset: auto 0 0;
   max-height: calc(100dvh - var(--near) * 2 - 4.5rem);
   overflow-y: auto;
-  padding: 1.35rem 1.4rem 1.2rem;
+  --foot: 1.2rem;
+  padding: 1.35rem 1.4rem var(--foot);
   border-radius: 14px;
   background: var(--cotton);
   outline: 2px dashed var(--navy-soft);
@@ -128,18 +122,21 @@
 .walk-card h2 { margin: 0; line-height: 0; }
 .walk-card h2 img { width: auto; max-width: 100%; max-height: 7rem; margin-inline: auto; }
 .walk-card p { margin: 0.75rem 0 0; }
+.walk-card p + .walk-links { margin-top: 0; }
 .walk-card a { color: inherit; font-weight: 800; }
 .walk-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.1rem; }
-.walk-links a, .walk-shut { display: inline-flex; align-items: center; min-height: 44px; }
+.walk-links a, .walk-shut { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 .walk-links .walk-story { padding: 0 1rem; border-radius: 12px; background: var(--navy); color: var(--cotton); text-decoration: none; }
+/* The way on stays in reach however far the words run */
+.walk-actions { position: sticky; bottom: calc(-1 * var(--foot)); margin-bottom: calc(-1 * var(--foot)); padding-bottom: var(--foot); background: var(--cotton); }
 .walk-shut { padding: 0; border: 0; background: none; color: inherit; font: 800 1rem var(--text); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
 
 /* ---- The last sign ---- */
 
 .walk-end {
   position: absolute;
-  top: calc(var(--near) + 4.25rem);
-  left: 50%;
+  bottom: calc(var(--near) + 4px);
+  left: calc(50% - var(--side) / 2);
   translate: -50%;
   display: flex;
   flex-wrap: wrap;
@@ -157,7 +154,10 @@
 }
 .walk-end p { margin: 0; font: 400 1.375rem/1.2 var(--round); }
 .walk-hello { background: var(--pink); color: var(--berry); }
-@keyframes walk-drop { from { opacity: 0; translate: -50% -1rem; } }
+@keyframes walk-drop { from { opacity: 0; translate: -50% 1rem; } }
+.walk-end:not([hidden]) ~ .walk-hint { bottom: calc(var(--near) + 5.5rem); }
+/* By the seventh sign the controls are learnt, and the message needs their room */
+.walk-end:not([hidden]) ~ .walk-keys { display: none; }
 
 /* ---- What you can press ---- */
 
@@ -227,7 +227,8 @@
   .walk-buttons:has(.lit) i.lit { display: block; width: 14px; height: 14px; }
   .walk-tally { gap: 0.5rem; }
   .walk-buttons { gap: 3px; }
-  .walk-tools button { padding-inline: 0.7rem; }
+  .walk-end { top: calc(var(--near) + 3.75rem); bottom: auto; }
+  .walk-end:not([hidden]) ~ .walk-hint { bottom: calc(var(--sheet) + 8rem + env(safe-area-inset-bottom)); }
   .walk-keys { bottom: calc(1rem + env(safe-area-inset-bottom)); max-width: calc(100% - 8.5rem); }
   .reading .walk-keys { display: none; }
   .walk-hint { bottom: calc(var(--sheet) + 8rem + env(safe-area-inset-bottom)); left: auto; right: calc(var(--side) + 1.25rem); translate: none; }
@@ -236,13 +237,17 @@
 /* Upright, the card is a short sheet along the foot */
 @media (max-width: 40rem) {
   .walk-place { left: 0; right: 0; bottom: 0; width: auto; }
-  .walk-card { max-height: 36dvh; padding: 1rem 1.1rem calc(0.6rem + env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; }
+  .walk-card { max-height: 36dvh; --foot: calc(0.6rem + env(safe-area-inset-bottom)); padding: 1rem 1.1rem var(--foot); border-radius: 14px 14px 0 0; }
   .walk-card h2 img { max-height: 4rem; }
   .walk-card p { margin-top: 0.5rem; }
+  /* No room for both tools beside the places button, so one goes under the other */
+  .walk-tools { flex-direction: column; align-items: flex-end; }
+  .walk-tools button { padding-inline: 0.7rem; }
+  .walk-buttons i.lit, .walk-buttons:has(.lit) i.lit { width: 10px; height: 10px; border-width: 1px; }
+  .walk-end { top: calc(var(--near) + 7rem); }
 }
 @media (max-height: 30rem) and (min-width: 40rem) {
   .walk-place { width: 19rem; }
   .walk-card { max-height: calc(100dvh - 5.5rem); }
   .walk-card h2 img { max-height: 4.5rem; }
-  .walk-end { top: var(--near); }
 }

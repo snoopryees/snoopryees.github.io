@@ -1,5 +1,5 @@
 // Every sound is made on the spot with the Web Audio API; there are no recordings.
-// Nothing is set up, let alone heard, until somebody presses "Sound on".
+// Nothing is set up, let alone heard, until somebody presses "Turn sound on".
 
 // One note a sign, so the whole tune only comes out once the room is lit.
 const TUNE = [440, 587.33, 659.26, 493.88, 739.99, 659.26, 880];

@@ -32,7 +32,7 @@ export class Hud {
     this.dialog.append(this.view, this.over);
     this.build();
     // A mouse click shouldn't leave Space and Enter stuck on the button that was clicked
-    this.dialog.addEventListener("click", (e) => e.detail && !e.target.closest(".walk-card") && this.view.focus({ preventScroll: true }));
+    this.dialog.addEventListener("click", (e) => e.detail && !e.target.closest(".walk-card") && this.grab());
   }
 
   build() {
@@ -50,6 +50,7 @@ export class Hud {
       row.append(sewn);
       const sticker = button("", () => {
         this.list(false);
+        this.grab();
         this.act.go(id);
       });
       sticker.append(logo.cloneNode());
@@ -66,19 +67,22 @@ export class Hud {
     corner.append(this.tally, list);
 
     const tools = el("div", "walk-tools");
-    this.sound = button("Sound on", () => {
-      const on = this.sound.getAttribute("aria-pressed") !== "true";
-      this.sound.setAttribute("aria-pressed", String(on));
-      this.sound.textContent = on ? "Sound off" : "Sound on";
-      this.act.sound(on);
+    let loud = false;
+    const sound = button("Turn sound on", () => {
+      loud = !loud;
+      sound.textContent = loud ? "Turn sound off" : "Turn sound on";
+      this.act.sound(loud);
     });
-    tools.append(this.sound, button("Leave the room", () => this.act.leave()));
+    tools.append(sound, button("Leave the room", () => this.act.leave()));
 
     this.place = el("div", "walk-place");
     this.end = el("div", "walk-end");
     this.end.hidden = true;
     this.end.append(el("p", "", "All seven signs are lit."), button("Say hello", () => this.act.leave("#contact"), "walk-hello"));
-    this.hint = button("", () => this.act.use(), "walk-hint");
+    this.hint = button("", () => {
+      this.grab();
+      this.act.use();
+    }, "walk-hint");
     this.hint.hidden = true;
 
     // Controls cross themselves off as they get used
@@ -114,6 +118,11 @@ export class Hud {
     }
   }
 
+  // Keys go to the room again, for when the thing that had the focus has gone
+  grab() {
+    this.view.focus({ preventScroll: true });
+  }
+
   list(open) {
     this.nav.classList.toggle("open", open);
     this.tally.setAttribute("aria-expanded", String(open));
@@ -123,7 +132,7 @@ export class Hud {
     this.view.append(canvas);
     document.body.append(this.dialog);
     this.dialog.showModal();
-    this.view.focus({ preventScroll: true });
+    this.grab();
   }
 
   close() {
@@ -154,6 +163,7 @@ export class Hud {
   card(id) {
     const was = this.place.firstElementChild;
     if (was) {
+      if (was.contains(document.activeElement)) this.grab();
       was.classList.add("going");
       was.inert = true;
       setTimeout(() => was.remove(), 220);
@@ -197,7 +207,6 @@ export class Hud {
       link.rel = "noopener";
       return link;
     };
-    const usable = (a) => !(this.touch && a.classList.contains("needs-keys"));
     for (const bit of section.querySelectorAll("[data-card]")) {
       // A game in the arcade keeps its name and its own links with what is said about it
       const part = bit.closest("article");
@@ -205,11 +214,15 @@ export class Hud {
       const p = el("p");
       if (game) p.append(el("strong", "", `${game.textContent}.`), " ");
       p.append(...bit.cloneNode(true).childNodes);
-      if (game) for (const a of [...part.querySelectorAll(".actions a")].filter(usable)) p.append(" ", copy(a));
       card.append(p);
+      if (game) {
+        const own = el("p", "walk-links");
+        for (const a of part.querySelectorAll(".actions a")) own.append(copy(a));
+        card.append(own);
+      }
     }
 
-    const actions = el("p", "walk-links");
+    const actions = el("p", "walk-links walk-actions");
     const more = el("a", "walk-story", "Read the full story");
     more.href = hash;
     more.addEventListener("click", (e) => {
@@ -218,10 +231,8 @@ export class Hud {
     });
     actions.append(more);
     for (const a of section.querySelectorAll(".facts a")) actions.append(copy(a));
-    card.append(actions, button("Close", () => {
-      this.card(null);
-      this.view.focus({ preventScroll: true });
-    }, "walk-shut"));
+    actions.append(button("Close", () => this.card(null), "walk-shut"));
+    card.append(actions);
     return card;
   }
 

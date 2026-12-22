@@ -26,7 +26,7 @@ const TITLES = {
 // bed and the desk lie over one another), and where you land when you jump there from the
 // list: stand at `land`, facing `face`, with the camera up (or, below 0, down) by `tilt`.
 const STOPS = {
-  dirk: { at: [40, -30], r: 15, y: [-1, 14], land: [42, 0, -17], face: [37, -36], tilt: 0.1 },
+  dirk: { at: [40, -30], r: 15, y: [-1, 14], land: [42, 0, -17], face: [35, -34], tilt: 0.1 },
   hiips: { at: [32, 7], r: 18, y: [-1, 24], land: [27, 0, 23], face: [37, 0], tilt: -0.03 },
   pantry: { at: [28, 29], r: 19, y: [-1, 30], land: [12, 0, 23], face: [46, 20], tilt: -0.1 },
   hotpot: { at: [-34, 10], r: 17, y: [-1, 30], land: [-27, 0, 23], face: [-41, -3], tilt: 0.02 },
@@ -110,7 +110,7 @@ class Show {
   things() {
     const open = (path) => () => window.open(`${HERE}${path}`, "_blank", "noopener");
     const games = {
-      recoil: { label: "Play Recoil Ascent", keys: true, act: open("play/recoil-ascent/") },
+      recoil: { label: "Play Recoil Ascent", act: open("play/recoil-ascent/") },
       dungeon: { label: "Play Dungeon Crawler", act: open("play/dungeon-crawler/") },
       dodge: { label: "Play Dodge the lasers", act: () => this.leave("#arcade") },
     };
@@ -128,9 +128,6 @@ class Show {
 
   // Draw behind the still until the sky's light is in, then fade over it.
   live() {
-    this.stage.append(this.canvas);
-    this.fit();
-    this.still = true;
     this.awake = !this.calm;
     this.stage.parentElement.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
@@ -138,13 +135,19 @@ class Show {
       this.sway.toX = MathUtils.clamp(((e.clientX - box.left) / box.width) * 2 - 1, -1, 1);
       this.sway.toY = MathUtils.clamp(((e.clientY - box.top) / box.height) * 2 - 1, -1, 1);
     });
+    // Play may have been pressed first; leave() puts the picture back then
+    if (this.mode !== "title") return;
+    this.stage.append(this.canvas);
+    this.fit();
+    this.still = true;
     this.run();
   }
 
   // The whole window ---------------------------------------------------------------------
 
   play() {
-    if (this.mode !== "title" || this.broken) return;
+    if (this.broken) throw new Error("The graphics card was lost");
+    if (this.mode !== "title") return;
     this.mode = "walk";
     this.still = false;
     const root = document.documentElement;
@@ -237,8 +240,9 @@ class Show {
     this.blend = null;
     this.shift.x = this.shift.y = 0;
     stage.append(canvas);
-    hud.close();
+    // Cancelled while the dialog is still on the page, or they would still hold next time
     for (const a of hud.dialog.getAnimations()) a.cancel();
+    hud.close();
     this.sharp = 0;
     this.leaving = false;
     this.fit();
@@ -364,7 +368,7 @@ class Show {
       if (near && !(near in this.lit)) this.visit(near);
     }
 
-    this.can = this.ride ? null : this.uses.find((u) => !(u.keys && hud.touch) && !u.off?.() && inside(u, hero));
+    this.can = this.ride ? null : this.uses.find((u) => !u.off?.() && inside(u, hero));
     hud.offer(this.ride ? (hud.touch ? "Jump to hop off" : "Space to hop off") : this.can?.label ?? "");
     if (it.use) this.use();
   }
