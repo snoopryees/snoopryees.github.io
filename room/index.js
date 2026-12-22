@@ -187,6 +187,7 @@ class Show {
     }
     setTimeout(() => this.mode !== "title" && hud.show(true), this.calm ? 0 : 900);
     this.room.screens.play();
+    if (this.sound.loud) this.sound.on();
     this.run();
   }
 
@@ -210,6 +211,11 @@ class Show {
     // A browser may shut a dialog by itself on a second Escape
     this.hud.dialog.addEventListener("close", () => this.mode !== "title" && this.leave());
     addEventListener("popstate", () => this.mode !== "title" && this.leave(null, true));
+    // No hum from a tab nobody is looking at
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) this.sound.quiet();
+      else if (this.sound.loud && this.mode !== "title") this.sound.on();
+    });
   }
 
   // Back to the page: to the top, where the room shrinks into its picture, or to a section.

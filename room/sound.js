@@ -13,15 +13,14 @@ export class Sound {
   on() {
     if (!this.ctx) this.build();
     this.loud = true;
+    clearTimeout(this.nap);
     this.ctx.resume();
     this.out.gain.setTargetAtTime(0.7, this.ctx.currentTime, 0.15);
   }
 
   off() {
-    if (!this.ctx) return;
+    this.quiet();
     this.loud = false;
-    this.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
-    setTimeout(() => !this.loud && this.ctx.suspend(), 400);
   }
 
   build() {
@@ -168,7 +167,12 @@ export class Sound {
     });
   }
 
+  // Everything fades out and stops, the hum of the room as well. `on` brings it back.
   quiet() {
-    if (this.loud) this.hear(0, 0);
+    if (!this.ctx) return;
+    this.hear(0, 0);
+    this.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+    clearTimeout(this.nap);
+    this.nap = setTimeout(() => this.ctx.suspend(), 400);
   }
 }
