@@ -167,7 +167,9 @@ export class Room {
     const street = Math.max(0, Math.min(1, (night - 0.2) / 0.4));
     for (const [id, on] of Object.entries(this.lit)) uGlow.value[CIRCUIT[id]] = on * (0.34 + 0.5 * night);
     uGlow.value[CIRCUIT.street] = street;
-    uGlow.value[CIRCUIT.name] = street * 0.26;
+    // Lime goes olive under violet light, so the felt has some light of its own
+    uGlow.value[CIRCUIT.name] = street * 0.9;
+    uGlow.value[CIRCUIT.cloak] = street * 0.4;
     uGlow.value[CIRCUIT.lamp] = 0.25 + 0.75 * street;
     uGlow.value[CIRCUIT.eyes] = 0.5 + 0.5 * night;
     this.lamps.forEach((lamp, i) => {

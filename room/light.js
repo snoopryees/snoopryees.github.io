@@ -41,7 +41,7 @@ export const LAMPS = 15;
 export const GLOWS = 16;
 
 // What can be switched on. A paint's `glow` is the circuit it is wired to.
-export const CIRCUIT = { hotpot: 1, pantry: 2, hiips: 3, arcade: 4, abalone: 5, shortline: 6, dirk: 7, street: 8, name: 9, lamp: 10, eyes: 15 };
+export const CIRCUIT = { hotpot: 1, pantry: 2, hiips: 3, arcade: 4, abalone: 5, shortline: 6, dirk: 7, street: 8, name: 9, lamp: 10, cloak: 11, eyes: 15 };
 const BAKE_WIDTH = 1024;
 
 const SUN = new Vector3(-0.55, 0.62, 0.56).normalize();
@@ -68,6 +68,7 @@ export function makeUniforms() {
     uFog: { value: 0.002 },
     uNight: { value: 0 },
     uGalaxy: { value: 0 },
+    uLining: { value: new Vector3(1, 1, 1) }, // the inside of the cloak
     uGalaxyAt: { value: new Vector3() },
     uShadow: { value: null },
     uShadowMatrix: { value: new Matrix4() },
@@ -99,7 +100,7 @@ precision highp sampler2DShadow;
 
 export const FINISH = `
 vec3 finish(vec3 c) {
-  // Leave colours alone until they are bright, then roll off so sunlit pink stays pink.
+  // Leave colours alone until they are bright, then roll off so sunlit felt keeps its colour.
   vec3 over = max(c - 0.72, 0.0);
   c = min(c, 0.72) + 0.28 * (1.0 - exp(-over / 0.28));
   return pow(c, vec3(1.0 / 2.2));
@@ -110,6 +111,7 @@ const LIGHT = `
 uniform vec3 uSunDir, uSunRight, uSunUp, uSun, uAmbient, uBounce, uAir;
 uniform vec4 uPane;
 uniform float uFog, uNight, uPatch, uGalaxy;
+uniform vec3 uLining;
 uniform vec3 uGalaxyAt;
 uniform sampler2DShadow uShadow;
 uniform mat4 uShadowMatrix;
@@ -346,7 +348,8 @@ void main() {
   #ifdef TWOSIDED
   if (!gl_FrontFacing) {
     n = -n;
-    albedo = pow(INSIDE, vec3(2.2)) * g * g;
+    albedo = pow(uLining, vec3(2.2)) * g * g;
+    glow = 0.0;
   }
   #endif
   vec3 look = normalize(vWorld - cameraPosition);
@@ -390,6 +393,8 @@ void main() {
     float turn = 0.35 + 0.65 * smoothstep(0.35, 0.65, abs(fract(vSurface.x - uTime * 0.9) - 0.5) * 2.0);
     c += vTint * glow * turn * 2.4;
   } else if (layer == ${LAYER.logo}) c = mix(c, albedo * 1.02, min(1.0, glow));
+  // Felt that is lit up still has a top, an underside and creases
+  else if (layer == ${LAYER.felt}) c += vTint * g * glow * (0.45 + 1.7 * min(1.0, vSky.x));
   else c += vTint * g * glow;
   #endif
   pixel = vec4(finish(haze(c, vWorld)), 1.0);

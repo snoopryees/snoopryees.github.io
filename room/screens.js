@@ -83,7 +83,7 @@ const RUN = [
 ].map((legs) => [...HOOD, ...legs]);
 // In the air the cloak opens out behind
 const LEAP = [...HOOD.slice(0, 6), "kkk..kppkssk..", "kppkkppppkk...", ".kpppppppppk..", "..kddpppppppk.", "...kddppkkkk..", "....kkkk..kk..", "......kk..kbbk", "......kbbk...."];
-const CLOAK = { k: "#35203f", p: "#ef8fbb", d: "#b85a8e", s: "#ffd9b8", b: "#7a4a5c" };
+const CLOAK = { k: "#263010", p: "#c6e84a", d: "#8fae2c", s: "#ffd9b8", b: "#5a4a35" };
 
 const CACTUS = ["...kk....", "..kggk...", "..kggk.k.", "k.kggkkgk", "gkkggkkgk", "gkkggkggk", "kggggkkk.", ".kkggk...", "..kggk...", "..kggk...", "..kggk..."];
 const ROCK = ["..kkkk...", ".krrrrkk.", "krrqrrrrk", "kqqqrqqqk"];
@@ -281,7 +281,7 @@ class Editor {
     c.fillRect(0, 0, 832, 26);
     c.fillStyle = "#16245a";
     c.fillRect(GUTTER - 8, 4, 118, 22);
-    c.fillStyle = "#ef8fbb";
+    c.fillStyle = "#c6e84a";
     c.fillRect(GUTTER - 8, 4, 118, 2);
     c.fillStyle = "#e8edff";
     c.fillText("kit.js", GUTTER + 6, 16);

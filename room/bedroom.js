@@ -252,8 +252,8 @@ const GAP = 44 / 720;
 
 export function buildName(kit) {
   const { x, high, front, behind } = NAME;
-  const felt = paint("#ff8fc3", "felt", 4, { glow: CIRCUIT.name });
-  const look = { trim: paint("#d9599a", "felt", 3), thread: paint("#fff0f7", "thread", 1) };
+  const felt = paint("#d3f05c", "felt", 4, { glow: CIRCUIT.name });
+  const look = { trim: paint("#8fae2c", "felt", 3), thread: paint("#3f5210", "thread", 1) };
   const foot = BED.top + 0.1;
   const wide = "NATHAN".split("").reduce((sum, ch) => sum + (kit.letters.letters[ch].width / 720 + GAP) * high, 0) - GAP * high;
 
@@ -279,8 +279,8 @@ export function buildName(kit) {
 }
 
 // A sewn-on button, standing up and facing front.
-export function button(k, x, y, z, r, color = "#ffcf3f", { solid = true } = {}) {
-  const face = paint(color, "plastic", 4);
+function button(k, x, y, z, r) {
+  const face = paint("#ffcf3f", "plastic", 4, { glow: CIRCUIT.name });
   const ring = (rad, n = 44) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * Math.PI * 2) * rad, y + Math.sin((i / n) * Math.PI * 2) * rad]);
   const hole = (a, b) => Array.from({ length: 14 }, (_, i) => [x + a + Math.cos((-i / 14) * Math.PI * 2) * r * 0.105, y + b + Math.sin((-i / 14) * Math.PI * 2) * r * 0.105]);
   const s = r * 0.2;
@@ -300,7 +300,7 @@ export function button(k, x, y, z, r, color = "#ffcf3f", { solid = true } = {}) 
     const over = z + thick * 0.5;
     k.tube([[x + a[0], y + a[1], z], [x + a[0] * 0.86, y + a[1] * 0.86, over + r * 0.05], [x, y, over + r * (a === holes[0] ? 0.09 : 0.14)], [x + b[0] * 0.86, y + b[1] * 0.86, over + r * 0.05], [x + b[0], y + b[1], z]], r * 0.06, 7, thread);
   }
-  if (solid) k.standing([ring(r, 20)], z + thick, thick * 2);
+  k.standing([ring(r, 20)], z + thick, thick * 2);
 }
 
 // Things on the walls ------------------------------------------------------------------------

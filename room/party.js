@@ -6,7 +6,7 @@ import { dice, hex } from "./kit.js";
 
 const COUNT = 160;
 const SIZE = 0.42;
-const COLORS = ["#ff8fc3", "#ffcf3f", "#fffdfb", "#1f55d6", "#1f7a45", "#c5282f", "#4b2394", "#ff8a1f"];
+const COLORS = ["#d3f05c", "#ffcf3f", "#fffdfb", "#1f55d6", "#1f7a45", "#c5282f", "#4b2394", "#ff8a1f"];
 
 // Every piece carries all three shapes, and each one shows only its own. `mark` darkens the
 // holes and the rim of a button.

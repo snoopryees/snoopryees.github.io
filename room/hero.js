@@ -4,13 +4,23 @@
 
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, Vector3 } from "./vendor/three.js";
 import { Kit, dice, hex, paint } from "./kit.js";
-import { worldMaterial } from "./light.js";
+import { CIRCUIT, worldMaterial } from "./light.js";
 import { LAYER } from "./textures.js";
 import { toGeometry } from "./mesh.js";
 
-const PINK = "#ef8fbb";
-const TRIM = "#ffd9e6";
-const LINING = "#8f3d68";
+// The cloak takes on the colours of whichever place you walk into, and goes back to lime when
+// you leave: cloth, edge, lining and collar.
+const [CLOTH, EDGE, LINING, COLLAR] = [0, 1, 2, 3];
+const DYES = {
+  own: ["#c6e84a", "#f4ffd0", "#4f6614", "#b0d235"],
+  dirk: ["#c3c6d2", "#ff5a4f", "#26252e", "#a9acba"],
+  hiips: ["#ff8a1f", "#fff0d8", "#8a3f05", "#f07a10"],
+  pantry: ["#2f9d5c", "#e6ffe9", "#0f4526", "#268a4e"],
+  hotpot: ["#dd3a40", "#ffe3d6", "#6d1016", "#c92f36"],
+  abalone: ["#2b3a8c", "#ffffff", "#141b4a", "#24317a"],
+  arcade: ["#8a4be0", "#ff8fc3", "#3b1a78", "#7a3ed0"],
+  shortline: ["#2f74ff", "#ffcf3f", "#123a9c", "#2563e8"],
+};
 
 // Cloak: a sheet of ROWS x COLS points, wrapped round the shoulders and open at the front
 const COLS = 15;
@@ -96,6 +106,8 @@ function smooth(geometry) {
 export class Hero {
   constructor(uniforms) {
     this.group = new Group();
+    this.skins = []; // the parts of the cloak, and how each corner is dyed
+    this.lining = uniforms.uLining.value;
     const material = worldMaterial(uniforms, { SELF: "" });
     this.material = material;
     const shade = paint("#1b1420");
@@ -165,6 +177,8 @@ export class Hero {
     });
 
     this.makeCloak(uniforms);
+    this.wear();
+    this.soak(1);
     this.phase = 0;
     this.squash = 0;
     this.blink = 2;
@@ -183,7 +197,7 @@ export class Hero {
     const color = new Uint8Array(count * 4);
     const surface = new Float32Array(count * 3);
     const index = [];
-    const [pink, trim, lining] = [PINK, TRIM, LINING].map(hex);
+    const parts = [];
     RINGS.forEach(([rx, ry, y, z], r) => {
       for (let k = 0; k < SPOKES; k++) {
         const i = r * SPOKES + k;
@@ -191,7 +205,7 @@ export class Hero {
         const top = Math.max(0, Math.cos(a));
         // Drawn up to a slight point over the brow, as a real hood hangs
         this.hoodRest.set([Math.sin(a) * rx * (1 - 0.1 * top ** 3), y + Math.cos(a) * ry * (1 + 0.1 * top ** 8), z + (r > 1 && r < 5 ? 0.03 * top ** 4 : 0)], i * 3);
-        color.set([...(r < 2 ? lining : r < 4 ? trim : pink), 0], i * 4);
+        parts.push([r < 2 ? LINING : r < 4 ? EDGE : CLOTH, 0.12 * (r / RINGS.length)]);
         surface.set([k / 9, r / 7, LAYER.felt], i * 3);
         if (r) {
           const n = (k + 1) % SPOKES;
@@ -200,7 +214,8 @@ export class Hero {
         }
       }
     });
-    this.hood = skin(worldMaterial(uniforms, { SELF: "", TWOSIDED: "", INSIDE: shader(LINING) }, { side: DoubleSide }), this.hoodRest.slice(), color, surface, index);
+    this.hood = skin(worldMaterial(uniforms, { SELF: "", TWOSIDED: "" }, { side: DoubleSide }), this.hoodRest.slice(), color, surface, index);
+    this.skins.push({ mesh: this.hood, color, parts });
     this.head.add(this.hood);
     this.bend(0, 0);
 
@@ -209,6 +224,7 @@ export class Hero {
     const spokes = 36;
     const points = new Float32Array(rows.length * spokes * 3);
     const shades = new Uint8Array(rows.length * spokes * 4);
+    const petals = [];
     const coat = new Float32Array(rows.length * spokes * 3);
     const faces = [];
     rows.forEach(([radius, y], r) => {
@@ -218,7 +234,7 @@ export class Hero {
         const petal = r === 2 ? Math.abs(Math.cos(a * 3)) ** 0.6 : 0;
         const wide = radius + petal * 0.012;
         points.set([Math.sin(a) * wide, 0.97 + y - petal * 0.055, Math.cos(a) * wide], i * 3);
-        shades.set([...(r === 2 ? trim : hex("#e27fae")), 0], i * 4);
+        petals.push([r === 2 ? EDGE : COLLAR, 0.15 + r * 0.03]);
         coat.set([k / 12, r / 6, LAYER.felt], i * 3);
         if (r) {
           const n = (k + 1) % spokes;
@@ -227,8 +243,9 @@ export class Hero {
         }
       }
     });
-    this.collar = skin(worldMaterial(uniforms, { SELF: "", TWOSIDED: "", INSIDE: shader(LINING) }, { side: DoubleSide }), points, shades, coat, faces);
+    this.collar = skin(worldMaterial(uniforms, { SELF: "", TWOSIDED: "" }, { side: DoubleSide }), points, shades, coat, faces);
     smooth(this.collar.geometry);
+    this.skins.push({ mesh: this.collar, color: shades, parts: petals });
     this.body.add(this.collar);
   }
 
@@ -263,17 +280,18 @@ export class Hero {
     const color = new Uint8Array(count * 4);
     const surface = new Float32Array(count * 3);
     const index = [];
-    const [pink, trim] = [PINK, TRIM].map(hex);
+    const parts = [];
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const i = r * COLS + c;
         const edge = r === ROWS - 1 || c === 0 || c === COLS - 1;
-        color.set([...(edge ? trim : pink), 0], i * 4);
+        parts.push([edge ? EDGE : CLOTH, 0.2 + (r / ROWS) * 0.4]);
         surface.set([c / 6, r / 6, LAYER.felt], i * 3);
         if (r && c) index.push(i - COLS - 1, i, i - COLS, i - COLS - 1, i - 1, i);
       }
     }
-    this.cloak = skin(worldMaterial(uniforms, { SELF: "", TWOSIDED: "", INSIDE: shader(LINING) }, { side: DoubleSide }), this.points, color, surface, index);
+    this.cloak = skin(worldMaterial(uniforms, { SELF: "", TWOSIDED: "" }, { side: DoubleSide }), this.points, color, surface, index);
+    this.skins.push({ mesh: this.cloak, color, parts });
 
     this.shape = (r, c) => {
       const t = r / (ROWS - 1);
@@ -319,10 +337,38 @@ export class Hero {
     smooth(this.cloak.geometry);
   }
 
+  // Dye the cloak for a place, or back to its own lime
+  wear(place) {
+    const next = DYES[place] ? place : "own";
+    if (next === this.worn) return;
+    this.worn = next;
+    this.dyes = DYES[next].map(hex);
+    for (const skin of this.skins) skin.was = skin.color.slice();
+    this.linedWith = this.lining.toArray();
+    this.soaked = 0;
+  }
+
+  // The colour runs down from the hood to the hem
+  soak(dt) {
+    if (this.soaked === 1) return;
+    this.soaked = Math.min(1, this.soaked + dt / 0.75);
+    const wet = (late) => Math.max(0, Math.min(1, (this.soaked - late) / 0.45));
+    for (const { color, was, parts, mesh } of this.skins) {
+      parts.forEach(([part, late], i) => {
+        const k = wet(late);
+        for (let c = i * 4; c < i * 4 + 3; c++) color[c] = was[c] + (this.dyes[part][c % 4] - was[c]) * k;
+        color[i * 4 + 3] = CIRCUIT.cloak;
+      });
+      mesh.geometry.attributes.color.needsUpdate = true;
+    }
+    this.lining.fromArray(this.linedWith.map((v, c) => v + (this.dyes[LINING][c] / 255 - v) * wet(0.3)));
+  }
+
   // state: x, y, z, yaw, speed, vy, grounded, gliding, sitting, landed, jumped, and
   // sometimes pitch (in a coaster car) and look (which way to turn the head)
   update(state, dt) {
     this.time += dt;
+    this.soak(dt);
     const { group, body, head, legs, arms, tail } = this;
     group.position.set(state.x, state.y, state.z);
     group.rotation.set(state.pitch || 0, state.yaw, 0, "YXZ");
@@ -460,5 +506,3 @@ export class Hero {
     smooth(this.cloak.geometry);
   }
 }
-
-const shader = (color) => `vec3(${hex(color).map((v) => (v / 255).toFixed(3)).join(",")})`;

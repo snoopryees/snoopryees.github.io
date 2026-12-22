@@ -325,6 +325,7 @@ class Show {
       s.x += (s.toX - s.x) * k;
       s.y += (s.toY - s.y) * k;
     }
+    room.hero.wear(this.near);
     room.hero.update(this.ride ? this.riding() : this.mode === "title" ? this.standing() : hero, dt || 1e-4);
     this.pose = this.shoot(dt);
     this.point(this.pose);
