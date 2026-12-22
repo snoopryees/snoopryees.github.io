@@ -39,7 +39,7 @@
 
 .stage {
   position: relative;
-  height: clamp(18rem, max(54svh, 36vw), min(72svh, 100svh - 20.5rem));
+  height: clamp(18rem, max(54svh, 36vw), min(72svh, 100svh - 22.25rem));
   overflow: hidden;
   background: #b9b8dc;
 }
