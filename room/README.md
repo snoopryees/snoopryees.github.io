@@ -2,6 +2,8 @@
 
 The room is WebGL through [Three.js](https://threejs.org), with its own geometry, lighting, movement and sound. There are no model files. Everything is built from code when the page loads, in a little over a second on a desktop PC.
 
+I made it with an AI coding agent, Claude Code. It's my bedroom, my dog and my direction; the agent wrote most of the code.
+
 ## One mesh
 
 [`kit.js`](kit.js) makes boxes, turned shapes, sheets, tubes and lumps of clay, and adds them all to a single mesh. The furniture, bedding and attractions come to about 270,000 corners and one draw call. The things that move, the fur and the effects bring a frame to around 50.
