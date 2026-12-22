@@ -20,6 +20,7 @@ const HARD = 6; // the bed only throws you back if you land faster than this
 const LIMP = 4; // cloth lying lower than this has no mattress under it, so it doesn't spring
 const TRAMPOLINE = 17; // the most it throws, about three jumps high
 const TIMING = 0.25; // a press this close to hitting the bed is a bounce, not the cloak
+const POLE = 1.5; // round things thinner than this don't block the camera
 const STILL = { x: 0, z: 0 };
 
 export class Ground {
@@ -163,7 +164,7 @@ export class Ground {
       for (const s of this.near(ox + dx * t, oz + dz * t)) {
         if (seen.has(s)) continue;
         seen.add(s);
-        const hit = s.r !== undefined ? null : slab(s, ox, oy, oz, dx, dy, dz, fat);
+        const hit = s.r !== undefined ? barrel(s, ox, oy, oz, dx, dy, dz, fat) : slab(s, ox, oy, oz, dx, dy, dz, fat);
         if (hit !== null && hit < best) best = hit;
       }
     }
@@ -229,6 +230,28 @@ function slide(f, p, foot, climb, radius) {
     }
     up = next;
   }
+}
+
+// Where a ray meets something round. Thin poles don't count, or the camera would jump past each one.
+function barrel(s, ox, oy, oz, dx, dy, dz, fat) {
+  if (s.r < POLE) return null;
+  const [x, z, r] = [ox - s.x, oz - s.z, s.r + fat];
+  const [low, high] = [(s.y0 ?? 0) - fat, s.top + fat];
+  const flat = dx * dx + dz * dz;
+  const b = x * dx + z * dz;
+  const c = x * x + z * z - r * r;
+  if (c < 0 && oy > low && oy < high) return null; // already in it
+  let [from, to] = [0, Infinity];
+  if (flat > 1e-9) {
+    const root = b * b - flat * c;
+    if (root < 0) return null;
+    [from, to] = [(-b - Math.sqrt(root)) / flat, (-b + Math.sqrt(root)) / flat];
+  } else if (c > 0) return null;
+  if (Math.abs(dy) > 1e-9) {
+    const [p, q] = [(low - oy) / dy, (high - oy) / dy];
+    [from, to] = [Math.max(from, Math.min(p, q)), Math.min(to, Math.max(p, q))];
+  } else if (oy < low || oy > high) return null;
+  return from >= 0 && from <= to ? from : null;
 }
 
 function slab(s, ox, oy, oz, dx, dy, dz, fat) {

@@ -18,6 +18,11 @@ kit.standees = json("../logos/standees.json");
 for (const name in kit.standees) PRINTS[name] = [0, 0, 1, 1];
 for (const build of [buildShell, buildTrim, buildWindow, buildRug, buildBed, buildWalls, buildStart, buildDesk, buildNook, buildWays, buildBehind]) build(kit);
 for (const _ of buildPlaces(kit, curve()));
+// Piper, as build.js stands her on the bed
+kit.at(8.6, BED.top, -29.5, 0.12, (k) => {
+  k.solid(0.5, 0, -0.5, 7, 5.5, 6);
+  k.post(-5.7, 0, 1.6, 2.4, 5.5);
+});
 const ground = new Ground([kit], EDGE);
 
 const DT = 1 / 60;
@@ -280,7 +285,7 @@ test("is carried by a mover, keeps its speed jumping off, and is shoved by one",
 
 test("walks about on the bed like normal ground", () => {
   const hero = onBed(0, -20);
-  for (const [x, z] of [[14, -20], [14, -32], [-12, -24], [0, -14], [0, -20]]) {
+  for (const [x, z] of [[14, -20], [17, -32], [14, -20], [-12, -24], [0, -14], [0, -20]]) {
     for (let i = 0; i < 600 && Math.hypot(x - hero.x, z - hero.z) > 0.5; i++) {
       hero.step(DT, toward(hero, x, z), false);
       assert.ok(hero.grounded && !hero.jumped, `left the bed, ${where(hero)}`);
@@ -395,6 +400,15 @@ test("keeps the camera out of the duvet", () => {
     assert.ok(far > 0 && far < 40, `${far}`);
     assert.ok(duvetAt(x + dx * far, z + dz * far) <= y, `inside at ${far.toFixed(2)}`);
   }
+});
+
+test("keeps the camera out of round things", () => {
+  const drum = { x: 0, z: 0, r: 3, y0: 0, top: 4 };
+  const yard = new Ground([{ solids: [], posts: [drum] }], EDGE);
+  assert.ok(Math.abs(yard.sight(10, 2, 0, -1, 0, 0, 20) - 6.75) < 0.01, "should stop at its side");
+  assert.ok(Math.abs(yard.sight(0, 10, 0, 0, -1, 0, 20) - 5.75) < 0.01, "should stop at its top");
+  assert.equal(yard.sight(10, 6, 0, -1, 0, 0, 20), 20, "should pass over it");
+  assert.equal(yard.sight(10, 2, 8, -1, 0, 0, 20), 20, "should pass beside it");
 });
 
 test("lets the camera see under a leaning board", () => {
