@@ -173,7 +173,7 @@ class Show {
     }
     this.canvas.classList.add("on");
     hud.open(this.canvas);
-    this.input = new Input(hud.dialog, hud.view, { onUsed: (what) => hud.used(what), onHold: (held) => (this.boom.patience = held ? 3.5 : 1.1) });
+    this.input = new Input(window, hud.view, { onUsed: (what) => hud.used(what), onHold: (held) => (this.boom.patience = held ? 3.5 : 1.1) });
     this.input.hold();
     this.sharp = Math.min(devicePixelRatio, 2);
     this.slow = { sum: 0, n: 0 };
@@ -341,6 +341,8 @@ class Show {
     const { hero, boom, hud } = this;
     const it = this.input.read();
     if (it.leave) return this.leave();
+    const story = it.read && hud.shown?.querySelector(".walk-story");
+    if (story) return story.click();
     boom.turn(it.lookX, it.lookY + it.tilt * dt * 1.8);
     if (!it.lookX && !it.lookY && !it.tilt) boom.idle += dt;
     boom.reach = MathUtils.clamp(boom.reach + it.zoom * 0.7, 4, 16);

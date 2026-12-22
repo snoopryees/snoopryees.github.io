@@ -415,3 +415,22 @@ test("lets the camera see under a leaning board", () => {
   assert.equal(ground.sight(22, 3, 46, 0, 0, 1, 6), 6);
   assert.ok(ground.sight(22, 20, PLANK, 0, -1, 0, 30) < 8, "looked through the plank");
 });
+
+test("stops when a key is let go with Alt still down", async () => {
+  globalThis.window = new EventTarget();
+  globalThis.document = Object.assign(new EventTarget(), { pointerLockElement: null, exitPointerLock() {} });
+  globalThis.matchMedia = () => ({ matches: false });
+  const { Input } = await import("./input.js");
+  const input = new Input(window, new EventTarget());
+  const key = (type, code, more = {}) => window.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { code, key: code, repeat: false, ...more }));
+  key("keydown", "KeyW");
+  assert.equal(input.read().y, 1);
+  key("keydown", "AltLeft", { key: "Alt", altKey: true });
+  key("keyup", "KeyW", { altKey: true });
+  key("keyup", "AltLeft", { key: "Alt" });
+  assert.equal(input.read().y, 0);
+  key("keydown", "KeyF");
+  assert.equal(input.read().read, true);
+  assert.equal(input.read().read, false);
+  input.end();
+});

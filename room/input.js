@@ -3,7 +3,7 @@
 //   x, y          which way to walk, seen from the camera; length up to 1
 //   lookX, lookY  how far to turn the camera since last asked
 //   jump          held down (hold it in the air to glide)
-//   use, leave    pressed since last asked
+//   use, read, leave   pressed since last asked
 //
 // A mouse steers the camera the way it does in most games: it is held by the window, with no
 // cursor, until Alt or Escape lets it go. A click on the room takes it back. Where a browser
@@ -12,7 +12,7 @@
 const KEYS = {
   KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down",
   KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
-  Space: "jump", KeyE: "use", Enter: "use", KeyQ: "turnLeft", KeyR: "turnRight",
+  Space: "jump", KeyE: "use", Enter: "use", KeyF: "read", KeyQ: "turnLeft", KeyR: "turnRight",
 };
 const STICK = 52; // how far a thumb travels for full speed
 const dead = (v) => (Math.abs(v) < 0.16 ? 0 : v);
@@ -30,7 +30,7 @@ export class Input {
     this.pinch = 0;
     this.x = this.y = this.lookX = this.lookY = this.zoom = 0;
     this.thumbs = { jump: false };
-    this.pressed = { use: false, leave: false };
+    this.pressed = { use: false, read: false, leave: false };
     this.wasPad = {};
     this.stop = new AbortController();
     const on = (target, types, act, more) => types.split(" ").forEach((type) => target.addEventListener(type, act, { signal: this.stop.signal, ...more }));
@@ -79,18 +79,21 @@ export class Input {
       else this.hold();
       return;
     }
+    // A Mac never says when a key is let go under Cmd
+    if (e.key === "Meta") return this.release();
     const what = KEYS[e.code];
-    if (!what || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!what) return;
+    // Letting go always counts, even with Alt down, or you would walk on for ever
+    if (!isDown) return void this.held.delete(what);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Space and Enter belong to whatever button or link has the focus
     const press = e.code === "Space" || e.code === "Enter";
-    if (isDown && press && e.target.closest?.("button, a, input")) return;
-    if (isDown) e.preventDefault();
-    if (isDown && !e.repeat) {
-      this.held.add(what);
-      if (what === "use") this.pressed.use = true;
-      this.used(what === "jump" || what === "use" ? what : what.startsWith("turn") ? "look" : "walk");
-    }
-    if (!isDown) this.held.delete(what);
+    if (press && e.target.closest?.("button, a, input")) return;
+    e.preventDefault();
+    this.held.add(what);
+    if (e.repeat) return;
+    if (what in this.pressed) this.pressed[what] = true;
+    else this.used(what === "jump" ? what : what.startsWith("turn") ? "look" : "walk");
   }
 
   release() {
@@ -168,9 +171,10 @@ export class Input {
       turn += bx;
       tilt += by;
       jump ||= down(0);
-      if ((down(2) && !this.wasPad.use) || (down(3) && !this.wasPad.use)) this.pressed.use = true;
+      if (down(2) && !this.wasPad.use) this.pressed.use = true;
+      if (down(3) && !this.wasPad.read) this.pressed.read = true;
       if (down(9) && !this.wasPad.leave) this.pressed.leave = true;
-      this.wasPad = { use: down(2) || down(3), leave: down(9) };
+      this.wasPad = { use: down(2), read: down(3), leave: down(9) };
       if (ax || ay) this.used("walk");
       if (bx || by) this.used("look");
       if (down(0)) this.used("jump");
@@ -179,7 +183,7 @@ export class Input {
     if (long > 1) x /= long, y /= long;
     const out = { x, y, jump, turn, tilt, lookX: this.lookX, lookY: this.lookY, zoom: this.zoom, ...this.pressed };
     this.lookX = this.lookY = this.zoom = 0;
-    this.pressed = { use: false, leave: false };
+    this.pressed = { use: false, read: false, leave: false };
     return out;
   }
 
