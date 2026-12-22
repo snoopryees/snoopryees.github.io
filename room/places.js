@@ -14,7 +14,7 @@ export const SITES = {
   pantry: { x: 45.5, z: 27, yaw: -1.4 },
   hotpot: { x: -40, z: -1.5, yaw: 0.42 },
   abalone: { x: -26, z: -19.2, yaw: 0 },
-  arcade: { x: -45, z: 30, yaw: 1.4 },
+  arcade: { x: -45, z: 33.5, yaw: 1.4 },
   shortline: { x: 44, z: -38, yaw: 0 },
 };
 
@@ -109,14 +109,14 @@ function hotpot(k) {
   // A pair of chopsticks to walk up
   const lacquer = paint("#8e2230", "plastic", 4);
   const gold = paint("#f4c34b", "metal", 3);
-  const [from, to] = [[18.5, 0.3, 7.5], [5.2, 10.6, 1.4]];
+  const [from, to] = [[18.5, 0.3, 7.5], [5.2, 11.5, 1.4]];
   for (const s of [-0.62, 0.62]) {
     const side = [0.42 * s, 0, 0.91 * s];
     const on = (t) => from.map((v, i) => v + (to[i] - v) * t + side[i]);
     k.tube([on(0), on(0.16)], (t) => 0.62 - t * 0.02, 10, gold, { ends: true });
     k.tube([on(0.16), on(1)], (t) => 0.6 - t * 0.2, 10, lacquer, { ends: true });
   }
-  k.ramp([18.5, 0.75, 7.5], [5.2, 11.05, 1.4], 2.6, 0.7, white, { ghost: true });
+  k.ramp([18.5, 0.75, 7.5], [5.2, 11.95, 1.4], 2.6, 0.7, white, { ghost: true });
 
   // The sign stands in the soup on two more
   k.at(-1.4, broth, -3.4, -0.3, (s) => standee(s, "hotpot", 0, 0, 0, 5.8, g, { legs: 3.4 }));
@@ -209,14 +209,14 @@ function hiips(k) {
   stick(k, [13.5, 0.1, 6.7], [8.4, 4.8, 6.7], 2.6);
   stick(k, [-7.6, 4.8, 9.9], [5.4, 9.8, 9.9], 2.2);
   for (const x of [-7.8, 6.2]) k.slab(x, x < 0 ? 4.48 : 9.48, 9.6, 2.6, 0.32, 3.2, 0.14, pale);
-  stick(k, [5.4, 9.85, 3.1], [-5, 14.9, 1.4], 2);
-  stick(k, [-5.4, 14.85, -1.9], [5, 19.85, -2.4], 2);
+  stick(k, [5.4, 9.85, 3.9], [-5, 14.9, 1.4], 2);
+  stick(k, [-5.4, 14.85, 0.4], [5, 19.85, 0.4], 1.6);
 
   standee(k, "hiips360", 0, 10.1, 8.9, 6, g, { legs: 0.25 });
 
   // A hard hat, taped edges, cones
   const hat = paint("#ffc72e", "plastic", 4);
-  k.at(-3.2, levels[2], -1.9, 0.3, (q) => {
+  k.at(3.2, levels[2], -1.9, 0.3, (q) => {
     q.lathe(0, 0, 0, [[3.1, 0], [3.2, 0.25], [2.55, 0.5], [2.5, 1.2], [2.1, 2.2], [1.2, 2.9], [0.02, 3.1]], 26, hat, { solid: true });
     for (const s of [-0.7, 0, 0.7]) q.tube(Array.from({ length: 9 }, (_, i) => [s, 0.6 + Math.sin((i / 8) * Math.PI) * 2.6, Math.cos((i / 8) * Math.PI) * 2.45]), 0.24, 6, hat);
   });
@@ -479,8 +479,8 @@ function shortline(k, line) {
   // The platform: a wooden pencil box with a roof of lolly sticks
   const { top } = DESK;
   const { x, z } = STATION;
-  k.slab(x, top, z, 13.5, 1.25, 3.6, 0.3, oak);
-  k.sew([[x - 6.3, top + 1.27, z + 1.45], [x + 6.3, top + 1.27, z + 1.45]], paint("#ffe071", "thread", 1), { dash: 0.7, gap: 0.45, wide: 0.2 });
+  k.slab(x, top, z, 13.5, 1, 3.6, 0.3, oak);
+  k.sew([[x - 6.3, top + 1.02, z + 1.45], [x + 6.3, top + 1.02, z + 1.45]], paint("#ffe071", "thread", 1), { dash: 0.7, gap: 0.45, wide: 0.2 });
   for (const s of [-1, 1]) {
     k.tube([[x + s * 5.6, top + 1.2, z - 1.2], [x + s * 5.6, top + 6, z - 1.2]], 0.22, 8, white);
     k.post(x + s * 5.6, top, z - 1.2, 0.3, 6);
@@ -488,7 +488,7 @@ function shortline(k, line) {
   for (let i = 0; i < 8; i++) k.tip(x - 5.6 + i * 1.6, top + 6 + (i % 2) * 0.05, z - 0.6, { pitch: 0.14 }, (q) => q.slab(0, 0, 0, 1.5, 0.22, 4.4, 0.1, paint(["#2f6bff", "#eef2ff"][i % 2], "wood", 5), { solid: false, seg: 1 }));
   k.solid(x, top + 6, z - 0.6, 13, 0.3, 4.2);
   // Steps up to it from the desk
-  k.slab(x - 7.6, top, z, 1.8, 0.62, 3, 0.15, pale);
+  k.slab(x - 7.6, top, z, 1.8, 0.5, 3, 0.15, pale);
 }
 
 // The board that decides when it goes is somebody's phone

@@ -17,7 +17,7 @@ export const WINDOW = { z0: -46, z1: -17, y0: 17, y1: 48 };
 export const DESK = { x0: 26, x1: 55, z0: -57, z1: -33, top: 19 };
 
 // You start on the end of a ruler, sticking out over the room like a diving board
-export const RULER = { x: -5.6, z0: 43.2, z1: 66, wide: 3.5, top: 18.6 };
+export const RULER = { x: -5.6, z0: 43.2, z1: 66, wide: 3.5, top: 18.5 };
 export const START = { x: -5.4, y: RULER.top, z: 45.6, yaw: Math.PI - 0.08 };
 
 // The box it all happens in ---------------------------------------------------------------
