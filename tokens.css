@@ -1,47 +1,64 @@
-/* Every colour, face, size and curve on the site. The sign colours are the same paint the
-   town is built with (town/places.js), so change them in both. */
+/* Every colour, face, size and curve on the site. The project colours are the same ones the
+   3D room (room/places.js) and the sticker logos (type/logos.py) are made in. */
 :root {
-  --pink: #f7b6dc;
-  --pink-pale: #fdeaf5;
-  --plum: #2a1b2c;
-  --plum-soft: #5b4a5e;
-  --white: #fdfcfe;
-  --yellow: #f2c230;
-  --night: #161a3c;
+  /* Things in the room */
+  --pink: #ff8fc3;       /* the felt letters */
+  --pink-pale: #ffe3f1;  /* their stitches */
+  --berry: #5b2146;      /* their sides, and text on pink */
+  --yellow: #ffcf3f;     /* the button that stands in for the O */
+  --amber: #b57500;      /* its edge */
+  --navy: #1c2456;       /* the print on the duvet, and text on anything pale */
+  --navy-soft: #4a5183;
+  --wall: #dcdaf5;       /* the paint on the wall */
+  --cotton: #fffdfb;     /* labels, keycaps */
+  --night: #14133a;
 
-  --dirk: #15161c;
-  --dirk-ink: #f4f2ee;
-  --hiips: #ee8b00;
-  --hiips-ink: #221a14;
-  --pantry: #1c6b3a;
+  /* The seven cloths: the colour itself, what is written on it, and its thread */
+  --dirk: #1b1b22;
+  --dirk-ink: #ffffff;
+  --dirk-thread: #ff5a4f;
+  --hiips: #ff8a1f;
+  --hiips-ink: #2a1503;
+  --hiips-thread: #fff36b;
+  --pantry: #1f7a45;
   --pantry-ink: #ffffff;
-  --hotpot: #a3201f;
-  --hotpot-ink: #ffe3ae;
-  --abalone: #1b2440;
+  --pantry-thread: #ffe27a;
+  --hotpot: #c5282f;
+  --hotpot-ink: #ffffff;
+  --hotpot-thread: #ffcf3f;
+  --abalone: #1f2a63;
   --abalone-ink: #ffffff;
-  --arcade: #4a1f6b;
-  --arcade-ink: #f7c9e4;
-  --shortline: #1d4fd8;
+  --abalone-thread: #8fa6ff;
+  --arcade: #4b2394;
+  --arcade-ink: #ffffff;
+  --arcade-thread: #ff8fc3;
+  --shortline: #1f55d6;
   --shortline-ink: #ffffff;
+  --shortline-thread: #ffcf3f;
 
-  --sign: "No3 Road", "Arial Black", Impact, sans-serif;
-  --text: "Radio Canada Big", "Segoe UI", system-ui, sans-serif;
+  --round: "Minoru", "M PLUS Rounded", "Arial Rounded MT Bold", sans-serif;
+  --felt: "Minoru Felt", "Minoru", sans-serif;
+  --text: "M PLUS Rounded", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 
   --size-small: 0.9375rem;
   --size-body: 1.0625rem;
-  --size-lede: clamp(1.25rem, 0.9rem + 1vw, 1.625rem);
-  --size-say: clamp(1.625rem, 1rem + 2vw, 2.625rem);
-  --size-head: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  --size-lede: clamp(1.125rem, 0.95rem + 0.6vw, 1.375rem);
+  --size-head: clamp(1.375rem, 1.1rem + 0.95vw, 1.875rem);
+  --size-say: clamp(1.5rem, 1.05rem + 1.65vw, 2.375rem);
 
-  --gap: clamp(1rem, 2.4vw, 2.5rem);
+  --gap: clamp(1rem, 2.2vw, 2.25rem);
   --edge: clamp(1rem, 4.4vw, 4.5rem);
-  --lot: clamp(2.75rem, 5.6vw, 5.5rem);
-  --row: clamp(2rem, 4vw, 4rem);
-  --max: 94rem;
+  --row: clamp(1.75rem, 3.6vw, 3.5rem);
+  --max: 84rem;
 
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --quick: 160ms;
+  --quick: 140ms;
   --slow: 520ms;
 }
+
+/* Colours of the stitched letters: 0 is the outline and side, 1 the thread. The face of the
+   letter is the text's own colour. */
+@font-palette-values --on-pink { font-family: "Minoru Felt"; override-colors: 0 #5b2146, 1 #ffe3f1; }
+@font-palette-values --on-night { font-family: "Minoru Felt"; override-colors: 0 #0b0a26, 1 #ffe3f1; }

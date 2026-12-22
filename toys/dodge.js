@@ -13,9 +13,9 @@ export default function dodge(root) {
   root.setAttribute("aria-label", "Dodge the lasers, a small game");
   root.innerHTML = `
     <div class="arena-stage" tabindex="-1"><canvas aria-hidden="true"></canvas></div>
-    <p class="arena-hud"><span data-time>0.0 s</span><span data-best></span><button type="button" data-pause></button></p>
+    <p class="arena-hud"><span data-time>0.0 s</span><span data-best></span><button class="button button-plain" type="button" data-pause></button></p>
     <div class="arena-card">
-      <h3 class="sign" style="--s:108%;--w:11.04"><span class="sign-in"><span class="line" style="--ls:100%;--lw:3.61">Dodge</span> <span class="line" style="--ls:99.5%;--lw:6.42">the lasers</span></span></h3>
+      <h3 class="arena-title">Dodge the lasers</h3>
       <p data-hint></p>
       <button class="button" type="button" data-start></button>
     </div>
@@ -23,7 +23,7 @@ export default function dodge(root) {
   const $ = (s) => root.querySelector(s);
   const stage = $(".arena-stage"), cv = $("canvas"), g = cv.getContext("2d"), card = $(".arena-card");
   const hint = $("[data-hint]"), startButton = $("[data-start]"), pauseButton = $("[data-pause]"), status = $("[role=status]");
-  const style = getComputedStyle(root), INK = style.color, MONO = style.getPropertyValue("--mono"), YOU = "#f2c230";
+  const style = getComputedStyle(root), INK = style.color, MONO = style.getPropertyValue("--mono"), YOU = style.getPropertyValue("--yellow");
 
   let W = 0, H = 0, cols = 0, rows = 0, dpr = 1, scale = 1, speed = BASE_SPEED;
   let mode = "demo"; // demo | play | paused | dead
@@ -250,7 +250,7 @@ export default function dodge(root) {
 
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1);
-    W = root.clientWidth; H = root.clientHeight;
+    W = stage.clientWidth; H = stage.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cols = Math.max(8, Math.floor(W / CW)); rows = Math.max(6, Math.floor(H / CH));
     // A bigger arena gets more hazards and a quicker player, on a curve that stays playable

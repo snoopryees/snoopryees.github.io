@@ -6,12 +6,14 @@ import { toGeometry } from "./mesh.js";
 import { Hero } from "./hero.js";
 import { makeTextures } from "./textures.js";
 import { printLogos, printRug, sheetTexture } from "./print.js";
-import { CIRCUIT, HeroShadow, SkyBake, aimWindow, castMaterial, drawSunShadow, makeUniforms, worldMaterial } from "./light.js";
+import { CIRCUIT, HeroShadow, SkyBake, aimWindow, castMaterial, drawSunShadow, loadLight, makeUniforms, useLight, worldMaterial } from "./light.js";
 import { setClock } from "./clock.js";
 import { BED, buildBed, buildRug, buildShell, buildStart, buildTrim, buildWalls, buildWindow } from "./bedroom.js";
 import { buildBehind, buildDesk, buildNook, buildWays } from "./desk.js";
 import { GALAXY, SITES, buildPlaces, curve, lampList } from "./places.js";
 import { Piper } from "./piper.js";
+import { Life } from "./life.js";
+import { Screens } from "./screens.js";
 
 const tint = new Color();
 const CENTER = new Vector3(0, 18, 1);
@@ -21,8 +23,13 @@ export class Room {
   // `rest` is awaited between the heavy steps, so building the room never holds the page up.
   static async build(canvas, letters, { base = "/", rest = () => {}, ...options } = {}) {
     const paper = Promise.all([printLogos(base), fetch(`${base}logos/standees.json`).then((r) => r.json())]);
+    const stored = loadLight();
     const room = new Room(canvas, base, options);
     for (const _ of room.raise(letters, ...(await paper))) await rest();
+    // Light baked ahead of time if it still fits the room; otherwise it gathers as it goes
+    if (useLight(room.world, await stored)) room.bake = null;
+    // The marbles, the editor and the pictures on the screens, which the stills show too
+    await Promise.all([room.life.start(), room.screens.start()]);
     await Promise.all([[room.scene, room.camera], [room.actors, room.camera], [room.casters, room.camera]].map((pair) => room.renderer.compileAsync(...pair)));
     return room;
   }
@@ -79,6 +86,11 @@ export class Room {
     yield;
     this.track = curve();
     yield* buildPlaces(kit, this.track);
+    // Piper is soft, but you can't walk through her: her body and her head
+    kit.at(8.6, BED.top, -29.5, 0.12, (k) => {
+      k.solid(2, 0, -0.5, 9.5, 5.5, 6);
+      k.post(-5.7, 0, 1.6, 2.4, 5.5);
+    });
 
     const geometry = toGeometry(kit);
     this.world = new Mesh(geometry, worldMaterial(uniforms, { BAKED: "" }));
@@ -98,7 +110,18 @@ export class Room {
     this.casters.add(...this.piper.shade());
     yield;
 
-    this.scene.add(this.world, this.piper.group);
+    this.life = new Life(uniforms, this.track);
+    yield;
+    this.screens = new Screens(uniforms, this.base);
+    // The phone on its stand and the long receipt throw shadows as well
+    for (const still of [this.life.groups[0], this.screens.groups.at(-1)]) {
+      const shadow = new Mesh(still.geometry, this.castPlain);
+      shadow.frustumCulled = false;
+      this.casters.add(shadow);
+    }
+    yield;
+
+    this.scene.add(this.world, this.piper.group, ...this.life.groups, ...this.screens.groups);
     this.hero = new Hero(uniforms);
     this.actors.add(this.hero.group, this.hero.cloak);
     this.shade = new HeroShadow(uniforms, this.actors);
@@ -119,7 +142,8 @@ export class Room {
   render(time, dt = 1 / 60, looks = 8) {
     if (this.bake && this.bake.step(looks)) this.bake = null;
     this.uniforms.uTime.value = time;
-    this.life?.update(time, dt);
+    this.life.update(time, dt);
+    this.screens.update(time);
     this.piper.update(time, dt);
     const { renderer, scene, actors, camera, hero } = this;
     renderer.info.reset();

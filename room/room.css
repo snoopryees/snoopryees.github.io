@@ -1,0 +1,248 @@
+/* The room in the page's picture, and then with the whole window to itself: sewing buttons
+   top left, tools top right, the current place's card bottom right, controls along the
+   bottom. Loaded by room/index.js. */
+
+/* The live picture lies over the still until it is ready to be seen */
+[data-stage] { position: relative; }
+[data-stage] > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+[data-stage] > canvas.on { opacity: 1; transition: opacity 700ms var(--out); }
+
+.walk {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--navy);
+  font: 500 1rem/1.4 var(--text);
+  --near: clamp(0.75rem, 1.6vw, 1.5rem);
+  --side: 0px;
+  --sheet: 0px;
+}
+.walk::backdrop { background: none; }
+.walk-view, .walk-over, .walk canvas { position: absolute; inset: 0; }
+.walk canvas { width: 100%; height: 100%; }
+.walk-view { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.walk-view:active { cursor: grabbing; }
+.walk-view:focus { outline: none; }
+.walk-view:focus-visible::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--pink); opacity: 0; animation: walk-focus 1.4s var(--out); }
+@keyframes walk-focus { 0%, 40% { opacity: 1; } }
+
+.walk-over { pointer-events: none; opacity: 0; transition: opacity 420ms var(--out); }
+.walk-over.on { opacity: 1; }
+.walk-over.on > * { pointer-events: auto; }
+.walk :focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.walk-card :focus-visible { outline-color: var(--navy); }
+
+/* White toy buttons with an edge to press down, like his keycaps */
+.walk-tally, .walk-tools button, .walk-hint, .walk-keys li, .walk-jump, .walk-hello {
+  border: 0;
+  border-radius: 12px;
+  background: var(--cotton);
+  color: var(--navy);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--wall) 65%, var(--navy));
+  font: 800 1rem/1.25 var(--text);
+}
+.walk-tally, .walk-tools button, .walk-hint, .walk-hello { min-height: 44px; padding: 0.5rem 0.9rem; cursor: pointer; }
+.walk-tally:active, .walk-tools button:active, .walk-hint:active, .walk-hello:active { translate: 0 3px; box-shadow: 0 1px 0 var(--navy); }
+
+/* ---- The seven buttons and the list of places ---- */
+
+.walk-corner { position: absolute; z-index: 2; top: var(--near); left: var(--near); pointer-events: none !important; }
+.walk-corner > * { pointer-events: auto; }
+.walk-over:not(.on) .walk-corner > * { pointer-events: none; }
+.walk-tally { display: flex; align-items: center; gap: 0.7rem; }
+.walk-buttons { display: flex; gap: 5px; }
+/* Two thread holes waiting, then the button sewn over them with a cross stitch */
+.walk-buttons i {
+  width: 20px;
+  height: 20px;
+  border: 2px dashed var(--navy-soft);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 50%, var(--navy-soft) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 65% 50%, var(--navy-soft) 0 2px, transparent 2.5px);
+}
+.walk-buttons i.lit {
+  border: 2px solid color-mix(in srgb, var(--face) 70%, #000);
+  background:
+    linear-gradient(45deg, transparent 44%, var(--cotton) 44% 56%, transparent 56%) center / 9px 9px no-repeat,
+    linear-gradient(-45deg, transparent 44%, var(--cotton) 44% 56%, transparent 56%) center / 9px 9px no-repeat,
+    var(--face);
+  animation: walk-sew 620ms var(--out);
+}
+@keyframes walk-sew { from { scale: 2.2; rotate: -120deg; } }
+.walk-short { display: none; }
+
+.walk-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: min(25rem, calc(100vw - var(--near) * 2));
+  margin-top: 0.8rem;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: var(--cotton);
+  outline: 2px dashed var(--navy-soft);
+  outline-offset: -7px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms var(--out), visibility 200ms;
+}
+.walk-list.open { visibility: visible; opacity: 1; }
+.walk-list button { flex: 1 1 6.5rem; display: grid; place-items: center; min-height: 64px; padding: 0.4rem; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.walk-list button:hover, .walk-list button[aria-current] { background: var(--wall); }
+.walk-list img { width: auto; max-width: 100%; max-height: 56px; }
+
+.walk-tools { position: absolute; top: var(--near); right: var(--near); display: flex; gap: 0.5rem; }
+.walk-tools [aria-pressed="true"] { background: var(--yellow); }
+
+/* ---- The card: a cotton label with a running stitch inside its edge ---- */
+
+.walk-place { position: absolute; right: var(--near); bottom: var(--near); width: min(23rem, 38vw); pointer-events: none !important; }
+.walk-card {
+  position: absolute;
+  inset: auto 0 0;
+  max-height: calc(100dvh - var(--near) * 2 - 4.5rem);
+  overflow-y: auto;
+  padding: 1.35rem 1.4rem 1.2rem;
+  border-radius: 14px;
+  background: var(--cotton);
+  outline: 2px dashed var(--navy-soft);
+  outline-offset: -8px;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--wall) 65%, var(--navy));
+  pointer-events: auto;
+  animation: walk-in 460ms var(--out) both;
+}
+.walk-over:not(.on) .walk-card { pointer-events: none; }
+.walk-card.going { animation: walk-out 200ms var(--in-out) both; }
+@keyframes walk-in { from { opacity: 0; translate: 0 2rem; } }
+@keyframes walk-out { to { opacity: 0; translate: 0 1.5rem; } }
+.walk-card h2 { margin: 0; line-height: 0; }
+.walk-card h2 img { width: auto; max-width: 100%; max-height: 7rem; margin-inline: auto; }
+.walk-card p { margin: 0.75rem 0 0; }
+.walk-card a { color: inherit; font-weight: 800; }
+.walk-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.1rem; }
+.walk-links a, .walk-shut { display: inline-flex; align-items: center; min-height: 44px; }
+.walk-links .walk-story { padding: 0 1rem; border-radius: 12px; background: var(--navy); color: var(--cotton); text-decoration: none; }
+.walk-shut { padding: 0; border: 0; background: none; color: inherit; font: 800 1rem var(--text); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+
+/* ---- The last sign ---- */
+
+.walk-end {
+  position: absolute;
+  top: calc(var(--near) + 4.25rem);
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  width: max-content;
+  max-width: calc(100% - var(--near) * 2);
+  padding: 0.8rem 1.1rem;
+  border-radius: 14px;
+  background: var(--cotton);
+  outline: 2px dashed var(--navy-soft);
+  outline-offset: -6px;
+  animation: walk-drop 520ms var(--out) both;
+}
+.walk-end p { margin: 0; font: 400 1.375rem/1.2 var(--round); }
+.walk-hello { background: var(--pink); color: var(--berry); }
+@keyframes walk-drop { from { opacity: 0; translate: -50% -1rem; } }
+
+/* ---- What you can press ---- */
+
+.walk-hint {
+  position: absolute;
+  bottom: calc(var(--near) + 0.5rem);
+  left: calc(50% - var(--side) / 2);
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+  animation: walk-up 320ms var(--out);
+}
+.walk-hint, .walk-hint:active { background: var(--yellow); }
+@keyframes walk-up { from { opacity: 0; translate: -50% 1rem; } }
+.walk kbd {
+  min-width: 2em;
+  padding: 0.1em 0.5em;
+  border: 2px solid var(--navy);
+  border-bottom-width: 4px;
+  border-radius: 7px;
+  font: 800 1rem/1.3 var(--text);
+  text-align: center;
+}
+
+.walk-keys {
+  position: absolute;
+  bottom: calc(var(--near) + 4px);
+  left: var(--near);
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none !important;
+  transition: opacity 500ms var(--out), visibility 500ms;
+}
+.walk-keys li { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.7rem; transition: color 320ms var(--out); }
+.walk-keys li.done { color: var(--navy-soft); text-decoration: line-through; }
+.walk-keys.done { opacity: 0; visibility: hidden; }
+
+.walk-jump {
+  position: absolute;
+  right: calc(var(--side) + 1.25rem + env(safe-area-inset-right));
+  bottom: calc(var(--sheet) + 1.5rem + env(safe-area-inset-bottom));
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 5px 0 var(--amber);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.walk-jump:active { translate: 0 4px; box-shadow: 0 1px 0 var(--amber); }
+.walk-stick { position: absolute; top: 0; left: 0; pointer-events: none !important; }
+.walk-stick::before { content: ""; position: absolute; width: 104px; height: 104px; margin: -52px; border: 3px solid var(--cotton); border-radius: 50%; opacity: 0.8; }
+.walk-stick b { position: absolute; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: var(--pink); }
+
+/* ---- Phones ---- */
+
+@media (max-width: 40rem), (max-height: 30rem) {
+  .walk-goal, .walk-buttons i { display: none; }
+  .walk-short { display: inline; }
+  .walk-buttons:has(.lit) i.lit { display: block; width: 14px; height: 14px; }
+  .walk-tally { gap: 0.5rem; }
+  .walk-buttons { gap: 3px; }
+  .walk-tools button { padding-inline: 0.7rem; }
+  .walk-keys { bottom: calc(1rem + env(safe-area-inset-bottom)); max-width: calc(100% - 8.5rem); }
+  .reading .walk-keys { display: none; }
+  .walk-hint { bottom: calc(var(--sheet) + 8rem + env(safe-area-inset-bottom)); left: auto; right: calc(var(--side) + 1.25rem); translate: none; }
+  @keyframes walk-up { from { opacity: 0; translate: 0 1rem; } }
+}
+/* Upright, the card is a short sheet along the foot */
+@media (max-width: 40rem) {
+  .walk-place { left: 0; right: 0; bottom: 0; width: auto; }
+  .walk-card { max-height: 36dvh; padding: 1rem 1.1rem calc(0.6rem + env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; }
+  .walk-card h2 img { max-height: 4rem; }
+  .walk-card p { margin-top: 0.5rem; }
+}
+@media (max-height: 30rem) and (min-width: 40rem) {
+  .walk-place { width: 19rem; }
+  .walk-card { max-height: calc(100dvh - 5.5rem); }
+  .walk-card h2 img { max-height: 4.5rem; }
+  .walk-end { top: var(--near); }
+}

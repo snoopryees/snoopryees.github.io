@@ -2,174 +2,171 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Dungeon Crawler | Nathan Hong</title>
   <meta name="description" content="A text-based dungeon-crawler roguelike written in Python, running in your browser.">
-  <meta name="theme-color" content="#ece6dc">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#4b2394">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../tokens.css?v=21">
+  <link rel="stylesheet" href="../../base.css?v=21">
+  <link rel="stylesheet" href="../play.css?v=21">
   <style>
-    :root {
-      --paper: #ece6dc;
-      --surface: #f6f2eb;
-      --ink: #100d0a;
-      --muted: #5e564b;
-      --line: #d6cdbf;
-      --accent: #a8336c; /* the site's --accent-ink: deep rose, dark enough for text */
-      --accent-deep: #100d0a;
-      --tint: #fbe4ee;
-      --screen: #141210;
-      --screen-text: #ece6dc;
-      --screen-dim: #a39a8c;
-      --screen-you: #f19bc3;
+    body { --wide: min(48rem, 100vw - 40rem); }
+
+    .terminal {
+      display: flex;
+      flex-direction: column;
+      width: var(--wide);
+      height: var(--tall);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--night);
+      color: var(--cotton);
+      font: 400 1.0625rem / 1.4 var(--mono);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-      font-size: 1.0625rem;
-      line-height: 1.55;
-    }
-
-    a { color: var(--accent); text-underline-offset: 0.2em; }
-    a:hover { color: var(--accent-deep); }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-
-    .wrap { max-width: 52rem; margin-inline: auto; padding: 1.25rem 1.25rem 3rem; }
-
-    .back { font-weight: 500; }
-
-    h1 {
-      margin: 1.25rem 0 0;
-      font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-      font-size: clamp(2.25rem, 8vw, 3.75rem);
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    .about { max-width: 60ch; margin: 0.75rem 0 1.5rem; color: var(--muted); }
-
-    .screen {
-      height: min(60vh, 34rem);
-      min-height: 18rem;
+    .log {
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 1rem;
-      background: var(--screen);
-      color: var(--screen-text);
-      border-radius: 12px 12px 0 0;
-      font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-      font-size: 0.9375rem;
-      line-height: 1.4;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      scrollbar-color: var(--screen-dim) var(--screen);
+      scrollbar-color: var(--navy-soft) var(--night);
     }
+    .log:focus-visible { outline: 2px solid var(--pink); outline-offset: -4px; }
+    .log .you { color: var(--pink); }
+    .log .note { color: var(--wall); }
 
-    .screen .you { color: var(--screen-you); }
-    .screen .note { color: var(--screen-dim); }
-
-    .entry {
-      display: flex;
-      gap: 0.5rem;
-      padding: 0.6rem;
-      background: var(--screen);
-      border-top: 1px solid #2b2723;
-      border-radius: 0 0 12px 12px;
-    }
-
+    .entry { display: flex; gap: 0.5rem; padding: 0.6rem; border-top: 2px solid var(--abalone); }
     .entry input {
       flex: 1;
       min-width: 0;
-      padding: 0.55rem 0.75rem;
-      background: #1f1c19;
-      color: var(--screen-text);
-      border: 1px solid #3d3731;
-      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+      border: 2px solid var(--navy-soft);
+      border-radius: 0.6rem;
+      background: var(--dirk);
+      color: var(--cotton);
       font: inherit;
-      font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+    }
+    .entry input::placeholder { color: var(--wall); }
+    .entry input:focus-visible { outline: 3px solid var(--pink); outline-offset: 0; border-color: transparent; }
+    .entry .button { --deep: 3px; font-size: 1rem; }
+    .entry .button:focus-visible { outline-color: var(--cotton); }
+
+    .compass { display: grid; grid-template-columns: repeat(3, 3.5rem); gap: 0.5rem; grid-template-areas: ". n ." "w . e" ". s ."; }
+    .fight .key { min-width: 4.25rem; }
+    .actions { display: grid; grid-template-columns: repeat(2, 6rem); gap: 0.6rem 0.5rem; }
+    .actions .key:last-child { grid-column: 1 / -1; }
+
+    @media (max-width: 68rem) { body { --wide: calc(100vw - 33rem); } }
+
+    @media (max-aspect-ratio: 1/1) {
+      body { --wide: calc(min(100vw, 47rem) - 3.5rem); --tall: max(17rem, 100dvh - 31rem); }
+      .terminal { font-size: 1rem; }
+      .log { padding: 0.6rem; }
+      .controls { gap: 0.8rem; }
+      .group { gap: 0.4rem; }
+      .button.key { height: 2.75rem; min-width: 2.75rem; }
+      .compass { grid-template-columns: repeat(3, 3.25rem); gap: 0.4rem; }
+      .fight .row { gap: 0.35rem; flex-wrap: nowrap; }
+      .fight .key { min-width: 3.25rem; padding: 0 0.3rem; }
+      .actions { grid-template-columns: repeat(2, 5rem); }
+      .choose .row { gap: 0.35rem; flex-wrap: nowrap; }
+      .choose .key { min-width: 2.25rem; padding: 0; }
+      .top p { display: none; }
     }
 
-    .entry input::placeholder { color: var(--screen-dim); }
-    .entry input:disabled { opacity: 0.6; }
-
-    button {
-      padding: 0.5rem 0.9rem;
-      background: var(--surface);
-      color: var(--accent-deep);
-      border: 1.5px solid var(--accent);
-      border-radius: 999px;
-      font: inherit;
-      font-weight: 600;
-      font-size: 0.9375rem;
-      cursor: pointer;
-      touch-action: manipulation;
+    /* With a phone's keyboard up there is room for the game and the line you type, nothing else.
+       --seen is the height left above the keyboard. */
+    body.typing .console {
+      position: fixed;
+      top: var(--seen-top);
+      left: 0;
+      right: 0;
+      display: block;
+      width: auto;
+      height: var(--seen);
+      padding: 6px;
+      border-radius: 0;
+      box-shadow: none;
     }
-
-    button:hover:not(:disabled) { background: var(--tint); }
-    button:active:not(:disabled) { transform: translateY(1px); }
-    button:disabled { opacity: 0.45; cursor: default; }
-
-    .entry button { background: var(--accent); color: var(--surface); border-color: var(--accent); }
-    .entry button:hover:not(:disabled) { background: var(--accent-deep); }
-
-    .keys { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
-    .keys > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .keys .label { min-width: 4.5rem; color: var(--muted); font-weight: 500; font-size: 0.9375rem; }
-
-    .foot { margin-top: 1.75rem; color: var(--muted); font-size: 0.9375rem; }
-    .foot p { max-width: 62ch; margin: 0 0 0.5rem; }
+    body.typing .top, body.typing .controls, body.typing .about { display: none; }
+    body.typing .left, body.typing .right { display: contents; }
+    body.typing .bezel { height: 100%; padding: 4px; }
+    body.typing .terminal { width: 100%; height: 100%; font-size: 1rem; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <a class="back" href="../../">Back to Nathan Hong's portfolio</a>
-    <h1>Dungeon Crawler</h1>
-    <p class="about">A text-based dungeon-crawler roguelike I wrote in Python for COMP 1510. Explore three themed floors, win fights at rock-paper-scissors, buy potions and upgrades, and beat the final boss.</p>
-
-    <div class="screen" id="screen" role="log" aria-live="polite" aria-label="Game output"></div>
-    <form class="entry" id="entry" autocomplete="off">
-      <input id="command" type="text" aria-label="Type a command" placeholder="Loading Python…" autocapitalize="none" autocorrect="off" spellcheck="false" disabled>
-      <button type="submit" id="send" disabled>Enter</button>
-    </form>
-
-    <div class="keys" id="keys" aria-label="Command shortcuts">
-      <div><span class="label">Move</span>
-        <button type="button" data-send="n">North</button>
-        <button type="button" data-send="s">South</button>
-        <button type="button" data-send="e">East</button>
-        <button type="button" data-send="w">West</button>
-      </div>
-      <div><span class="label">Actions</span>
-        <button type="button" data-send="map">Map</button>
-        <button type="button" data-send="int">Interact</button>
-        <button type="button" data-send="item">Items</button>
-        <button type="button" data-send="help">Help</button>
-        <button type="button" data-send="quit">Save and quit</button>
-      </div>
-      <div><span class="label">Fight</span>
-        <button type="button" data-send="r">Rock</button>
-        <button type="button" data-send="p">Paper</button>
-        <button type="button" data-send="s">Scissors</button>
-      </div>
-      <div><span class="label">Choose</span>
-        <button type="button" data-send="1">1</button>
-        <button type="button" data-send="2">2</button>
-        <button type="button" data-send="3">3</button>
-        <button type="button" data-send="4">4</button>
+<body class="mint">
+  <main class="console">
+    <div class="left">
+      <header class="top">
+        <a class="button button-plain back" href="../../#arcade">Back to the page</a>
+        <h1>Dungeon Crawler</h1>
+        <p>A text-based dungeon-crawler roguelike I wrote in Python for COMP 1510. Explore three themed floors, win fights at rock-paper-scissors, buy potions and upgrades, and beat the final boss.</p>
+      </header>
+      <div class="controls pad">
+        <div class="group">
+          <div class="compass">
+            <button type="button" class="button key" data-send="n" style="grid-area: n" disabled>n<small>North</small></button>
+            <button type="button" class="button key" data-send="w" style="grid-area: w" disabled>w<small>West</small></button>
+            <button type="button" class="button key" data-send="e" style="grid-area: e" disabled>e<small>East</small></button>
+            <button type="button" class="button key" data-send="s" style="grid-area: s" disabled>s<small>South</small></button>
+          </div>
+          <p>Move</p>
+        </div>
+        <div class="group fight">
+          <div class="row">
+            <button type="button" class="button key" data-send="r" disabled>r<small>Rock</small></button>
+            <button type="button" class="button key" data-send="p" disabled>p<small>Paper</small></button>
+            <button type="button" class="button key" data-send="s" disabled>s<small>Scissors</small></button>
+          </div>
+          <p>Fight</p>
+        </div>
       </div>
     </div>
 
-    <div class="foot">
-      <p>This is the original Python source running in your browser through Pyodide. The first load downloads the Python runtime, which can take a few seconds.</p>
-      <p>Your saved character is kept in this browser only.</p>
-      <p><button type="button" id="restart" disabled>Restart the game</button></p>
+    <div class="bezel">
+      <div class="terminal">
+        <div class="log" id="screen" role="log" aria-live="polite" aria-label="Game output" tabindex="0"></div>
+        <form class="entry" id="entry" autocomplete="off">
+          <input id="command" type="text" aria-label="Type a command" placeholder="Loading Python…" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" disabled>
+          <button type="submit" class="button" id="send" disabled>Enter</button>
+        </form>
+      </div>
     </div>
-  </div>
+
+    <div class="right">
+      <div class="controls keys">
+        <div class="group">
+          <div class="actions">
+            <button type="button" class="button key" data-send="map" disabled>map</button>
+            <button type="button" class="button key" data-send="help" disabled>help</button>
+            <button type="button" class="button key" data-send="int" disabled>int<small>Interact</small></button>
+            <button type="button" class="button key" data-send="item" disabled>item<small>Items</small></button>
+            <button type="button" class="button key" data-send="quit" disabled>quit<small>Save and quit</small></button>
+          </div>
+          <p>Commands</p>
+        </div>
+        <div class="group choose">
+          <div class="row">
+            <button type="button" class="button key" data-send="1" disabled>1</button>
+            <button type="button" class="button key" data-send="2" disabled>2</button>
+            <button type="button" class="button key" data-send="3" disabled>3</button>
+            <button type="button" class="button key" data-send="4" disabled>4</button>
+          </div>
+          <p>Answer a question</p>
+        </div>
+      </div>
+      <div class="about">
+        <p>This is the original Python source running in your browser through Pyodide. The first load downloads the Python runtime, which can take a few seconds.</p>
+        <p>Your saved character is kept in this browser only.</p>
+        <button type="button" class="button button-plain back" id="restart" disabled>Restart the game</button>
+        <p><a href="https://github.com/snoopryees/Chris_Term_Project">View the source repository</a></p>
+      </div>
+    </div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
   <script>
@@ -195,12 +192,13 @@
       screen.scrollTop = screen.scrollHeight;
     }
 
-    function setReady(ready) {
-      command.disabled = !ready;
-      send.disabled = !ready;
-      shortcutButtons.forEach(function (button) { button.disabled = !ready; });
-      command.placeholder = ready ? "Type a command, or use the buttons below" : "";
-      if (ready && window.matchMedia("(pointer: fine)").matches) command.focus();
+    // Only switched off when no game is running. Disabling the box between turns would close
+    // a phone's keyboard after every command.
+    function setRunning(running) {
+      command.disabled = !running;
+      send.disabled = !running;
+      shortcutButtons.forEach(function (button) { button.disabled = !running; });
+      command.placeholder = running ? "Type a command" : "";
     }
 
     function storeSave() {
@@ -222,29 +220,48 @@
     function askPlayer(prompt) {
       write(prompt || "");
       storeSave();
-      setReady(true);
+      if (command.disabled) {
+        setRunning(true);
+        if (window.matchMedia("(pointer: fine)").matches) command.focus({ preventScroll: true });
+      }
       return new Promise(function (resolve) { waiting = resolve; });
     }
 
     function answer(text) {
-      if (!waiting) return;
+      if (!waiting) return false;
       const resolve = waiting;
       waiting = null;
-      setReady(false);
       write(text + "\n", "you");
       resolve(text);
+      return true;
     }
 
     entry.addEventListener("submit", function (event) {
       event.preventDefault();
-      const text = command.value;
-      command.value = "";
-      answer(text);
+      if (answer(command.value)) command.value = "";
     });
 
+    // Cancelling pointerdown keeps focus, and so a phone's keyboard, where it is.
+    [send, ...shortcutButtons].forEach(function (button) {
+      button.addEventListener("pointerdown", function (event) { event.preventDefault(); });
+    });
     shortcutButtons.forEach(function (button) {
       button.addEventListener("click", function () { answer(button.dataset.send); });
     });
+
+    // A phone's keyboard covers the page without resizing it, so measure what is left to see.
+    function fit() {
+      const view = window.visualViewport;
+      const typing = document.activeElement === command && view.height < 560 && window.matchMedia("(pointer: coarse)").matches;
+      document.documentElement.style.setProperty("--seen", view.height + "px");
+      document.documentElement.style.setProperty("--seen-top", view.offsetTop + "px");
+      document.body.classList.toggle("typing", typing);
+      if (typing) screen.scrollTop = screen.scrollHeight;
+    }
+    window.visualViewport.addEventListener("resize", fit);
+    window.visualViewport.addEventListener("scroll", fit);
+    command.addEventListener("focus", fit);
+    command.addEventListener("blur", fit);
 
     async function play() {
       restart.disabled = true;
@@ -261,10 +278,10 @@
         storeSave();
         write("\nThe game has ended. Choose Restart the game to play again.\n", "note");
       } catch (error) {
-        write("\nThe game stopped because of an error:\n" + error.message + "\n", "note");
+        write("\nThe game stopped because of an error:\n" + error.message + "\nChoose Restart the game to try again.\n", "note");
       }
       waiting = null;
-      setReady(false);
+      setRunning(false);
       restart.disabled = false;
     }
 
@@ -274,6 +291,7 @@
       write("Loading Python. This can take a few seconds the first time.\n", "note");
       try {
         pyodide = await loadPyodide({ stdout: function (line) { write(line + "\n"); }, stderr: function (line) { write(line + "\n", "note"); } });
+        write("Python is ready. Loading the game files.\n", "note");
         const sources = {};
         for (const name of MODULES) {
           const response = await fetch(name + ".py");
@@ -292,7 +310,8 @@
           "builtins.ainput_ = ask_player\n"
         );
       } catch (error) {
-        write("\nPython could not be loaded: " + error.message + "\nCheck your connection and reload the page.\n", "note");
+        command.placeholder = "";
+        write("\nPython could not be loaded. Check your connection and reload the page.\n(" + error.message + ")\n", "note");
         return;
       }
       play();

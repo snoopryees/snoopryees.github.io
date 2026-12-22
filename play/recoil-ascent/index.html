@@ -5,63 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Recoil Ascent | Nathan Hong</title>
   <meta name="description" content="A 2D physics platformer written in Java with LibGDX, where the gun's recoil is how you move. Playable in your browser.">
-  <meta name="theme-color" content="#ece6dc">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#4b2394">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../tokens.css?v=21">
+  <link rel="stylesheet" href="../../base.css?v=21">
+  <link rel="stylesheet" href="../play.css?v=21">
   <style>
-    :root {
-      --paper: #ece6dc;
-      --ink: #100d0a;
-      --muted: #5e564b;
-      --line: #d6cdbf;
-      --accent: #a8336c; /* the site's --accent-ink: deep rose, dark enough for text */
-      --accent-deep: #100d0a;
-    }
+    body { --wide: min(960px, var(--tall), 100vw - 33rem); }
 
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-      font-size: 1.0625rem;
-      line-height: 1.55;
-    }
-
-    a { color: var(--accent); text-underline-offset: 0.2em; }
-    a:hover { color: var(--accent-deep); }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-
-    .wrap { max-width: 68rem; margin-inline: auto; padding: 1.25rem 1.25rem 3rem; }
-    .back { font-weight: 500; }
-
-    h1 {
-      margin: 1.25rem 0 0;
-      font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-      font-size: clamp(2.25rem, 8vw, 3.75rem);
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    .about { max-width: 60ch; margin: 0.75rem 0 1.5rem; color: var(--muted); }
-
-    .layout { display: grid; gap: 1.75rem; align-items: start; }
-
-    @media (min-width: 60rem) {
-      .layout { grid-template-columns: minmax(0, auto) minmax(15rem, 1fr); }
-    }
-
-    .stage {
-      width: min(100%, 960px, max(20rem, calc(100vh - 14.5rem)));
-      min-width: min(100%, 20rem);
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
-      line-height: 0;
-      position: relative;
-    }
+    .picture { position: relative; width: var(--wide); aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #000; line-height: 0; }
+    .bezel:has(canvas:focus-visible) { outline: 3px solid var(--cotton); outline-offset: 3px; }
+    #canvas { width: 100%; height: 100%; outline: 0; touch-action: none; }
 
     /* Shown while the ~1 MB game script downloads; fades out once the game boots. */
     .loading {
@@ -70,111 +24,121 @@
       display: grid;
       place-content: center;
       justify-items: center;
-      gap: 0.9rem;
-      background: #000;
-      color: #ece6dc;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: var(--night);
+      color: var(--cotton);
+      text-align: center;
       line-height: 1.4;
-      font-weight: 500;
-      transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 240ms;
+      transition: opacity 240ms var(--out), visibility 0s linear 240ms;
     }
-
     .loading.done { opacity: 0; visibility: hidden; }
-
-    .loading-bar {
-      width: 9rem;
-      height: 4px;
-      border-radius: 2px;
-      background: #2b2723;
-      overflow: hidden;
-    }
-
-    .loading-bar::after {
-      content: "";
-      display: block;
-      width: 40%;
-      height: 100%;
-      border-radius: 2px;
-      background: #f19bc3;
-    }
-
+    .bar { width: 9rem; height: 8px; border-radius: 4px; background: var(--abalone); overflow: hidden; }
+    .bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--pink); }
     @media (prefers-reduced-motion: no-preference) {
-      .loading-bar::after { animation: sweep 1100ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+      .bar::after { animation: sweep 1100ms var(--in-out) infinite alternate; }
     }
-
     @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
-    #canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 1;
-      image-rendering: pixelated;
+    .wasd { display: grid; grid-template-columns: repeat(3, 3.25rem); gap: 0.5rem; grid-template-areas: ". w ." "a s d"; }
+    .wasd [data-keys="KeyW"] { grid-area: w; }
+    .wasd [data-keys="KeyA"] { grid-area: a; }
+    .wasd [data-keys="KeyS"] { grid-area: s; }
+    .wasd [data-keys="KeyD"] { grid-area: d; }
+    .wasd .corner { display: none; }
+    .button.key.space { width: 11rem; }
+    .key { touch-action: none !important; }
+
+    /* A thumb cannot hold two keys at once, so touch screens get the diagonals as keys too */
+    @media (pointer: coarse) {
+      .wasd { grid-template-areas: "wa w wd" "a . d" "sa s sd"; }
+      .wasd .corner { display: inline-flex; }
+      .button.key.space { width: 7rem; }
+      .arrows { display: none; }
     }
-
-    h2 {
-      margin: 0 0 0.6rem;
-      font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-      font-size: 1.4rem;
-      letter-spacing: -0.02em;
+    @media (max-aspect-ratio: 1/1) {
+      body { --wide: min(100vw - 3.5rem, 43rem); }
     }
-
-    .keys { margin: 0 0 1.5rem; display: grid; grid-template-columns: auto 1fr; gap: 0.45rem 1rem; }
-    .keys dt { font-weight: 600; }
-    .keys dd { margin: 0; color: var(--muted); }
-
-    kbd {
-      display: inline-block;
-      padding: 0.05rem 0.45rem;
-      border: 1px solid var(--line);
-      border-bottom-width: 2px;
-      border-radius: 6px;
-      background: #f6f2eb;
-      font: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-
-    .note { margin: 0 0 0.75rem; max-width: 46ch; color: var(--muted); font-size: 0.9375rem; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <a class="back" href="../../">Back to Nathan Hong's portfolio</a>
-    <h1>Recoil Ascent</h1>
-    <p class="about">A 2D physics platformer I wrote in Java with LibGDX for COMP 2522. Your gun's recoil is how you move: aim away from where you want to go, fire, and climb to the top as fast as you can.</p>
-
-    <div class="layout">
-      <div class="stage"><canvas id="canvas" tabindex="0" aria-label="Recoil Ascent game"></canvas><div class="loading" id="loading" role="status"><span>Loading the game (about 1 MB)…</span><span class="loading-bar"></span></div></div>
-
-      <div>
-        <h2>Controls</h2>
-        <dl class="keys">
-          <dt>Start</dt><dd><kbd>Enter</kbd></dd>
-          <dt>Walk</dt><dd><kbd>A</kbd> <kbd>D</kbd> or the left and right arrows</dd>
-          <dt>Jump</dt><dd><kbd>Space</kbd></dd>
-          <dt>Aim</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrows, in 8 directions</dd>
-          <dt>Fire</dt><dd><kbd>Shift</kbd> or <kbd>J</kbd></dd>
-        </dl>
-        <p class="note">Click the game first so it receives your keys. It needs a keyboard, so it will not play on a phone.</p>
-        <p class="note">This is the original Java game compiled to JavaScript with TeaVM. Your best times are kept in this browser only.</p>
-        <p class="note">Art: <a href="https://crumpaloo.itch.io/whimsy-hallow">Whimsy Hallow</a> character and tileset, and <a href="https://ranitaya-studios.itch.io/ranitayas-guns-pack-16-pixelart-guns">Ranitaya's guns pack</a>.</p>
-        <p class="note"><a href="https://github.com/snoopryees/COMP-2522-202530-Term-Project-Nathan">View the source repository</a></p>
+<body class="coral">
+  <main class="console">
+    <div class="left">
+      <header class="top">
+        <a class="button button-plain back" href="../../#arcade">Back to the page</a>
+        <h1>Recoil Ascent</h1>
+        <p>A 2D physics platformer I wrote in Java with LibGDX for COMP 2522. Your gun's recoil is how you move: aim away from where you want to go, fire, and climb to the top as fast as you can.</p>
+      </header>
+      <div class="controls pad">
+        <div class="group">
+          <div class="wasd">
+            <button type="button" class="button key" tabindex="-1" data-keys="KeyW">W</button>
+            <button type="button" class="button key" tabindex="-1" data-keys="KeyA">A</button>
+            <button type="button" class="button key" tabindex="-1" data-keys="KeyS">S</button>
+            <button type="button" class="button key" tabindex="-1" data-keys="KeyD">D</button>
+            <button type="button" class="button key corner" tabindex="-1" data-keys="KeyW KeyA" style="grid-area: wa" aria-label="Up and left">&#8598;</button>
+            <button type="button" class="button key corner" tabindex="-1" data-keys="KeyW KeyD" style="grid-area: wd" aria-label="Up and right">&#8599;</button>
+            <button type="button" class="button key corner" tabindex="-1" data-keys="KeyS KeyA" style="grid-area: sa" aria-label="Down and left">&#8601;</button>
+            <button type="button" class="button key corner" tabindex="-1" data-keys="KeyS KeyD" style="grid-area: sd" aria-label="Down and right">&#8600;</button>
+          </div>
+          <p>A and D walk.<br>W A S D aim, in 8 directions.<span class="arrows"><br>The arrow keys do both too.</span></p>
+        </div>
       </div>
     </div>
-  </div>
+
+    <div class="bezel">
+      <div class="picture">
+        <canvas id="canvas" tabindex="0" aria-label="Recoil Ascent game"></canvas>
+        <div class="loading" id="loading" role="status">
+          <span id="loading-text">Loading the game (about 1 MB)…</span>
+          <span class="bar" id="bar"></span>
+          <button type="button" class="button" id="reload" hidden>Reload the page</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="controls keys">
+        <div class="group">
+          <button type="button" class="button key space" tabindex="-1" data-keys="Space">Space</button>
+          <p>Jump</p>
+        </div>
+        <div class="group">
+          <div class="row">
+            <button type="button" class="button key" tabindex="-1" data-keys="ShiftLeft">Shift</button>
+            <button type="button" class="button key" tabindex="-1" data-keys="KeyJ">J</button>
+          </div>
+          <p>Fire, with either</p>
+        </div>
+        <div class="group">
+          <button type="button" class="button key" tabindex="-1" data-keys="Enter">Enter</button>
+          <p>Start</p>
+        </div>
+      </div>
+      <div class="about">
+        <p>This is the original Java game compiled to JavaScript with TeaVM. Your best times are kept in this browser only.</p>
+        <p>Art: <a href="https://crumpaloo.itch.io/whimsy-hallow">Whimsy Hallow</a> character and tileset, and <a href="https://ranitaya-studios.itch.io/ranitayas-guns-pack-16-pixelart-guns">Ranitaya's guns pack</a>.</p>
+        <p><a href="https://github.com/snoopryees/COMP-2522-202530-Term-Project-Nathan">View the source repository</a></p>
+      </div>
+    </div>
+  </main>
 
   <script>
+    const canvas = document.getElementById("canvas");
+    const loading = document.getElementById("loading");
+
     // Keep the page from scrolling while the game is using these keys.
     window.addEventListener("keydown", function (event) {
+      if (event.target !== canvas && event.target !== document.body) return;
       if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) event.preventDefault();
     }, { capture: true });
     // The end screen's "exit" does nothing in a browser, so reload back to the start screen instead.
     // The game saves the score to IndexedDB when the name is submitted; the next Enter restarts.
     (function () {
-      var started = false;
-      var scoreSaved = false;
+      let started = false;
+      let scoreSaved = false;
       ["put", "add"].forEach(function (method) {
-        var original = IDBObjectStore.prototype[method];
+        const original = IDBObjectStore.prototype[method];
         IDBObjectStore.prototype[method] = function () {
           if (started) scoreSaved = true;
           return original.apply(this, arguments);
@@ -186,13 +150,62 @@
         else started = true;
       }, { capture: true });
     })();
-    window.addEventListener("load", function () {
-      main();
-      // The game has booted and draws its own start screen from here.
-      requestAnimationFrame(function () {
-        document.getElementById("loading").classList.add("done");
+
+    // The game stops listening to the keyboard after a click anywhere off its canvas. Keep the
+    // click from reaching it, so touching the console or the carpet does not deafen the game.
+    document.body.addEventListener("mousedown", function (event) {
+      if (event.target !== canvas) event.stopPropagation();
+    });
+
+    // The drawn keys press the real ones. Cancelling pointerdown keeps focus on the game.
+    const down = {}; // how many fingers are holding each key
+    function hold(button, on) {
+      if (button.classList.contains("held") === on) return;
+      button.classList.toggle("held", on);
+      button.dataset.keys.split(" ").forEach(function (code) {
+        const before = down[code] || 0;
+        down[code] = before + (on ? 1 : -1);
+        if (before && down[code]) return;
+        const key = code === "Space" ? " " : code.startsWith("Key") ? code.slice(3).toLowerCase() : code.replace("Left", "");
+        document.dispatchEvent(new KeyboardEvent(on ? "keydown" : "keyup", { code: code, key: key, bubbles: true }));
       });
-      document.getElementById("canvas").focus({ preventScroll: true });
+    }
+    document.querySelectorAll("[data-keys]").forEach(function (button) {
+      button.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        hold(button, true);
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (type) {
+        button.addEventListener(type, function () { hold(button, false); });
+      });
+      button.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+    });
+
+    // Hard pixels only when the 960px picture is shown at its own size or larger; shrunk that
+    // way it drops rows out of the lettering.
+    new ResizeObserver(function () {
+      canvas.style.imageRendering = canvas.clientWidth * devicePixelRatio >= 959 ? "pixelated" : "auto";
+    }).observe(canvas);
+
+    function failed() {
+      document.getElementById("loading-text").textContent = "The game could not be loaded. Check your connection and reload the page.";
+      document.getElementById("bar").hidden = true;
+      document.getElementById("reload").hidden = false;
+      loading.classList.remove("done");
+    }
+    document.getElementById("reload").addEventListener("click", function () { window.location.reload(); });
+
+    window.addEventListener("load", function () {
+      try {
+        main();
+      } catch (error) {
+        failed();
+        throw error;
+      }
+      // The game has booted and draws its own start screen from here.
+      requestAnimationFrame(function () { loading.classList.add("done"); });
+      canvas.focus({ preventScroll: true });
     });
   </script>
   <script src="app.js"></script>

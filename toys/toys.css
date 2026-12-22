@@ -1,0 +1,300 @@
+/* Everything the scripts in toys/ put on the page. Each section sets --face, --ink and
+   --thread for its cloth; the pieces themselves are moulded plastic, felt and paper. */
+
+/* ---- Toy buttons shared by the pieces ---- */
+
+.choices { display: flex; flex-wrap: wrap; gap: 0.75rem 0.55rem; }
+.choices button {
+  --side: color-mix(in oklab, var(--cotton) 58%, var(--night));
+  min-height: 44px;
+  padding: 0.5em 0.95em 0.55em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cotton);
+  color: var(--navy);
+  font: 400 1rem/1.15 var(--round);
+  box-shadow: 0 5px 0 var(--side), 0 8px 8px rgb(20 10 40 / 0.28);
+  cursor: pointer;
+  transition: translate var(--quick) var(--out), box-shadow var(--quick) var(--out);
+}
+.choices button:hover { translate: 0 1px; box-shadow: 0 4px 0 var(--side), 0 7px 8px rgb(20 10 40 / 0.28); }
+/* The pressed one sits down in its socket */
+.choices button[aria-pressed="true"] {
+  --side: color-mix(in oklab, var(--yellow) 62%, var(--night));
+  translate: 0 4px;
+  background: var(--yellow);
+  box-shadow: inset 0 3px 0 rgb(60 25 0 / 0.3), 0 1px 0 var(--side);
+}
+.choices button:focus-visible, .scan-do .button:focus-visible, .board .button:focus-visible, .arena .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+/* ---- Dirk: a hand-held scanner ---- */
+
+.scan-do {
+  --ink: var(--navy);
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  max-width: 27rem;
+  padding: 0.9rem 1.1rem 1.4rem;
+  border-radius: 2rem 2rem 3rem 3rem;
+  background: var(--dirk-thread);
+  color: var(--navy);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.45), 0 7px 0 color-mix(in oklab, var(--dirk-thread) 62%, var(--night)), 0 14px 18px rgb(0 0 0 / 0.35);
+}
+.scan-do:empty { display: none; }
+/* The window it reads through */
+.scan-do::before { content: ""; width: 40%; height: 0.7rem; border-radius: 0.4rem; background: var(--night); box-shadow: inset 0 -2px 0 rgb(255 255 255 / 0.25); }
+.scan-says {
+  order: -1;
+  display: grid;
+  place-content: center;
+  width: 100%;
+  min-height: 8.5rem;
+  margin: 0;
+  padding: 0.8rem 0.95rem;
+  border: 5px solid var(--night);
+  border-radius: 14px;
+  background: var(--wall);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.scan-do::before { order: -2; }
+/* A barcode on the screen until there is something to read */
+.scan-says:empty::before {
+  content: "";
+  justify-self: center;
+  width: 9rem;
+  height: 2.8rem;
+  background: repeating-linear-gradient(90deg, var(--navy) 0 3px, transparent 3px 6px, var(--navy) 6px 7px, transparent 7px 9px, var(--navy) 9px 14px, transparent 14px 17px);
+}
+.scan-do .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem 0.6rem; margin: 0; }
+.scan-do .button { min-height: 44px; font-size: 1rem; }
+.hard { background: var(--yellow) !important; color: var(--navy) !important; box-shadow: 0 0 0 3px var(--yellow); }
+.hard a, a .hard, .hard strong { color: inherit; }
+
+/* ---- HIIPS360: a toy race track ---- */
+
+.course { --end: 1.1rem; --post: 3.4rem; position: relative; margin-top: 1.3rem; padding-right: var(--post); }
+.lanes { display: grid; gap: 0.65rem; }
+.lanes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 0.6rem; align-items: baseline; }
+.lane-name, .lanes b { font: 800 0.9375rem/1.25 var(--text); overflow-wrap: anywhere; }
+.lane { position: relative; grid-column: 1 / -1; display: block; height: 3rem; margin-inline: var(--end); }
+/* The moulded track, a little longer than the clock at both ends */
+.lane::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--end) * -1);
+  border-radius: 12px;
+  background: var(--hiips-ink);
+  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35), 0 4px 0 color-mix(in oklab, var(--hiips-ink) 60%, var(--hiips));
+}
+.lane s { position: absolute; inset-block: 6px; border-left: 2px dashed rgb(255 253 251 / 0.55); }
+.lanes li:nth-child(1) .lane { --car: var(--yellow); }
+.lanes li:nth-child(2) .lane { --car: var(--pink); }
+.lanes li:nth-child(3) .lane { --car: var(--abalone-thread); }
+/* How long it has been asking: from where it started to where it is */
+.lane i { position: absolute; bottom: 5px; height: 5px; border-radius: 3px; background: var(--car); }
+.lane em { position: absolute; bottom: 9px; left: 0; width: 28px; height: 34px; translate: -50% 0; }
+.lane em::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: -3px; height: 7px; border-radius: 50%; background: rgb(0 0 0 / 0.45); }
+.lane svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; fill: var(--car); transform-origin: 50% 90%; transition: transform 360ms var(--out), opacity var(--quick) var(--out); }
+.lane .shine { fill: var(--cotton); }
+.lanes li[data-state="asking"] .lane svg { animation: set-down 320ms var(--out); }
+@keyframes set-down { from { transform: translateY(-12px); } }
+.lanes li[data-state="failed"] .lane svg { transform: translate(9px, 2px) rotate(90deg); }
+.lanes li[data-state="cancelled"] .lane svg { transform: translateY(-13px) rotate(-14deg); opacity: 0.6; }
+/* The one that answers drives on to the officer */
+.lanes li[data-state="answered"] .lane em { transition: left 700ms var(--in-out); }
+.officer { position: absolute; right: 0; bottom: 0; width: calc(var(--post) - 0.4rem); height: auto; }
+.officer .skin { fill: color-mix(in oklab, var(--hiips) 38%, var(--cotton)); }
+.officer .hat { fill: var(--yellow); }
+.officer .vest { fill: var(--hiips-thread); }
+.officer .tape { fill: var(--wall); }
+.officer .dark { fill: var(--navy); }
+.lane-scale { position: relative; height: 1.5em; margin: 0.55rem calc(var(--post, 3.4rem) + 1.1rem) 0 1.1rem; font-size: 0.9375rem; font-weight: 800; }
+.lane-scale span { position: absolute; translate: -50%; white-space: nowrap; }
+.race-says { min-height: 4.7em; margin-top: 0.6rem; font-weight: 600; }
+
+/* ---- Pantry Pilot: the paper, and what the model read off it ---- */
+
+.receipt { --beside: 17rem; position: relative; padding-right: var(--beside); }
+.receipt:not([data-way]) { --beside: 0rem; }
+.receipt-paper { position: relative; background: color-mix(in oklab, var(--cotton) 80%, var(--navy-soft)); }
+.receipt-paper img { width: 100%; }
+.receipt-paper .receipt-small { position: absolute; inset: 0; height: 100%; opacity: 0; }
+.receipt[data-way="whole"] .receipt-small { opacity: 1; }
+.readings li {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  align-items: center;
+  padding-left: calc(100% - var(--beside) + 1.9rem);
+  font: 500 0.9375rem/1 var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A highlighter stroke over the line on the paper */
+.readings li::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--beside) 1px 0;
+  mix-blend-mode: multiply;
+  transition: background-color var(--slow) var(--out) calc(var(--i) * 16ms);
+}
+.readings li[data-read="right"]::before { background: color-mix(in oklab, var(--pantry) 36%, var(--cotton)); }
+.readings li[data-read="wrong"]::before { background: color-mix(in oklab, var(--hiips) 70%, var(--cotton)); }
+.readings li[data-read="missed"]::before { background: var(--night); opacity: 0.84; mix-blend-mode: normal; }
+/* A tick, a cross or a dash beside each line, so the three don't rest on colour */
+.readings li::after, .marks i { position: absolute; left: calc(100% - var(--beside) + 0.55rem); top: 50%; translate: 0 -50%; font: 800 1.25rem/1 var(--text); font-style: normal; }
+.readings li[data-read="right"]::after, .marks .right::after { content: ""; width: 0.32rem; height: 0.62rem; border: solid currentColor; border-width: 0 3px 3px 0; translate: 0 -65%; rotate: 45deg; margin-left: 0.15rem; }
+.readings li[data-read="wrong"]::after, .marks .wrong::after { content: "×"; }
+.readings li[data-read="missed"]::after, .marks .missed::after { content: "–"; }
+.readings b { border-radius: 2px; background: var(--yellow); color: var(--navy); font-weight: 800; text-decoration: underline 2px; }
+.tally { margin-top: 1rem; font-size: var(--size-lede); line-height: 1.25; }
+.tally strong { font: 400 1.6em/1 var(--round); }
+.marks { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 0.7rem; font-size: 0.9375rem; }
+.marks li { display: flex; align-items: center; gap: 0.4rem; }
+.marks i { position: static; display: inline-block; width: 1rem; height: 1.25rem; translate: none; text-align: center; }
+.marks i::after { display: inline-block; }
+.marks .right::after { rotate: 45deg; translate: 0 -0.1rem; margin: 0; }
+
+/* ---- Abalone: the board off the bed ---- */
+
+.board-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; align-items: center; }
+.board-says { display: flex; gap: 0.6rem; align-items: center; min-height: 2.6em; flex: 1 1 18rem; font-size: var(--size-lede); font-weight: 600; line-height: 1.25; }
+/* Whose turn, as a marble */
+.board[data-turn] .board-says::before { content: ""; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--dirk); box-shadow: inset 3px 3px 0 -1px rgb(255 255 255 / 0.3), 0 0 0 2px var(--cotton); }
+.board[data-turn="white"] .board-says::before { background: var(--cotton); box-shadow: inset -3px -3px 0 rgb(30 30 80 / 0.25), 0 0 0 2px var(--cotton); }
+.board-off { font-size: 0.9375rem; }
+.board svg { width: 100%; margin-top: 0.75rem; touch-action: manipulation; }
+.frame-side, .frame { stroke-width: 0.5; stroke-linejoin: round; }
+.frame-side { fill: var(--amber); stroke: var(--amber); }
+.frame { fill: var(--yellow); stroke: var(--yellow); }
+.felt { fill: var(--navy); stroke: var(--night); stroke-width: 0.07; stroke-linejoin: round; }
+.stud { fill: var(--abalone-thread); }
+.hole { fill: var(--night); stroke: var(--navy-soft); stroke-width: 0.07; }
+.marble { transition: transform 300ms var(--in-out), opacity 240ms var(--out) 260ms; }
+.marble.gone { opacity: 0; }
+.marble .cast { fill: rgb(0 0 0 / 0.4); }
+.marble .ball-up { transition: transform var(--quick) var(--out); }
+.marble.picked .ball-up { transform: translate(0, -0.1px); }
+.marble.picked circle { stroke: var(--yellow); stroke-width: 0.13; }
+.marble .window { fill: var(--cotton); opacity: 0.85; }
+.marble.white .window { fill: var(--wall); opacity: 1; }
+.mark { display: none; pointer-events: none; }
+/* Where the last move came from and where it ended */
+.mark.from, .mark.moved { display: inline; fill: var(--abalone-thread); }
+.mark.moved { fill: none; stroke: var(--abalone-thread); stroke-width: 0.09; stroke-dasharray: 0.19 0.13; }
+.mark.target { display: inline; fill: var(--pink); stroke: var(--cotton); stroke-width: 0.08; stroke-dasharray: none; }
+.mark.target.push { fill: none; stroke: var(--pink); stroke-width: 0.15; }
+.hit { fill: transparent; }
+.hit.can { cursor: pointer; }
+.hit:focus { outline: none; }
+.hit:focus-visible { stroke: var(--cotton); stroke-width: 0.11; }
+.board .actions { display: flex; flex-wrap: wrap; gap: 0.9rem 0.7rem; margin-top: 0.75rem; }
+.board .button { min-height: 44px; }
+
+.terms:empty { display: none; }
+.terms ul { margin-top: 0.8rem; }
+.terms li { display: grid; grid-template-columns: minmax(0, 13rem) minmax(4rem, 1fr); gap: 1rem; align-items: center; padding-block: 0.28rem; font-size: 0.9375rem; line-height: 1.3; }
+/* A groove with a plastic slide in it, growing either way from the middle */
+.terms i { position: relative; display: block; overflow: hidden; height: 1.05rem; border-radius: 0.6rem; background: var(--night); box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.4); }
+.terms i::after { content: ""; position: absolute; inset: 0 auto 0 calc(50% - 1px); width: 2px; background: var(--cotton); }
+.terms b { position: absolute; inset: 3px 0 3px 50%; background: var(--yellow); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--slow) var(--out); }
+.terms .fine { margin-top: 0.7rem; font-size: 0.9375rem; }
+
+/* ---- Arcade: the game on the console's screen ---- */
+
+/* :where so the page's console can size it however it likes */
+:where(.arena) { width: 100%; height: 100%; min-height: 24rem; }
+.arena { position: relative; overflow: hidden; background: var(--night); color: var(--cotton); }
+.arena:empty { display: none; }
+/* Held in from the edge so a rounded screen never cuts a character in half */
+.arena-stage { position: absolute; inset: 8px; }
+.arena-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arena-stage:focus { outline: none; }
+.arena:focus-within .arena-stage:focus-visible { outline: 2px solid var(--arcade-thread); outline-offset: 2px; }
+.arena.playing .arena-stage { touch-action: none; cursor: crosshair; }
+.arena-hud {
+  position: absolute;
+  z-index: 1;
+  top: 0.8rem;
+  right: 0.8rem;
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.35rem 0.4rem 0.6rem 0.9rem;
+  border-radius: 16px;
+  background: var(--night);
+  font: 400 1.125rem/1 var(--round);
+  font-variant-numeric: tabular-nums;
+}
+.arena-hud span:empty { display: none; }
+.arena-hud .button { min-height: 44px; min-width: 6.5rem; padding-inline: 0.7em; font-size: 1rem; }
+.arena-card {
+  position: absolute;
+  top: calc(50% + 1.5rem);
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  width: min(34rem, 100% - 1.5rem);
+  padding: clamp(1rem, 2.4vw, 1.75rem) 1rem clamp(1.25rem, 2.4vw, 2rem);
+  border-radius: 1.4rem;
+  background: var(--night);
+  text-align: center;
+}
+.arena-title { font: 400 clamp(2rem, 1rem + 4vw, 3.5rem) / 1.05 var(--felt); font-palette: --on-night; color: var(--pink); }
+.arena-card .button { min-width: 9rem; min-height: 48px; font-size: 1.25rem; }
+
+/* ---- Shortline: the wait-time phone ---- */
+
+.waits:empty { display: none; }
+.waits {
+  padding: 1.25rem 1.25rem 1.1rem;
+  border: 9px solid var(--night);
+  border-radius: 2.2rem;
+  background: var(--cotton);
+  color: var(--navy);
+  box-shadow: 0 6px 0 rgb(10 5 30 / 0.45), 0 14px 20px rgb(10 5 30 / 0.3);
+}
+.wait-ask { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 0.5rem; font-size: var(--size-lede); font-weight: 800; line-height: 1.2; }
+.wait-ask output { font-family: var(--round); font-weight: 400; }
+.wait-ask output b { display: inline-block; min-width: 1.25em; margin-right: 0.12em; font-weight: 400; font-size: clamp(3.5rem, 2.5rem + 3vw, 5rem); line-height: 1; text-align: center; }
+.waits svg { width: 100%; height: auto; margin-top: 1.4rem; overflow: visible; }
+.waits path { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.wait-posts { stroke: color-mix(in oklab, var(--navy-soft) 35%, var(--cotton)); stroke-width: 3; }
+.wait-track { stroke: var(--shortline); stroke-width: 6; }
+.wait-rail { stroke: var(--cotton); stroke-width: 1.5; }
+.wait-usual { stroke: var(--navy-soft); stroke-width: 2; stroke-dasharray: 2 6; }
+.wait-max { stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 9 7; transition: transform var(--quick) var(--out); }
+.wait-pin { fill: var(--yellow); stroke: var(--navy); stroke-width: 3; }
+.wait-car { transition: transform var(--slow) var(--out); }
+.wait-car rect { fill: var(--yellow); stroke: var(--navy); stroke-width: 2.5; }
+.wait-car .stripe { fill: var(--hotpot); stroke: none; }
+.wait-car circle { fill: var(--cotton); stroke: var(--navy); stroke-width: 3.5; }
+.wait-hours { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.9375rem; font-weight: 800; }
+/* A chunky slider: a groove and a fat yellow knob */
+.waits input { display: block; width: 100%; height: 48px; margin: 0.6rem 0 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.waits input::-webkit-slider-runnable-track { height: 18px; border-radius: 9px; background: var(--wall); box-shadow: inset 0 3px 0 rgb(20 15 60 / 0.25); }
+.waits input::-moz-range-track { height: 18px; border-radius: 9px; background: var(--wall); box-shadow: inset 0 3px 0 rgb(20 15 60 / 0.25); }
+.waits input::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 36px; margin-top: -11px; border: 0; border-radius: 13px; background: var(--yellow); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.5), 0 5px 0 var(--amber), 0 8px 8px rgb(20 10 40 / 0.3); }
+.waits input::-moz-range-thumb { width: 40px; height: 36px; border: 0; border-radius: 13px; background: var(--yellow); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.5), 0 5px 0 var(--amber), 0 8px 8px rgb(20 10 40 / 0.3); }
+.wait-says { min-height: 4.7em; margin-top: 0.7rem; font-size: 1rem; font-weight: 800; }
+.waits .fine { margin-top: 0.4rem; font-size: 0.9375rem; }
+
+/* ---- Narrower ---- */
+
+@media (max-width: 40rem) {
+  .course { --post: 2.7rem; }
+  .lane-scale { margin-right: calc(2.7rem + 1.1rem); }
+  /* The top of the receipt is enough to see what went wrong; the marks stay beside it */
+  .receipt { --beside: 1.8rem; max-height: 21rem; overflow: hidden; }
+  .readings span { display: none; }
+  .readings li { padding-left: 0; }
+  .terms li { grid-template-columns: minmax(0, 11rem) minmax(4rem, 1fr); gap: 0.6rem; }
+  .waits { padding: 0.9rem 0.8rem; border-width: 7px; border-radius: 1.7rem; }
+}

@@ -42,7 +42,8 @@ export default async function receipt(root) {
       <button type="button" data-way="whole">Read it whole</button>
       <button type="button" data-way="tiles">Read it in five tiles</button>
     </div>
-    <p class="tally" role="status"></p>`;
+    <p class="tally" role="status"></p>
+    <ul class="marks"><li><i class="right"></i>right item code</li><li><i class="wrong"></i>wrong item code</li><li><i class="missed"></i>line missed</li></ul>`;
   const tally = box.querySelector(".tally");
 
   function show(way) {

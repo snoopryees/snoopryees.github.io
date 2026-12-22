@@ -14,16 +14,35 @@ const NS = "http://www.w3.org/2000/svg";
 const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 const place = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
 
+// The board from the 3D bed: a padded yellow hexagon round a felt field, studded along its middle
+const hexagon = (w, h) => `M-${w / 2} -${h}H${w / 2}L${w} 0 ${w / 2} ${h}H-${w / 2}L-${w} 0Z`;
+const CORNERS = [[-2.45, -4.25], [2.45, -4.25], [4.9, 0], [2.45, 4.25], [-2.45, 4.25], [-4.9, 0]];
+const STUDS = CORNERS.flatMap(([x, y], i) => {
+  const [a, b] = CORNERS[(i + 1) % 6];
+  return [0, 1, 2, 3].map((n) => `<circle class="stud" cx="${x + (a - x) * n / 4}" cy="${y + (b - y) * n / 4}" r=".08"/>`);
+}).join("");
+
+// A glossy marble with the bedroom window reflected in it
+const marble = (who) => `
+  <ellipse class="cast" cx=".07" cy=".12" rx=".43" ry=".4"/>
+  <g class="ball-up">
+    <circle r=".43" fill="url(#m${who})"/>
+    <path class="window" transform="translate(-.15 -.17) rotate(-20)" d="M-.11-.11h.1v.1h-.1ZM.01-.11h.1v.1h-.1ZM-.11.01h.1v.1h-.1ZM.01.01h.1v.1h-.1Z"/>
+  </g>`;
+
 export default function abalone(root) {
   const panel = document.querySelector("[data-terms]");
   root.innerHTML = `
     <div class="board-top"><p class="board-says" role="status"></p><p class="board-off"></p></div>
-    <svg viewBox="-5.35 -4.75 10.7 9.5" role="group" aria-label="Abalone board. You are black. Pick up to three marbles in a line, then a highlighted space.">
+    <svg viewBox="-5.35 -4.7 10.7 9.56" role="group" aria-label="Abalone board. You are black. Pick up to three marbles in a line, then a highlighted space.">
       <defs>
         <radialGradient id="m1" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#6b7086"/><stop offset=".45" stop-color="#23262f"/><stop offset="1" stop-color="#0b0c10"/></radialGradient>
         <radialGradient id="m2" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ece9f1"/><stop offset="1" stop-color="#a49fb4"/></radialGradient>
       </defs>
-      <path class="board-face" d="M-2.5 -4.35H2.5L5.02 0 2.5 4.35H-2.5L-5.02 0Z"/>
+      <path class="frame-side" transform="translate(0 .18)" d="${hexagon(5.02, 4.35)}"/>
+      <path class="frame" d="${hexagon(5.02, 4.35)}"/>
+      <path class="felt" d="${hexagon(4.68, 4.05)}"/>
+      ${STUDS}
     </svg>
     <p class="actions"><button class="button" type="button" data-new>New game</button><button class="button button-plain" type="button" data-undo disabled>Take that back</button></p>`;
   const board = root.querySelector("svg"), says = root.querySelector(".board-says"), off = root.querySelector(".board-off");
@@ -42,9 +61,11 @@ export default function abalone(root) {
     return { hole, hit };
   });
   const layer = board.appendChild(svg("g", {}));
+  // Marks go over the marbles, so a push onto a white one shows too
+  const marks = cells.map((c) => board.appendChild(svg("circle", { class: "mark", cx: c.px, cy: c.py })));
   holes.forEach(({ hit }) => board.append(hit));
 
-  let state, marbles, picked, targets, past, busy, focused = 4;
+  let state, marbles, picked, targets, past, busy, last, focused = 4;
   const worker = new Worker(new URL("../play/abalone/worker.js", import.meta.url), { type: "module" });
   let request = 0;
 
@@ -53,7 +74,8 @@ export default function abalone(root) {
     marbles = new Map();
     state.board.forEach((who, i) => {
       if (!who) return;
-      const m = svg("circle", { r: 0.43, fill: `url(#m${who})` });
+      const m = svg("g", { class: who === BLACK ? "marble black" : "marble white" });
+      m.innerHTML = marble(who);
       place(m, cells[i].px, cells[i].py);
       layer.append(m);
       marbles.set(i, m);
@@ -65,6 +87,7 @@ export default function abalone(root) {
     state = newGame("belgian_daisy");
     past = [];
     picked = [];
+    last = null;
     busy = false;
     deal();
     think({});
@@ -112,12 +135,18 @@ export default function abalone(root) {
     if (message) says.textContent = message;
     holes.forEach(({ hole, hit }, i) => {
       const who = state.board[i], mine = who === YOU;
-      hole.classList.toggle("target", targets.has(i));
+      // A target, a marble the last move brought here, or a space it left
+      const target = targets.has(i), moved = last?.to.includes(i) && who;
+      const from = !moved && last?.from.includes(i) && !who;
+      marks[i].setAttribute("class", `mark${target ? (who ? " target push" : " target") : moved ? " moved" : from ? " from" : ""}`);
+      marks[i].setAttribute("r", target ? (who ? 0.5 : 0.27) : moved ? 0.49 : 0.1);
       hit.classList.toggle("can", targets.has(i) || (mine && !busy && !state.winner));
       hit.setAttribute("aria-label", `${cells[i].name}, ${who === BLACK ? "black" : who === WHITE ? "white" : "empty"}${picked.includes(i) ? ", picked" : ""}${targets.has(i) ? ", move here" : ""}`);
       hit.setAttribute("tabindex", i === focused ? "0" : "-1");
       marbles.get(i)?.classList.toggle("picked", picked.includes(i));
     });
+    if (state.winner) delete root.dataset.turn;
+    else root.dataset.turn = state.turn === YOU ? "you" : "white";
     off.textContent = `Pushed off: you ${state.captures[YOU]}, white ${state.captures[AGENT]}. First to ${WIN_CAPTURES}.`;
     undoButton.disabled = busy || !past.length;
   }
@@ -126,6 +155,7 @@ export default function abalone(root) {
     const d = DIRECTIONS[move.dir], moving = [...move.cells, ...(move.pushed ?? [])];
     const lifted = moving.map((c) => [c, marbles.get(c)]);
     lifted.forEach(([c]) => marbles.delete(c));
+    last = { from: moving, to: moving.map((c) => cells[c].neighbors[move.dir]) };
     for (const [c, m] of lifted) {
       const to = cells[c].neighbors[move.dir];
       m.classList.remove("picked");
@@ -198,6 +228,7 @@ export default function abalone(root) {
     request++;
     state = past.pop();
     picked = [];
+    last = null;
     deal();
     think(explain(state, AGENT));
     refresh("Taken back. Your move.");

@@ -1,0 +1,111 @@
+/* What the two playable games share: each page is one of the plastic handhelds from the room
+   (HANDHELDS in room/places.js), lying on the arcade carpet. The screen sits in the middle with
+   the controls either side; on a tall window the controls move under it. */
+.coral { --shell: #ff7d6b; }
+.mint { --shell: #4fc3a1; }
+
+body {
+  --tall: calc(100dvh - 6rem);
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem 0.75rem 1.25rem;
+  background: var(--arcade) url("../cloth/arcade.webp") 0 0 / 300px;
+}
+
+.console {
+  --under: color-mix(in oklab, var(--shell) 66%, #241038);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(1rem, 1.8vw, 2rem);
+  width: min(100%, calc(var(--wide) + 48rem));
+  padding: 1rem clamp(1rem, 1.8vw, 2rem);
+  border-radius: 3.5rem;
+  background: var(--shell);
+  color: var(--navy);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.55), inset 0 -5px 10px rgb(36 16 56 / 0.18), 0 10px 0 var(--under), 0 22px 40px rgb(10 5 30 / 0.55);
+}
+
+.left, .right { display: flex; flex-direction: column; gap: 1rem; min-width: 0; padding-block: 0.5rem; }
+/* The controls sit about half way down, where thumbs are on a handheld; the small print drops to the foot */
+.pad, .keys { margin-block: auto; }
+
+h1 { font-size: clamp(1.875rem, 2.8vw, 3rem); text-shadow: 0 2px 0 rgb(255 255 255 / 0.45); }
+.top h1 { margin-block: 1.1rem 0.5rem; }
+.top p, .about { font-size: var(--size-small); line-height: 1.45; }
+.about p + p, .about button { margin-top: 0.6rem; }
+.about button + p { margin-top: 0.9rem; }
+
+.button.back { font-size: 1rem; }
+
+.bezel {
+  align-self: center;
+  justify-self: center;
+  padding: 14px;
+  border-radius: 1.5rem;
+  background: var(--dirk);
+  box-shadow: inset 0 -3px 0 rgb(255 255 255 / 0.14), 0 -3px 0 rgb(36 16 56 / 0.3), 0 3px 0 rgb(255 255 255 / 0.4);
+}
+
+/* The drawn controls */
+.controls { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
+.group { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center; }
+.group p { font-weight: 800; font-size: var(--size-small); line-height: 1.3; }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+
+.button.key {
+  --button: var(--cotton);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.25rem;
+  height: 3.25rem;
+  padding: 0 0.6rem;
+  border-radius: 0.65rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.button.key:hover { --deep: 5px; translate: none; }
+.button.key:active, .button.key.held { --deep: 1px; translate: 0 4px; }
+.button.key:disabled { translate: none; --deep: 5px; }
+.key small { font: 800 0.6875rem / 1.2 var(--text); }
+
+/* A laptop's height: close things up so neither side outgrows the screen */
+@media (max-height: 48rem) and (min-aspect-ratio: 1/1) {
+  .left, .right { padding-block: 0; gap: 0.75rem; }
+  .top h1 { margin-block: 0.75rem 0.4rem; }
+  .controls { gap: 0.8rem; }
+  .group { gap: 0.4rem; }
+  .button.key { height: 2.9rem; }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  body { padding: 0.5rem 0.5rem 1.25rem; }
+
+  .console {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "top top" "screen screen" "pad keys" "about about";
+    align-content: start;
+    gap: 1rem 0.5rem;
+    width: min(100%, 46rem);
+    padding: 0.75rem;
+    border-radius: 2rem;
+  }
+  .left, .right { display: contents; }
+  .top { grid-area: top; }
+  .bezel { grid-area: screen; padding: 8px; border-radius: 1.1rem; }
+  .pad { grid-area: pad; }
+  .keys { grid-area: keys; }
+  .about { grid-area: about; }
+
+  /* Back and the name share a line so the screen and controls fit a phone */
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+  .top h1 { margin: 0; font-size: 1.5rem; }
+  .top p { width: 100%; }
+}

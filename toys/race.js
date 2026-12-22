@@ -46,55 +46,73 @@ function firstAnswer(ask) {
 }
 
 const seconds = (ms) => (ms / 1000).toFixed(1) + " s";
+const percent = (ms) => Math.min(100, ms / GIVE_UP * 100) + "%";
+
+// A glossy peg token, and the officer waiting at the end of the track
+const TOKEN = `<svg viewBox="0 0 28 34" aria-hidden="true"><rect x="2" y="26" width="24" height="8" rx="4"/><path d="M7 28Q8 17 11 15H17Q20 17 21 28Z"/><circle cx="14" cy="10" r="9.5"/><rect class="shine" x="9" y="4.5" width="4" height="5.5" rx="1.5"/></svg>`;
+const OFFICER = `<svg class="officer" viewBox="0 0 44 92" aria-hidden="true">
+  <rect class="dark" x="12" y="66" width="8" height="26" rx="3"/><rect class="dark" x="24" y="66" width="8" height="26" rx="3"/>
+  <rect class="dark" x="4" y="34" width="36" height="36" rx="12"/>
+  <rect class="vest" x="9" y="34" width="26" height="36" rx="7"/><rect class="tape" x="9" y="53" width="26" height="6"/><rect class="dark" x="21" y="36" width="2" height="34"/>
+  <circle class="skin" cx="22" cy="23" r="13"/><circle class="dark" cx="17" cy="24" r="1.8"/><circle class="dark" cx="27" cy="24" r="1.8"/>
+  <path class="hat" d="M8 18Q9 3 22 3T36 18Z"/><rect class="hat" x="5" y="16" width="34" height="5" rx="2.5"/></svg>`;
 
 export default function race(root) {
   const track = root.querySelector("[data-race-track]");
+  // With less motion asked for, the tokens move only when something happens
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.motion !== "on";
   track.innerHTML = `
     <div class="choices" role="group" aria-label="What goes wrong">
       ${Object.keys(SCENES).map((name) => `<button type="button" aria-pressed="false">${name}</button>`).join("")}
     </div>
-    <ol class="lanes">
-      ${MODELS.map((name) => `<li><span class="lane-name">${name}</span><span class="lane"><i></i><b></b></span></li>`).join("")}
-    </ol>
+    <div class="course">
+      <ol class="lanes">
+        ${MODELS.map((name) => `<li><span class="lane-name">${name}</span><b></b><span class="lane"><s style="left:31.25%"></s><s style="left:62.5%"></s><i></i><em>${TOKEN}</em></span></li>`).join("")}
+      </ol>
+      ${OFFICER}
+    </div>
     <p class="lane-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:31.25%">2.5 s</span><span style="left:62.5%">5 s</span><span style="left:100%">8 s</span></p>
     <p class="race-says" role="status"></p>`;
   const buttons = [...track.querySelectorAll("button")];
-  const lanes = [...track.querySelectorAll(".lanes li")].map((li) => ({ li, bar: li.querySelector("i"), note: li.querySelector("b") }));
+  const lanes = [...track.querySelectorAll(".lanes li")].map((li) => ({ li, bar: li.querySelector("i"), token: li.querySelector("em"), note: li.querySelector("b") }));
   const says = track.querySelector(".race-says");
   let run = 0;
 
-  const show = (lane, state, note) => { lane.li.dataset.state = state; lane.note.textContent = note; };
+  // The stripe shows when a model was asked and for how long; its token rides the end of it
+  const draw = (lane, now) => {
+    const from = lane.from ?? 0, to = lane.from === null ? 0 : lane.to ?? now;
+    lane.bar.style.left = percent(from);
+    lane.bar.style.width = percent(to - from);
+    lane.token.style.left = lane.li.dataset.state === "answered" ? "calc(100% + 1.3rem)" : percent(Math.max(from, to));
+  };
+  const show = (lane, state, note) => { lane.li.dataset.state = state; lane.note.textContent = note; draw(lane, lane.from); };
 
   async function play(name) {
     const mine = ++run, began = performance.now(), clock = () => performance.now() - began;
-    const still = () => mine === run;
+    const current = () => mine === run;
     buttons.forEach((b) => b.setAttribute("aria-pressed", b.textContent === name));
     says.textContent = "";
-    for (const lane of lanes) { show(lane, "waiting", ""); lane.bar.style.width = "0"; lane.from = lane.to = null; }
+    for (const lane of lanes) { lane.from = lane.to = null; show(lane, "waiting", ""); }
 
     const tick = () => {
-      if (!still()) return;
-      for (const lane of lanes) {
-        if (lane.from === null) continue;
-        lane.bar.style.width = Math.min(100, ((lane.to ?? clock()) - lane.from) / GIVE_UP * 100) + "%";
-      }
+      if (!current()) return;
+      for (const lane of lanes) if (lane.from !== null) draw(lane, clock());
       if (lanes.some((l) => l.from !== null && l.to === null)) requestAnimationFrame(tick);
     };
 
     const ask = (i, signal) => new Promise((resolve, reject) => {
       const lane = lanes[i], plan = SCENES[name][i];
       lane.from = clock();
-      lane.bar.style.left = lane.from / GIVE_UP * 100 + "%";
-      if (still()) show(lane, "asking", "asking");
-      requestAnimationFrame(tick);
+      if (current()) show(lane, "asking", "asking");
+      if (!calm) requestAnimationFrame(tick);
       const timer = setTimeout(() => {
         lane.to = clock();
-        if (still()) show(lane, plan.fails ? "failed" : "answered", plan.fails ? plan.why : "answered");
+        if (current()) show(lane, plan.fails ? "failed" : "answered", plan.fails ? plan.why : "answered");
         plan.fails ? reject() : resolve();
       }, plan.fails ?? plan.answers);
       signal.addEventListener("abort", () => {
         clearTimeout(timer);
-        if (lane.to !== null || !still()) return;
+        if (lane.to !== null || !current()) return;
         lane.to = clock();
         show(lane, "cancelled", "cancelled");
       });
@@ -102,10 +120,10 @@ export default function race(root) {
 
     try {
       const model = await firstAnswer(ask);
-      if (!still()) return;
+      if (!current()) return;
       says.textContent = `${MODELS[model]} answers after ${seconds(clock())}.` + (model ? " The officer only sees the answer." : " The backups never start.");
     } catch {
-      if (still()) says.textContent = "After 8 s the app stops waiting: “The AI suggestion service isn’t available right now. Try again in a moment.”";
+      if (current()) says.textContent = "After 8 s the app stops waiting: “The AI suggestion service isn’t available right now. Try again in a moment.”";
     }
   }
 

@@ -3,9 +3,11 @@
 //   Sun     one shadow map, drawn once, because no furniture ever moves. Part of the floor
 //           gets more: the shape of a window, worked out from the sun's own direction.
 //           The hero has a small shadow map that follows along, plus a dark patch underfoot.
-//   Air     light from all round, gathered per corner when the room loads: draw the room's
-//           depth from about a hundred points overhead and count how many each corner can
-//           see. That is what puts the soft dark under the bed and between the letters.
+//   Air     light from all round, per corner. It is path traced ahead of time in Blender,
+//           bounces and all, and stored in light.webp (see bake/bake.py). If that picture
+//           no longer fits the room, it is gathered when the room loads instead: draw the
+//           room's depth from about a hundred points overhead and count how many each corner
+//           can see.
 //   Lamps   real point lights, off until somebody visits.
 //   Galaxy  his galaxy lamp, which throws a nebula on every wall once it is dark.
 //
@@ -13,6 +15,7 @@
 
 import {
   AddEquation,
+  BufferAttribute,
   BufferGeometry,
   Color,
   CustomBlending,
@@ -43,6 +46,9 @@ export const GLOWS = 16;
 // What can be switched on. A paint's `glow` is the circuit it is wired to.
 export const CIRCUIT = { hotpot: 1, pantry: 2, hiips: 3, arcade: 4, abalone: 5, shortline: 6, dirk: 7, street: 8, name: 9, lamp: 10, eyes: 15 };
 const BAKE_WIDTH = 1024;
+// The brightest each stored term can be. bake.py is told these by export.mjs.
+export const SKY_TOP = 1.5;
+export const BOUNCE_TOP = 2;
 
 const SUN = new Vector3(-0.55, 0.62, 0.56).normalize();
 const RIGHT = new Vector3(0, 1, 0).cross(SUN).normalize();
@@ -257,7 +263,11 @@ in vec3 surface;
 #ifdef INSTANCED
 in mat4 instanceMatrix;
 #endif
-#ifdef BAKED
+uniform vec3 uSun, uAmbient, uBounce;
+#ifdef STORED
+in vec4 sky;    // light from the ceiling, all bounces counted
+in vec4 bounce; // sunlight that has bounced at least once
+#elif defined(BAKED)
 uniform sampler2D uBake;
 uniform float uBakeScale;
 #endif
@@ -265,7 +275,8 @@ out vec3 vWorld;
 out vec3 vNormal;
 out vec3 vTint;
 out vec3 vSurface;
-out vec2 vSky;
+out vec3 vAir; // light from all round
+out float vOpen; // how much of the room's light gets here, for shine and the galaxy
 flat out int vGlow;
 void main() {
   mat4 m = modelMatrix;
@@ -279,14 +290,23 @@ void main() {
   vSurface = surface;
   vGlow = int(color.a * 255.0 + 0.5);
   float up = 0.5 + 0.5 * vNormal.y;
+  #ifdef STORED
+  // Stored as square roots, so the dim corners get more of the 256 steps
+  vec3 lit = sky.rgb * sky.rgb * ${SKY_TOP.toFixed(1)};
+  vAir = uAmbient * lit + uSun * bounce.rgb * bounce.rgb * ${BOUNCE_TOP.toFixed(1)};
+  vOpen = dot(lit, vec3(1.0 / 3.0));
+  #else
   #ifdef BAKED
   float seen = texelFetch(uBake, ivec2(gl_VertexID % ${BAKE_WIDTH}, gl_VertexID / ${BAKE_WIDTH}), 0).r * uBakeScale;
   float open = clamp(seen / max(up, 0.2), 0.0, 1.0);
   // Up by the ceiling even what faces down sees most of a bright room
   float high = smoothstep(34.0, 60.0, vWorld.y);
-  vSky = vec2(seen + (1.0 - up) * 0.62 * high, (1.0 - up) * mix(0.3, 1.0, open));
+  vec2 share = vec2(seen + (1.0 - up) * 0.62 * high, (1.0 - up) * mix(0.3, 1.0, open));
   #else
-  vSky = vec2(up, 1.0 - up);
+  vec2 share = vec2(up, 1.0 - up);
+  #endif
+  vAir = uAmbient * share.x + uBounce * share.y;
+  vOpen = share.x;
   #endif
   gl_Position = projectionMatrix * viewMatrix * w;
 }
@@ -312,7 +332,8 @@ in vec3 vWorld;
 in vec3 vNormal;
 in vec3 vTint;
 in vec3 vSurface;
-in vec2 vSky;
+in vec3 vAir;
+in float vOpen;
 flat in int vGlow;
 out vec4 pixel;
 void main() {
@@ -354,10 +375,10 @@ void main() {
 
   float facing = max(dot(n, uSunDir), 0.0);
   float sun = facing > 0.0 ? sunlight(vWorld, n) : 0.0;
-  vec3 light = uSun * sun * facing + uAmbient * vSky.x + uBounce * vSky.y;
+  vec3 light = uSun * sun * facing + vAir;
   if (layer == ${LAYER.curtain}) light += uSun * max(dot(-n, uSunDir), 0.0) * 0.55;
   if (uNight > 0.0) light += lamps(vWorld, n) * uNight;
-  if (uGalaxy > 0.0) light += galaxy(vWorld, n) * uGalaxy * (0.35 + 0.65 * min(1.0, vSky.x * 2.0));
+  if (uGalaxy > 0.0) light += galaxy(vWorld, n) * uGalaxy * (0.35 + 0.65 * min(1.0, vOpen * 2.0));
   light *= underfoot(vWorld, n);
   #ifdef SOFT
   light = max(light, uAmbient * 0.9 + uSun * 0.3);
@@ -380,7 +401,7 @@ void main() {
   #endif
   if (gloss > 0.0) {
     float edge = 0.04 + 0.6 * pow(1.0 - level, 5.0);
-    vec3 seen = mirror(reflect(look, n)) * min(1.0, 0.25 + vSky.x * 1.4);
+    vec3 seen = mirror(reflect(look, n)) * min(1.0, 0.25 + vOpen * 1.4);
     if (layer == ${LAYER.metal}) c = mix(c, albedo * seen * 1.35, 0.62);
     else c += seen * edge * gloss;
   }
@@ -416,6 +437,52 @@ export function pictureMaterial(uniforms, map, bright = 0) {
 }
 
 export const LIGHT_CHUNK = LIGHT;
+
+// What the stored light was baked for: how many corners, and a hash of where they are.
+export function stamp(geometry) {
+  const { array, count } = geometry.attributes.position;
+  let hash = 2166136261;
+  // The odd offset keeps round numbers off the rounding edge
+  for (let i = 0; i < count * 3; i++) hash = Math.imul(hash ^ Math.floor(array[i] * 64 + 0.637), 16777619) >>> 0;
+  return { count, hash };
+}
+
+// light.webp as raw bytes, or null if it is not there.
+export async function loadLight() {
+  try {
+    const reply = await fetch(new URL("light.webp", import.meta.url));
+    if (!reply.ok) return null;
+    const picture = await createImageBitmap(await reply.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+    const canvas = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height });
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(picture, 0, 0);
+    return ctx.getImageData(0, 0, picture.width, picture.height);
+  } catch {
+    return null;
+  }
+}
+
+// Give the room its stored light, one texel a corner: the sky rows, then the bounce rows,
+// then a row saying what it was baked for. False means it has to be gathered here instead.
+export function useLight(mesh, picture) {
+  const { geometry, material } = mesh;
+  const { count, hash } = stamp(geometry);
+  const rows = Math.ceil(count / BAKE_WIDTH);
+  const bytes = picture && new Uint8Array(picture.data.buffer);
+  const word = (i) => {
+    const at = (rows * 2 * BAKE_WIDTH + i) * 4;
+    return bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16);
+  };
+  const fits = picture && picture.width === BAKE_WIDTH && picture.height === rows * 2 + 1
+    && word(0) === count && word(1) === (hash & 0xffffff) && word(2) === hash >>> 24;
+  if (!fits) {
+    console.info(`light.webp ${picture ? "was baked for a different room" : "is missing"}: gathering the light here instead (node room/bake/export.mjs, then python room/bake/bake.py)`);
+    return false;
+  }
+  [["sky", 0], ["bounce", rows]].forEach(([name, row]) => geometry.setAttribute(name, new BufferAttribute(bytes.subarray(row * BAKE_WIDTH * 4, (row * BAKE_WIDTH + count) * 4), 4, true)));
+  material.defines.STORED = "";
+  return true;
+}
 
 // Depth only, for casting shadows. Works on the room and on instanced props.
 export function castMaterial(defines = {}) {

@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nathan Hong, game tools and AI features</title>
   <meta name="description" content="Nathan Hong, developer in Richmond, BC, building game tools, AI features and the systems underneath. BCIT Computer Systems Technology (AI/ML), graduated December 2026.">
-  <meta name="theme-color" content="#7db0e0">
+  <meta name="theme-color" content="#dcdaf5">
   <meta property="og:title" content="Nathan Hong">
   <meta property="og:description" content="Developer building game tools, AI features and the systems underneath.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://snoopryees.github.io/">
-  <meta property="og:image" content="https://snoopryees.github.io/town/card.jpg">
+  <meta property="og:image" content="https://snoopryees.github.io/room/card.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f7b6dc' d='M0 0h32v32H0z'/%3E%3Cpath fill='%232a1b2c' d='M5 5h9.5v13L17 5h10v22h-9.500V14.500L15 27H5z'/%3E%3C/svg%3E">
-  <link rel="preload" href="type/no3road.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="type/radio-canada-big.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="tokens.css?v=20">
-  <link rel="stylesheet" href="base.css?v=20">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="type/minoru.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="type/mplus-rounded-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css?v=21">
+  <link rel="stylesheet" href="base.css?v=21">
+  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="toys/toys.css?v=21">
   <script>
     document.documentElement.classList.add("js");
     try { if (localStorage.getItem("motion") === "on") document.documentElement.dataset.motion = "on"; } catch {}
@@ -37,154 +38,163 @@
   </header>
 
   <main>
-    <!-- The first screen is a still of the town. town/index.js swaps the live one in on
+    <!-- The first screen is a picture of my room. room/index.js swaps the live one in on
          computers that can take it; everything on the page works without it. -->
-    <section class="town" aria-label="Introduction">
+    <section class="first" aria-label="Introduction">
       <div class="stage" data-stage>
         <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcset="town/still-tall.webp">
-          <img class="still" src="town/still.webp" width="2400" height="1100" fetchpriority="high" alt="A small low-poly town under the North Shore mountains. The words NATHAN HONG stand in the middle of it as pink buildings, and a figure in a pink hooded cloak looks out at them from a station platform.">
+          <source media="(max-aspect-ratio: 1/1)" srcset="room/still-tall.webp">
+          <img class="still" src="room/still-1600.webp" srcset="room/still-1600.webp 1600w, room/still.webp 2400w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="My bedroom as a toy theme park. NATHAN HONG stands on the bed in stitched pink felt letters, with a yellow button for the O and my white dog Piper asleep beside it. A coaster runs round them to the desk, a hotpot steams on the floor, and a tiny figure in a pink hooded cloak looks at it all from the end of a ruler.">
         </picture>
       </div>
 
       <div class="intro">
+        <i class="seam"></i>
         <div class="intro-say">
           <h1>Nathan Hong, developer building game tools, AI features and the systems underneath.</h1>
           <p class="intro-where">Graduated December 2026 from BCIT, Computer Systems Technology (AI/ML option). Richmond, BC.</p>
           <p class="actions">
-            <button class="button" type="button" data-walk hidden>Walk around town</button>
+            <button class="button play" type="button" data-walk hidden>Play in my room</button>
             <a class="button button-plain" href="resume.pdf" download="Nathan-Hong-Resume.pdf">Download résumé</a>
             <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=natexhong@gmail.com" target="_blank" rel="noopener">Email me</a>
             <a href="https://github.com/snoopryees">GitHub</a>
           </p>
         </div>
-
-        <!-- The same directory that stands beside the plaza -->
-        <nav class="directory" aria-label="Projects">
-          <a href="#dirk" style="--face:var(--dirk);--ink:var(--dirk-ink)"><span class="sign" style="--s:107.5%;--w:10.62"><span class="sign-in">Dirk Interactive</span></span> <span class="tenant">Paid Unreal tools work</span></a>
-          <a href="#hiips360" style="--face:var(--hiips-ink);--ink:#ff9d1f"><span class="sign" style="--s:232%;--w:10.62"><span class="sign-in">HIIPS360</span></span> <span class="tenant">Chosen by WorkSafeBC</span></a>
-          <a href="#pantry-pilot" style="--face:var(--pantry);--ink:var(--pantry-ink)"><span class="sign" style="--s:144.2%;--w:10.62"><span class="sign-in">Pantry Pilot</span></span> <span class="tenant">A model reads receipts</span></a>
-          <a href="#hotpot" style="--face:var(--hotpot);--ink:var(--hotpot-ink)"><span class="sign" style="--s:96.5%;--w:10.63"><span class="sign-in">Good Hotpot Game</span></span> <span class="tenant">Live on Roblox</span></a>
-          <a href="#abalone" style="--face:var(--abalone);--ink:var(--abalone-ink)"><span class="sign" style="--s:230.2%;--w:10.61"><span class="sign-in">Abalone</span></span> <span class="tenant">Play my evaluation</span></a>
-          <a href="#arcade" style="--face:var(--arcade);--ink:var(--arcade-ink)"><span class="sign" style="--s:268%;--w:10.62"><span class="sign-in">Arcade</span></span> <span class="tenant">Three browser games</span></a>
-          <a href="#shortline" style="--face:var(--shortline);--ink:var(--shortline-ink)"><span class="sign" style="--s:188.7%;--w:10.61"><span class="sign-in">Shortline</span></span> <span class="tenant">Ride wait alerts</span></a>
+        <nav class="stickers" aria-label="Projects">
+          <a href="#dirk"><img src="logos/dirk.svg" width="1892" height="1109" alt="Dirk Interactive, paid Unreal tools work"></a>
+          <a href="#hiips360"><img src="logos/hiips360.svg" width="2765" height="1211" alt="HIIPS360, chosen by WorkSafeBC"></a>
+          <a href="#pantry-pilot"><img src="logos/pantry-pilot.svg" width="2393" height="1544" alt="Pantry Pilot, a model reads receipts"></a>
+          <a href="#hotpot"><img src="logos/hotpot.svg" width="3747" height="1459" alt="good HOTPOT game, live on Roblox"></a>
+          <a href="#abalone"><img src="logos/abalone.svg" width="2170" height="1331" alt="Abalone, play my evaluation"></a>
+          <a href="#arcade"><img src="logos/arcade.svg" width="2612" height="1074" alt="Arcade, three browser games"></a>
+          <a href="#shortline"><img src="logos/shortline.svg" width="2996" height="1418" alt="Shortline, ride wait alerts"></a>
         </nav>
       </div>
     </section>
 
     <div id="work">
+      <!-- Black corduroy -->
       <article class="lot dirk" id="dirk" data-place="dirk" aria-labelledby="dirk-name">
-        <h2 class="sign" id="dirk-name" style="--s:95.7%;--w:9.6"><span class="sign-in"><span class="line" style="--ls:146.5%;--lw:3.61">Dirk</span> <span class="line" style="--ls:75.7%;--lw:5.6">Interactive</span></span></h2>
-        <!-- The game has no public title, so its sign is the bar the letters get cut from -->
-        <p class="sign uncut" aria-hidden="true" style="--s:265.7%;--w:20"><span class="sign-in">Unannounced</span></p>
-        <div class="dirk-body">
-          <ul class="did">
-            <li data-card>Engineered a custom static analysis tool to scan the codebase and Blueprints for unlocalized design patterns and hardcoded strings, ensuring comprehensive internationalization compliance.</li>
-            <li data-card>Built Blueprint-driven telemetry components in Unreal Engine 5 to track and collect data from a variety of runtime sources and collate it into a unified data stream for display.</li>
-          </ul>
-          <dl class="facts">
-            <div><dt>Role</dt><dd>Software Engineer (New Grad), Contract</dd></div>
-            <div><dt>When</dt><dd>May 2026 to July 2026</dd></div>
-            <div><dt>Project</dt><dd class="full">Unannounced Unreal Engine 5 title. Joined for a one-month BCIT practicum, then was contracted for another month.</dd></div>
-            <div><dt>Environment</dt><dd>Unreal Engine 5 (modular, plugin-based architecture), Blueprints, Perforce, agile team</dd></div>
-            <div><dt>Studio</dt><dd><a href="https://dirkinteractive.com">dirkinteractive.com</a></dd></div>
-          </dl>
-        </div>
-        <section class="scan" data-scan hidden aria-labelledby="scan-name">
-          <div class="scan-say">
-            <h3 id="scan-name">Scan this page for hardcoded strings</h3>
-            <p>A toy I made for this site. It isn’t the studio’s tool and shares no code with it. It marks every string on this page that is typed straight into the HTML and would have to move to a string table before anyone could translate it.</p>
+        <i class="seam"></i>
+        <div class="in">
+          <div class="head">
+            <h2 class="logo" id="dirk-name"><img src="logos/dirk.svg" width="1892" height="1109" loading="lazy" alt="Dirk Interactive"></h2>
+            <ul class="did">
+              <li data-card>Engineered a custom static analysis tool to scan the codebase and Blueprints for unlocalized design patterns and hardcoded strings, ensuring comprehensive internationalization compliance.</li>
+              <li data-card>Built Blueprint-driven telemetry components in Unreal Engine 5 to track and collect data from a variety of runtime sources and collate it into a unified data stream for display.</li>
+            </ul>
+            <dl class="facts label">
+              <div><dt>Role</dt><dd>Software Engineer (New Grad), Contract</dd></div>
+              <div><dt>When</dt><dd>May 2026 to July 2026</dd></div>
+              <div><dt>Project</dt><dd class="full">Unannounced Unreal Engine 5 title. Joined for a one-month BCIT practicum, then was contracted for another month.</dd></div>
+              <div><dt>Environment</dt><dd>Unreal Engine 5 (modular, plugin-based architecture), Blueprints, Perforce, agile team</dd></div>
+              <div><dt>Studio</dt><dd><a href="https://dirkinteractive.com">dirkinteractive.com</a></dd></div>
+            </dl>
           </div>
-          <div class="scan-do" data-scan-do></div>
-        </section>
-      </article>
-
-      <article class="lot hiips" id="hiips360" data-place="hiips" aria-labelledby="hiips-name">
-        <h2 class="sign" id="hiips-name" style="--s:134%;--w:6.41"><span class="sign-in"><span class="line" style="--ls:91.7%;--lw:4.6">HIIPS360</span></span></h2>
-        <div class="lead-row">
-          <div class="say">
-            <p class="big">In November 2026 the client, WorkSafeBC, chose to fork this app and host it on its own accounts.</p>
-            <p data-card>A hazard-identification app for WorkSafeBC prevention officers, built through BCIT’s COMP 4800 industry project. An officer describes the job in front of them, and AI finds the protocol sheet that covers it.</p>
-          </div>
-          <dl class="facts">
-            <div><dt>Role</dt><dd>Developer, BCIT student team with WorkSafeBC as the client</dd></div>
-            <div><dt>When</dt><dd>Sep 2026 to Dec 2026</dd></div>
-            <div><dt>Built with</dt><dd>React PWA, Node.js, Express, MongoDB, Gemini API, Railway</dd></div>
-            <div><dt>Code</dt><dd><a href="https://github.com/anthonyherradura/comp_4800_g09_worksafebc_HIIPS360">Repository</a></dd></div>
-          </dl>
-        </div>
-        <div class="hiips-body">
-          <section class="race" data-race aria-labelledby="race-name">
-            <h3 id="race-name">If the model is down, the officer still gets an answer</h3>
-            <p data-card>I added two backup models. When the first fails or hasn’t answered in 2.5 seconds, the next one starts. The first answer wins and the others are cancelled.</p>
-            <div class="race-track" data-race-track>
-              <ol>
-                <li>gemma-4-26b-a4b-it</li>
-                <li>gemini-3.1-flash-lite</li>
-                <li>gemini-3.5-flash-lite</li>
-              </ol>
+          <section class="scan patch" data-scan hidden aria-labelledby="scan-name">
+            <div class="scan-say">
+              <h3 id="scan-name">Scan this page for hardcoded strings</h3>
+              <p>A toy I made for this site. It isn’t the studio’s tool and shares no code with it. It marks every string on this page that is typed straight into the HTML and would have to move to a string table before anyone could translate it.</p>
             </div>
-            <details class="more" open>
-              <summary>What else I built</summary>
-              <p>I also built the Express and MongoDB auth API, the landing and summary pages and the PWA install, wrote most of the AI test suite, deployed the app on Railway, and wrote the team’s AI vision architecture report for the client.</p>
-            </details>
+            <div class="scan-do" data-scan-do></div>
           </section>
-          <ul class="phones framed">
-            <li><figure><img src="assets/projects/hiips360-landing.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 landing page: sign in, create an account, or install the app on your phone"><figcaption>Landing and sign-in, which I built</figcaption></figure></li>
-            <li><figure><img src="assets/projects/hiips360-suggestion.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 matching the description “Crew rigging lights from a scissor lift” to the motion picture production protocol sheet"><figcaption>My suggestion service in a teammate’s screen</figcaption></figure></li>
-            <li><figure><img src="assets/projects/hiips360-hazard.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 naming a hazard, “Unsecured lights on the scissor lift platform”, from a typed description"><figcaption>The same service naming a hazard</figcaption></figure></li>
-          </ul>
         </div>
       </article>
 
-      <article class="lot pantry" id="pantry-pilot" data-place="pantry" aria-labelledby="pantry-name">
-        <h2 class="sign" id="pantry-name" style="--s:98%;--w:7.61"><span class="sign-in"><span class="line" style="--ls:102%;--lw:4.42">Pantry</span> <span class="line" style="--ls:137.5%;--lw:4.11">Pilot</span></span></h2>
-        <div class="lead-row">
-          <div class="say">
-            <p class="big" data-card>Photograph a grocery receipt and get a pantry with best-before dates, then a week of meals planned around what expires first.</p>
-            <p data-card>An LLM drafts the plan; a plain-Python critic checks every ingredient, allergen and diet before anyone sees it.</p>
-          </div>
-          <dl class="facts">
-            <div><dt>Team</dt><dd>4 people, COMP 4989 (AI agents)</dd></div>
-            <div><dt>When</dt><dd>Oct to Dec 2026</dd></div>
-            <div><dt>Built with</dt><dd>Python, Hugging Face Transformers, Donut, FastAPI, LangGraph, React PWA, Supabase</dd></div>
-            <div><dt>Read</dt><dd><a href="https://github.com/snoopryees/pantry-pilot-4989">Repository</a>, <a href="https://docs.google.com/document/d/1ejhS-bSDPKT8pp_XgzOSiGH4r7CX4AlZitEFyliiQCI/edit?usp=sharing">paper (IEEE format)</a></dd></div>
-          </dl>
-        </div>
-
-        <div class="long">
-          <figure class="receipt" data-receipt>
-            <div class="receipt-paper">
-              <img src="assets/projects/receipt-tiles.webp" width="726" height="1572" loading="lazy" alt="The item lines of a long generated grocery receipt, 37 items from shampoo to pork chops">
+      <!-- A hi-vis vest -->
+      <article class="lot hiips" id="hiips360" data-place="hiips" aria-labelledby="hiips-name">
+        <i class="seam"></i>
+        <div class="in">
+          <div class="head">
+            <h2 class="logo" id="hiips-name"><img src="logos/hiips360.svg" width="2765" height="1211" loading="lazy" alt="HIIPS360"></h2>
+            <div class="say">
+              <p class="big">In November 2026 the client, WorkSafeBC, chose to fork this app and host it on its own accounts.</p>
+              <p data-card>A hazard-identification app for WorkSafeBC prevention officers, built through BCIT’s COMP 4800 industry project. An officer describes the job in front of them, and AI finds the protocol sheet that covers it.</p>
             </div>
-          </figure>
-          <div class="long-say">
-            <h3>Long receipts broke the model, so I cut them into tiles</h3>
-            <p>Read whole, this receipt has to shrink to 354 pixels wide to fit the model, and the print goes with it. Cut into half-overlapping tiles, every line is read at full size and the results are merged. It is the same model with no retraining.</p>
-            <div class="receipt-do" data-receipt-do></div>
-            <p class="fine">Our model’s real output on one generated receipt. The unmarked line is a recycling fee, not a product.</p>
+            <dl class="facts label">
+              <div><dt>Role</dt><dd>Developer, BCIT student team with WorkSafeBC as the client</dd></div>
+              <div><dt>When</dt><dd>Sep 2026 to Dec 2026</dd></div>
+              <div><dt>Built with</dt><dd>React PWA, Node.js, Express, MongoDB, Gemini API, Railway</dd></div>
+              <div><dt>Code</dt><dd><a href="https://github.com/anthonyherradura/comp_4800_g09_worksafebc_HIIPS360">Repository</a></dd></div>
+            </dl>
+          </div>
+          <div class="hiips-body">
+            <section class="race" data-race aria-labelledby="race-name">
+              <h3 id="race-name">If the model is down, the officer still gets an answer</h3>
+              <p data-card>I added two backup models. When the first fails or hasn’t answered in 2.5 seconds, the next one starts. The first answer wins and the others are cancelled.</p>
+              <div class="race-track" data-race-track>
+                <ol>
+                  <li>gemma-4-26b-a4b-it</li>
+                  <li>gemini-3.1-flash-lite</li>
+                  <li>gemini-3.5-flash-lite</li>
+                </ol>
+              </div>
+              <details class="more" open>
+                <summary>What else I built</summary>
+                <p>I also built the Express and MongoDB auth API, the landing and summary pages and the PWA install, wrote most of the AI test suite, deployed the app on Railway, and wrote the team’s AI vision architecture report for the client.</p>
+              </details>
+            </section>
+            <ul class="phones">
+              <li><figure><img src="assets/projects/hiips360-landing.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 landing page: sign in, create an account, or install the app on your phone"><figcaption>Landing and sign-in, which I built</figcaption></figure></li>
+              <li><figure><img src="assets/projects/hiips360-suggestion.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 matching the description “Crew rigging lights from a scissor lift” to the motion picture production protocol sheet"><figcaption>My suggestion service in a teammate’s screen</figcaption></figure></li>
+              <li><figure><img src="assets/projects/hiips360-hazard.webp" width="640" height="1385" loading="lazy" alt="HIIPS360 naming a hazard, “Unsecured lights on the scissor lift platform”, from a typed description"><figcaption>The same service naming a hazard</figcaption></figure></li>
+            </ul>
+          </div>
+        </div>
+      </article>
 
-            <div class="slip">
-              <p class="slip-head">Pantry Pilot<br>Results on unseen receipts</p>
-              <dl>
-                <div><dt>Items read, 21 real receipts</dt><dd>96%</dd></div>
-                <div><dt>Food usable end to end</dt><dd>80%</dd></div>
-                <div><dt>Same, long receipts, whole</dt><dd>14%</dd></div>
-                <div><dt>Same, long receipts, tiled</dt><dd>82%</dd></div>
-                <div><dt>Tests, all offline</dt><dd>1,000+</dd></div>
-              </dl>
-              <p class="slip-total"><span>Right product found, without and with the 400 generated receipts below</span> <strong>17% to 83%</strong></p>
-              <p class="slip-foot">Thank you for scanning</p>
+      <!-- Picnic gingham -->
+      <article class="lot pantry" id="pantry-pilot" data-place="pantry" aria-labelledby="pantry-name">
+        <i class="seam"></i>
+        <div class="in patch">
+          <div class="head">
+            <h2 class="logo" id="pantry-name"><img src="logos/pantry-pilot.svg" width="2393" height="1544" loading="lazy" alt="Pantry Pilot"></h2>
+            <div class="say">
+              <p class="big" data-card>Photograph a grocery receipt and get a pantry with best-before dates, then a week of meals planned around what expires first.</p>
+              <p data-card>An LLM drafts the plan; a plain-Python critic checks every ingredient, allergen and diet before anyone sees it.</p>
+            </div>
+            <dl class="facts label">
+              <div><dt>Team</dt><dd>4 people, COMP 4989 (AI agents)</dd></div>
+              <div><dt>When</dt><dd>Oct to Dec 2026</dd></div>
+              <div><dt>Built with</dt><dd>Python, Hugging Face Transformers, Donut, FastAPI, LangGraph, React PWA, Supabase</dd></div>
+              <div><dt>Read</dt><dd><a href="https://github.com/snoopryees/pantry-pilot-4989">Repository</a>, <a href="https://docs.google.com/document/d/1ejhS-bSDPKT8pp_XgzOSiGH4r7CX4AlZitEFyliiQCI/edit?usp=sharing">paper (IEEE format)</a></dd></div>
+            </dl>
+          </div>
+
+          <div class="long">
+            <figure class="receipt" data-receipt>
+              <div class="receipt-paper">
+                <img src="assets/projects/receipt-tiles.webp" width="726" height="1572" loading="lazy" alt="The item lines of a long generated grocery receipt, 37 items from shampoo to pork chops">
+              </div>
+            </figure>
+            <div class="long-say">
+              <h3>Long receipts broke the model, so I cut them into tiles</h3>
+              <p>Read whole, this receipt has to shrink to 354 pixels wide to fit the model, and the print goes with it. Cut into half-overlapping tiles, every line is read at full size and the results are merged. It is the same model with no retraining.</p>
+              <div class="receipt-do" data-receipt-do></div>
+              <p class="fine">Our model’s real output on one generated receipt. The unmarked line is a recycling fee, not a product.</p>
+
+              <div class="slip">
+                <p class="slip-head">Pantry Pilot<br>Results on unseen receipts</p>
+                <dl>
+                  <div><dt>Items read, 21 real receipts</dt><dd>96%</dd></div>
+                  <div><dt>Food usable end to end</dt><dd>80%</dd></div>
+                  <div><dt>Same, long receipts, whole</dt><dd>14%</dd></div>
+                  <div><dt>Same, long receipts, tiled</dt><dd>82%</dd></div>
+                  <div><dt>Tests, all offline</dt><dd>1,000+</dd></div>
+                </dl>
+                <p class="slip-total"><span>Right product found, without and with the 400 generated receipts below</span> <strong>17% to 83%</strong></p>
+                <p class="slip-foot">Thank you for scanning</p>
+              </div>
             </div>
           </div>
         </div>
 
         <figure class="wall">
           <img src="assets/projects/receipt-wall.webp" width="2880" height="566" loading="lazy" alt="All 400 generated receipts in seven rows: short and long, straight and tilted, on dark, wooden and grey surfaces">
-          <figcaption>I had 31 real receipts to train on, so I wrote a generator for 400 more. These are all of them: real layouts and company prefixes, invented purchases, then curl, tilt, fading and blur. The model is a Donut fine-tune trained on one 11 GB GPU.</figcaption>
+          <figcaption class="label">I had 31 real receipts to train on, so I wrote a generator for 400 more. These are all of them: real layouts and company prefixes, invented purchases, then curl, tilt, fading and blur. The model is a Donut fine-tune trained on one 11 GB GPU.</figcaption>
         </figure>
 
-        <div class="app">
+        <div class="in patch app">
           <ul class="phones phones-four">
             <li><figure><img src="assets/projects/pantry-pilot-review.webp" width="448" height="855" loading="lazy" alt="Review receipt for a 34-item receipt: the bought-on date, a prompt to count produce from one photo, and six items flagged for a quick look"><figcaption>Check what was read</figcaption></figure></li>
             <li><figure><img src="assets/projects/pantry-pilot-pantry.webp" width="448" height="855" loading="lazy" alt="Pantry of 56 items with best-before estimates from USDA FoodKeeper; chicken drumsticks, ground pork and spinach sit at the top marked 1 day"><figcaption>Pantry, soonest first</figcaption></figure></li>
@@ -208,68 +218,82 @@
         </div>
       </article>
 
+      <!-- A red tablecloth -->
       <article class="lot hotpot" id="hotpot" data-place="hotpot" aria-labelledby="hotpot-name">
-        <h2 class="sign" id="hotpot-name" style="--s:85.5%;--w:9.62"><span class="sign-in"><span class="line" style="--ls:131.2%;--lw:3.8">Good</span> <span class="line" style="--ls:108.7%;--lw:4.6">Hotpot</span> <span class="line" style="--ls:126%;--lw:3.81">Game</span></span></h2>
-        <div class="hotpot-shots">
-          <img src="assets/projects/hotpot-cooking.webp" width="768" height="432" loading="lazy" alt="Close-up of a four-section hotpot with sliced beef cooking, labelled with its doneness">
-          <img src="assets/projects/hotpot-table.webp" width="768" height="432" loading="lazy" alt="Players seated at table 27 with a hotpot and plates of ingredients">
-          <img src="assets/projects/hotpot-restaurant.webp" width="768" height="432" loading="lazy" alt="Overhead view of the restaurant floor with numbered hotpot tables">
-        </div>
-        <div class="lead-row">
-          <div class="say">
-            <p class="big" data-card>A Roblox restaurant where you claim a table with friends, order from an iPad and cook the beef yourself before it goes grey.</p>
-            <details class="more" open>
-              <summary>How it’s built</summary>
-              <p data-card>I designed and built the game in Luau with an AI coding agent (Claude Code and Roblox Studio MCP): table claiming, NPC delivery, data-driven ordering, and chopstick cooking with doneness stages.</p>
-              <p>It pays its way through game passes, developer products and a 37-item gacha with pity, on a ProfileStore save system and a purchase handler that never grants a purchase twice.</p>
-            </details>
+        <i class="seam"></i>
+        <div class="in">
+          <div class="head">
+            <h2 class="logo" id="hotpot-name"><img src="logos/hotpot.svg" width="3747" height="1459" loading="lazy" alt="good HOTPOT game"></h2>
+            <div class="say">
+              <p class="big" data-card>A Roblox restaurant where you claim a table with friends, order from an iPad and cook the beef yourself before it goes grey.</p>
+              <details class="more" open>
+                <summary>How it’s built</summary>
+                <p data-card>I designed and built the game in Luau with an AI coding agent (Claude Code and Roblox Studio MCP): table claiming, NPC delivery, data-driven ordering, and chopstick cooking with doneness stages.</p>
+                <p>It pays its way through game passes, developer products and a 37-item gacha with pity, on a ProfileStore save system and a purchase handler that never grants a purchase twice.</p>
+              </details>
+            </div>
+            <dl class="facts label">
+              <div><dt>Team</dt><dd>Side project with 3 friends</dd></div>
+              <div><dt>When</dt><dd>June 2023 to Nov 2026</dd></div>
+              <div><dt>Built with</dt><dd>Roblox Studio, Luau</dd></div>
+              <div><dt>Play</dt><dd><a href="https://www.roblox.com/games/13888564405/good-HOTPOT-game">good HOTPOT game on Roblox</a></dd></div>
+            </dl>
           </div>
-          <dl class="facts">
-            <div><dt>Team</dt><dd>Side project with 3 friends</dd></div>
-            <div><dt>When</dt><dd>June 2023 to Nov 2026</dd></div>
-            <div><dt>Built with</dt><dd>Roblox Studio, Luau</dd></div>
-            <div><dt>Play</dt><dd><a href="https://www.roblox.com/games/13888564405/good-HOTPOT-game">good HOTPOT game on Roblox</a></dd></div>
-          </dl>
+          <div class="hotpot-shots">
+            <img src="assets/projects/hotpot-cooking.webp" width="768" height="432" loading="lazy" alt="Close-up of a four-section hotpot with sliced beef cooking, labelled with its doneness">
+            <img src="assets/projects/hotpot-table.webp" width="768" height="432" loading="lazy" alt="Players seated at table 27 with a hotpot and plates of ingredients">
+            <img src="assets/projects/hotpot-restaurant.webp" width="768" height="432" loading="lazy" alt="Overhead view of the restaurant floor with numbered hotpot tables">
+          </div>
         </div>
       </article>
 
+      <!-- My duvet -->
       <article class="lot abalone" id="abalone" data-place="abalone" aria-labelledby="abalone-name">
-        <h2 class="sign" id="abalone-name" style="--s:133.7%;--w:6.4"><span class="sign-in"><span class="line" style="--ls:92.2%;--lw:4.6">Abalone</span></span></h2>
-        <div class="abalone-body">
-          <div class="board" data-board>
-            <img src="assets/projects/abalone-poster.webp" width="1600" height="900" loading="lazy" alt="The Abalone project’s own board during a game between two agents, each move drawn as arrows">
-          </div>
-          <div class="abalone-say">
-            <p class="big" data-card>I wrote the evaluation function our minimax agent plays by. It won 22 of 24 games in a round-robin against three other agents.</p>
-            <details class="more" open>
-              <summary>How it sees the board</summary>
-              <div class="terms" data-terms></div>
-              <p data-card>I tuned its weights for each phase of the game, built the game prototype and GUI, and designed the state space generator.</p>
-              <p class="fine">Here you play a small JavaScript search that uses the same function. <a href="https://abalone-agent-game.onrender.com/">The team’s full Python agent</a> is online too, and takes half a minute to wake.</p>
-            </details>
-            <dl class="facts">
+        <i class="seam"></i>
+        <div class="in patch">
+          <div class="head">
+            <h2 class="logo" id="abalone-name"><img src="logos/abalone.svg" width="2170" height="1331" loading="lazy" alt="Abalone"></h2>
+            <div class="say">
+              <p class="big" data-card>I wrote the evaluation function our minimax agent plays by. It won 22 of 24 games in a round-robin against three other agents.</p>
+            </div>
+            <dl class="facts label">
               <div><dt>Team</dt><dd>4 people, COMP 3981</dd></div>
               <div><dt>When</dt><dd>Feb to Apr 2026</dd></div>
               <div><dt>Built with</dt><dd>Python: iterative deepening, alpha-beta pruning, transposition table</dd></div>
               <div><dt>Read</dt><dd><a href="https://docs.google.com/document/d/1a2S-Eq7NoX5QJbxgl5utCW6x5zCUEIhRedlGtwR5Dwo/edit?usp=sharing">Project paper</a></dd></div>
             </dl>
           </div>
+          <div class="abalone-body">
+            <div class="board" data-board>
+              <img src="assets/projects/abalone-poster.webp" width="1600" height="900" loading="lazy" alt="The Abalone project’s own board during a game between two agents, each move drawn as arrows">
+            </div>
+            <details class="more" open>
+              <summary>How it sees the board</summary>
+              <div class="terms" data-terms></div>
+              <p data-card>I tuned its weights for each phase of the game, built the game prototype and GUI, and designed the state space generator.</p>
+              <p class="fine">Here you play a small JavaScript search that uses the same function. <a href="https://abalone-agent-game.onrender.com/">The team’s full Python agent</a> is online too, and takes half a minute to wake.</p>
+            </details>
+          </div>
         </div>
       </article>
     </div>
 
+    <!-- Arcade carpet -->
     <section class="lot arcade" id="arcade" data-place="arcade" aria-labelledby="arcade-name">
-      <h2 class="sign" id="arcade-name" style="--s:146%;--w:6.02"><span class="sign-in"><span class="line" style="--ls:98.2%;--lw:4.21">Arcade</span></span></h2>
-      <div class="arena" data-arena></div>
-      <div class="cabinets">
-        <article class="cabinet">
-          <div class="clip" data-clip="Recoil Ascent">
-            <video muted loop playsinline preload="none" width="780" height="780" poster="assets/projects/recoil-ascent-poster.webp" aria-label="Recoil Ascent: a small gunman climbing two rooms by firing at the floor">
-              <source src="assets/projects/recoil-ascent.webm" type="video/webm">
-              <source src="assets/projects/recoil-ascent.mp4" type="video/mp4">
-            </video>
-          </div>
-          <div class="cabinet-say">
+      <i class="seam"></i>
+      <div class="in">
+        <h2 class="logo" id="arcade-name"><img src="logos/arcade.svg" width="2612" height="1074" loading="lazy" alt="Arcade"></h2>
+        <div class="console console-wide" style="--body:#9a7bff">
+          <div class="screen"><div class="arena" data-arena></div></div>
+        </div>
+        <div class="consoles">
+          <article class="console cabinet" style="--body:#ff7d6b">
+            <div class="screen clip" data-clip="Recoil Ascent">
+              <video muted loop playsinline preload="none" width="780" height="780" poster="assets/projects/recoil-ascent-poster.webp" aria-label="Recoil Ascent: a small gunman climbing two rooms by firing at the floor">
+                <source src="assets/projects/recoil-ascent.webm" type="video/webm">
+                <source src="assets/projects/recoil-ascent.mp4" type="video/mp4">
+              </video>
+            </div>
             <h3>Recoil Ascent</h3>
             <p data-card>A platformer where your gun’s recoil is how you move. Java and LibGDX, compiled to JavaScript so it runs here.</p>
             <p class="actions"><a class="button needs-keys" href="play/recoil-ascent/">Play Recoil Ascent</a> <a href="https://github.com/snoopryees/COMP-2522-202530-Term-Project-Nathan">Code</a></p>
@@ -279,11 +303,9 @@
               <p>Every shot replaces your velocity in one of eight directions, so aiming, jumping and falling are one decision. Tile walls are merged into a few large physics bodies, so you never catch on a seam.</p>
               <p class="fine">Solo, COMP 2522, Sep to Dec 2025. Java, LibGDX, Gradle.</p>
             </details>
-          </div>
-        </article>
-        <article class="cabinet">
-          <a class="clip" href="play/dungeon-crawler/" tabindex="-1" aria-hidden="true"><img src="assets/projects/dungeon-crawler.webp" width="1259" height="788" loading="lazy" alt=""></a>
-          <div class="cabinet-say">
+          </article>
+          <article class="console cabinet" style="--body:#4fc3a1">
+            <a class="screen" href="play/dungeon-crawler/" tabindex="-1" aria-hidden="true"><img src="assets/projects/dungeon-crawler.webp" width="1259" height="788" loading="lazy" alt=""></a>
             <h3>Dungeon Crawler</h3>
             <p data-card>A Python text roguelike with rock-paper-scissors combat, running unchanged in the browser on Pyodide.</p>
             <p class="actions"><a class="button" href="play/dungeon-crawler/">Play Dungeon Crawler</a> <a href="https://github.com/snoopryees/Chris_Term_Project">Code</a></p>
@@ -292,49 +314,60 @@
               <p>Three themed floors, a potion shop, character upgrades, a final boss, and saves that resume a run.</p>
               <p class="fine">Solo, COMP 1510, my first term, Mar to Apr 2025. Python, unittest.</p>
             </details>
-          </div>
-        </article>
+          </article>
+        </div>
       </div>
     </section>
 
+    <!-- Hickory stripe, the cloth train drivers' caps are made of -->
     <article class="lot shortline" id="shortline" data-place="shortline" aria-labelledby="shortline-name">
-      <h2 class="sign" id="shortline-name" style="--s:158%;--w:9.02"><span class="sign-in"><span class="line" style="--ls:85.2%;--lw:5.2">Shortline</span></span></h2>
-      <div class="shortline-body">
-        <div class="waits" data-waits aria-hidden="true"></div>
-        <div class="say">
-          <p class="big" data-card>Your phone buzzes when a ride’s line at Walt Disney World gets short enough to walk to.</p>
-          <details class="more" open>
-            <summary>When it buzzes</summary>
-            <p data-card>Short enough means under the wait you set, or well below that ride’s usual for the hour. It has to hold for two checks in a row, two minutes apart, so one bad reading doesn’t send you across the park.</p>
-            <p class="fine">Solo, built in a day in December 2026. Node.js, Express, Web Push, a PWA with no build step. The repository is private; ask and I’ll walk you through it.</p>
-          </details>
+      <i class="seam"></i>
+      <div class="in patch">
+        <div class="head">
+          <h2 class="logo" id="shortline-name"><img src="logos/shortline.svg" width="2996" height="1418" loading="lazy" alt="Shortline"></h2>
+          <div class="say">
+            <p class="big" data-card>Your phone buzzes when a ride’s line at Walt Disney World gets short enough to walk to.</p>
+            <details class="more" open>
+              <summary>When it buzzes</summary>
+              <p data-card>Short enough means under the wait you set, or well below that ride’s usual for the hour. It has to hold for two checks in a row, two minutes apart, so one bad reading doesn’t send you across the park.</p>
+            </details>
+          </div>
+          <dl class="facts label">
+            <div><dt>Team</dt><dd>Solo, built in a day</dd></div>
+            <div><dt>When</dt><dd>December 2026</dd></div>
+            <div><dt>Built with</dt><dd>Node.js, Express, Web Push, a PWA with no build step</dd></div>
+            <div><dt>Code</dt><dd>The repository is private; ask and I’ll walk you through it</dd></div>
+          </dl>
         </div>
+        <div class="waits" data-waits aria-hidden="true"></div>
       </div>
     </article>
 
     <section class="know" id="skills" aria-label="Skills and education">
-      <div>
-        <h2>Skills</h2>
-        <dl class="skills">
-          <div><dt>Languages</dt><dd>Python, Java, JavaScript, Luau, C, SQL</dd></div>
-          <div><dt>Game dev</dt><dd>Unreal Engine 5, Blueprints, Roblox Studio (Luau), game telemetry and analytics, localization (string tables)</dd></div>
-          <div><dt>AI/ML</dt><dd>model fine-tuning (Hugging Face Transformers), document understanding (Donut), synthetic data generation, LLM agents (LangGraph) and integration (Gemini API), game AI, minimax and alpha-beta search</dd></div>
-          <div><dt>Web</dt><dd>React, Node.js, Express, FastAPI, MongoDB, Supabase (Postgres), progressive web apps, HTML, CSS, responsive design</dd></div>
-          <div><dt>UX/UI</dt><dd>user research, wireframing, prototyping, usability testing, user flows</dd></div>
-          <div><dt>Tools</dt><dd>Perforce (P4V), Git, Jira, Trello, Figma</dd></div>
-        </dl>
-      </div>
-      <div id="education">
-        <h2>Education</h2>
-        <p class="school">British Columbia Institute of Technology</p>
-        <p>Diploma in Computer Systems Technology (AI/ML option), Vancouver, BC</p>
-        <p>January 2025 to December 2026</p>
-        <p>Coursework included Operating Systems and Artificial Intelligence (Python game-playing agents).</p>
+      <div class="in">
+        <div>
+          <h2>Skills</h2>
+          <dl class="skills">
+            <div><dt>Languages</dt><dd>Python, Java, JavaScript, Luau, C, SQL</dd></div>
+            <div><dt>Game dev</dt><dd>Unreal Engine 5, Blueprints, Roblox Studio (Luau), game telemetry and analytics, localization (string tables)</dd></div>
+            <div><dt>AI/ML</dt><dd>model fine-tuning (Hugging Face Transformers), document understanding (Donut), synthetic data generation, LLM agents (LangGraph) and integration (Gemini API), game AI, minimax and alpha-beta search</dd></div>
+            <div><dt>Web</dt><dd>React, Node.js, Express, FastAPI, MongoDB, Supabase (Postgres), progressive web apps, HTML, CSS, responsive design</dd></div>
+            <div><dt>UX/UI</dt><dd>user research, wireframing, prototyping, usability testing, user flows</dd></div>
+            <div><dt>Tools</dt><dd>Perforce (P4V), Git, Jira, Trello, Figma</dd></div>
+          </dl>
+        </div>
+        <div id="education">
+          <h2>Education</h2>
+          <p class="school">British Columbia Institute of Technology</p>
+          <p>Diploma in Computer Systems Technology (AI/ML option), Vancouver, BC</p>
+          <p>January 2025 to December 2026</p>
+          <p>Coursework included Operating Systems and Artificial Intelligence (Python game-playing agents).</p>
+        </div>
       </div>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-name">
-      <img class="contact-town" src="town/night.webp" width="2400" height="1100" loading="lazy" alt="">
+      <img class="contact-room" src="room/night.webp" width="2400" height="1350" loading="lazy" alt="">
       <div class="contact-say">
         <h2 id="contact-name">If you’re hiring, I’d like to hear about it.</h2>
         <p class="contact-mail"><a href="mailto:natexhong@gmail.com">natexhong@gmail.com</a></p>
@@ -352,9 +385,9 @@
   <footer class="foot">
     <p>Nathan Hong, Richmond, BC</p>
     <p><button type="button" data-motion-switch hidden></button></p>
-    <p><a href="https://github.com/snoopryees/snoopryees.github.io/tree/main/town">How the town works</a></p>
+    <p><a href="https://github.com/snoopryees/snoopryees.github.io/tree/main/room">How the room works</a></p>
   </footer>
 
-  <script type="module" src="site.js?v=20"></script>
+  <script type="module" src="site.js?v=21"></script>
 </body>
 </html>
