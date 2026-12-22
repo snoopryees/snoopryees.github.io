@@ -97,7 +97,7 @@ function hotpot(k) {
   });
   k.post(6.2, y, -1.6, 1.1, 0.9);
   for (const [x, z, s] of [[-3.6, -2.2, 1], [1.8, -6.4, 0.85]]) k.at(x, y, z, 0.4, (q) => {
-    q.lathe(0, 0, 0, [[0.5, 0], [0.45, 0.8], [1.35, 0.85], [1.3, 1.3], [0.9, 1.75], [0.05, 1.9]], 16, paint("#a8683c", "felt", 2));
+    q.lathe(0, 0, 0, [[0.5, 0], [0.45, 0.8], [1.35, 0.85], [1.3, 1.3], [0.9, 1.75], [0, 1.9]], 16, paint("#a8683c", "felt", 2));
     q.post(0, 0, 0, 1.2, 1.6);
   }, s);
   // Corn on the cob
@@ -123,7 +123,7 @@ function hotpot(k) {
 
   // Bowls and sauce
   for (const [x, z, s] of [[12.6, -3.4, 1], [13.8, 1.6, 0.82]]) k.at(x, 0, z, 0, (q) => {
-    q.lathe(0, 0, 0, [[1.1, 0], [1.2, 0.35], [2.2, 1.2], [2.7, 2.3], [2.55, 2.35], [2, 1.3], [0.9, 0.6], [0.02, 0.55]], 26, white, { solid: true });
+    q.lathe(0, 0, 0, [[1.1, 0], [1.2, 0.35], [2.2, 1.2], [2.7, 2.3], [2.55, 2.35], [2, 1.3], [0.9, 0.6], [0, 0.55]], 26, white, { solid: true });
     q.tube(ring(26, 2.56, 1.85), 0.09, 5, paint("#3f6fd8", "plastic"), { closed: true });
   }, s);
   k.lathe(-13.6, 0, 6.4, [[1.5, 0], [1.6, 0.3], [1.6, 3.2], [0.9, 4.4], [0.6, 4.9], [0.6, 5.5]], 20, paint("#6b2a22", "glass", 3), { solid: true });
@@ -217,8 +217,18 @@ function hiips(k) {
   // A hard hat, taped edges, cones
   const hat = paint("#ffc72e", "plastic", 4);
   k.at(3.2, levels[2], -1.9, 0.3, (q) => {
-    q.lathe(0, 0, 0, [[3.1, 0], [3.2, 0.25], [2.55, 0.5], [2.5, 1.2], [2.1, 2.2], [1.2, 2.9], [0.02, 3.1]], 26, hat, { solid: true });
-    for (const s of [-0.7, 0, 0.7]) q.tube(Array.from({ length: 9 }, (_, i) => [s, 0.6 + Math.sin((i / 8) * Math.PI) * 2.6, Math.cos((i / 8) * Math.PI) * 2.45]), 0.24, 6, hat);
+    q.lathe(0, 0, 0, [[3.1, 0], [3.2, 0.25], [2.55, 0.5], [2.5, 1.2], [2.1, 2.2], [1.2, 2.9], [0, 3.1]], 26, hat, { solid: true });
+    // Three ridges that follow the dome
+    const dome = [[0, 3.1], [1.2, 2.9], [2.1, 2.2], [2.5, 1.2], [2.56, 0.45]];
+    const over = (r) => {
+      const i = Math.max(1, dome.findIndex(([far]) => r <= far + 1e-6));
+      const [[r0, y0], [r1, y1]] = [dome[i - 1], dome[i]];
+      return y0 + ((y1 - y0) * (r - r0)) / (r1 - r0);
+    };
+    for (const s of [-0.75, 0, 0.75]) q.tube(Array.from({ length: 17 }, (_, i) => {
+      const along = Math.cos((i / 16) * Math.PI) * Math.sqrt(2.55 ** 2 - s * s);
+      return [s, over(Math.hypot(s, along)), along];
+    }), 0.22, 8, hat);
   });
   for (const [x, z, w, turn] of [[3.6, 13.2, 9, 0.08], [12.6, 11.2, 7.5, 0.9]]) k.at(x, 0, z, turn, (q) => {
     for (const s of [-1, 1]) {
@@ -517,7 +527,7 @@ function handheld(k, { x, z, color, id, lean }) {
     // d-pad, two buttons, a grille
     h.slab(-1.5, 1.55, 0.12, 1.9, 0.62, 0.42, 0.14, black, { solid: false, seg: 1 });
     h.slab(-1.5, 0.91, 0.12, 0.62, 1.9, 0.42, 0.14, black, { solid: false, seg: 1 });
-    for (const [a, b, c] of [[0.9, 1.45, "#ffe071"], [2, 2.25, "#ffffff"]]) h.tip(a, b, 0, { pitch: Math.PI / 2 }, (q) => q.lathe(0, 0, 0, [[0.52, 0], [0.52, 0.2], [0.4, 0.34], [0.02, 0.38]], 16, paint(c, "plastic", 2, { glow: g })));
+    for (const [a, b, c] of [[0.9, 1.45, "#ffe071"], [2, 2.25, "#ffffff"]]) h.tip(a, b, 0, { pitch: Math.PI / 2 }, (q) => q.lathe(0, 0, 0, [[0.52, 0], [0.52, 0.2], [0.4, 0.34], [0, 0.38]], 16, paint(c, "plastic", 2, { glow: g })));
     for (let i = 0; i < 4; i++) h.slab(0.6 + i * 0.5, 0.42, 0.02, 0.2, 0.5, 0.1, 0.04, black, { solid: false, seg: 1 });
     strip(h, id, [-2.5, 10.05, 0.02], [5, 0, 0], [0, 0.6, 0]);
   });
@@ -558,21 +568,43 @@ function arcade(k) {
   // His controller, big enough to sit on
   k.at(1, 0.3, 15.4, 0.16, (c) => {
     const shell = paint("#f5f4fa", "plastic", 4);
-    c.sculpt([-5.2, 0, -3.4], [5.2, 2.8, 4.4], 0.42, (px, py, pz) => {
+    const shape = (px, py, pz) => {
       const s = Math.abs(px);
-      const slab = Math.hypot(Math.max(0, s - 2.4), Math.max(0, Math.abs(pz + 0.6) - 1.1), (py - 1.2) * 1.25) - 1.25;
+      const slab = Math.hypot(Math.max(0, s - 2.4), Math.max(0, Math.abs(pz + 0.3) - 1.5), (py - 1.2) * 1.25) - 1.25;
       const grip = Math.hypot(s - 3.5 - (pz - 0.4) * 0.22, Math.max(0, Math.abs(pz - 0.9) - 1.7), (py - 1.1) * 1.15) - 1.22;
       const m = Math.max(0, 1.1 - Math.abs(slab - grip)) / 1.1;
       return Math.max(Math.min(slab, grip) - m * m * 0.27, 0.02 - py);
-    }, shell);
-    for (const [px, pz] of [[-2.6, -0.9], [1.5, 0.9]]) {
-      c.drum(px, 2.1, pz, 0.85, 0.85, 0.25, 18, black);
-      c.lathe(px, 2.3, pz, [[0.3, 0], [0.3, 0.4], [0.75, 0.5], [0.75, 0.75], [0.05, 0.68]], 18, black);
+    };
+    c.sculpt([-5.4, 0, -3.6], [5.4, 2.9, 4.6], 0.27, shape, shell);
+    // Everything on top sits on the shell wherever that is, and leans the way it leans
+    const seat = (px, pz, draw) => {
+      let [low, high] = [1, 3];
+      for (let i = 0; i < 20; i++) {
+        const mid = (low + high) / 2;
+        if (shape(px, mid, pz) < 0) low = mid;
+        else high = mid;
+      }
+      const slope = (dx, dz) => (shape(px + dx, low, pz + dz) - shape(px - dx, low, pz - dz)) / (shape(px, low + 0.05, pz) - shape(px, low - 0.05, pz));
+      c.tip(px, low, pz, { pitch: Math.atan(slope(0, 0.05)), roll: -Math.atan(slope(0.05, 0)) }, draw);
+    };
+    const rubber = paint("#34323f", "plastic", 3);
+    for (const [px, pz] of [[-2.7, -0.75], [1.35, 0.55]]) {
+      seat(px, pz, (t) => {
+        t.lathe(0, 0, 0, [[1.02, -0.3], [1.02, 0.05], [0.94, 0.11], [0.84, 0.09], [0.5, 0.02], [0, 0.02]], 32, black);
+        t.lathe(0, 0, 0, [[0.36, 0], [0.32, 0.2], [0.36, 0.36]], 20, black);
+        t.lathe(0, 0.34, 0, [[0.34, 0], [0.68, 0.04], [0.76, 0.12], [0.76, 0.22], [0.71, 0.3], [0.62, 0.32], [0.52, 0.28], [0.3, 0.23], [0, 0.22]], 32, rubber);
+      });
     }
-    c.slab(-1.4, 2.05, 0.9, 1.5, 0.35, 0.5, 0.12, black, { solid: false, seg: 1 });
-    c.slab(-1.4, 2.05, 0.9, 0.5, 0.35, 1.5, 0.12, black, { solid: false, seg: 1 });
-    [["#ffe071", 0, -0.7], ["#ff7d6b", 0.7, 0], ["#4fc3a1", 0, 0.7], ["#6b9bff", -0.7, 0]].forEach(([color, a, b]) => c.lathe(2.8 + a, 2.1, -0.9 + b, [[0.34, 0], [0.34, 0.25], [0.02, 0.34]], 12, paint(color, "plastic", 2, { glow: g })));
-    c.solid(0, 0, -0.4, 8.4, 2.35, 3.6, 2.35, { bounce: 5 });
+    seat(-1.35, 0.55, (t) => {
+      t.lathe(0, 0, 0, [[0.86, -0.3], [0.86, 0.03], [0.8, 0.07], [0, 0.07]], 32, paint("#dddbe8", "plastic", 3));
+      t.slab(0, 0, 0, 1.3, 0.24, 0.42, 0.1, rubber, { solid: false });
+      t.slab(0, 0, 0, 0.42, 0.24, 1.3, 0.1, rubber, { solid: false });
+    });
+    [["#ffe071", 0, -0.62], ["#ff7d6b", 0.62, 0], ["#4fc3a1", 0, 0.62], ["#6b9bff", -0.62, 0]].forEach(([color, a, b]) =>
+      seat(2.75 + a, -0.75 + b, (t) => t.lathe(0, 0, 0, [[0.3, -0.3], [0.3, 0.1], [0.27, 0.16], [0.18, 0.2], [0, 0.21]], 20, paint(color, "plastic", 2, { glow: g })))
+    );
+    for (const px of [-0.42, 0.42]) seat(px, -0.75, (t) => t.lathe(0, 0, 0, [[0.14, -0.2], [0.14, 0.04], [0.1, 0.07], [0, 0.07]], 14, rubber));
+    c.solid(0, 0, -0.2, 8.4, 2.35, 4, 2.35, { bounce: 5 });
   });
 }
 
