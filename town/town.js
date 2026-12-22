@@ -1,8 +1,6 @@
 // Puts the town together and draws it.
 
 import {
-  BufferAttribute,
-  BufferGeometry,
   CatmullRomCurve3,
   Color,
   Mesh,
@@ -12,8 +10,10 @@ import {
   WebGLRenderer,
 } from "./vendor/three.js";
 import { Kit } from "./kit.js";
+import { toGeometry } from "./mesh.js";
+import { Hero } from "./hero.js";
 import { makeTextures } from "./textures.js";
-import { SkyBake, castMaterial, drawSunShadow, makeUniforms, worldMaterial } from "./light.js";
+import { HeroShadow, SkyBake, castMaterial, drawSunShadow, makeUniforms, worldMaterial } from "./light.js";
 import { setClock } from "./clock.js";
 import { makeMountains, makePetals, makeSky, makeWater } from "./backdrop.js";
 import { Garden } from "./plants.js";
@@ -23,16 +23,6 @@ import { CIRCUIT, SITES, TRACK, buildPlaces, lampList } from "./places.js";
 const tint = new Color();
 const CENTER = new Vector3(0, 6, -2);
 const RADIUS = 82;
-
-export function toGeometry(kit) {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new BufferAttribute(new Float32Array(kit.position), 3));
-  geometry.setAttribute("normal", new BufferAttribute(new Float32Array(kit.normal), 3));
-  geometry.setAttribute("color", new BufferAttribute(new Uint8Array(kit.color), 4, true));
-  geometry.setAttribute("surface", new BufferAttribute(new Float32Array(kit.surface), 3));
-  geometry.setIndex(new BufferAttribute(new Uint32Array(kit.index), 1));
-  return geometry;
-}
 
 export class Town {
   constructor(canvas, font) {
@@ -69,11 +59,16 @@ export class Town {
     this.scene.add(plants.mesh);
 
     this.casters = new Scene();
+    this.castPlain = castMaterial();
     const shell = new Mesh(geometry, castMaterial());
     shell.frustumCulled = false;
     this.casters.add(shell, plants.caster);
 
     this.scene.add(makeSky(this.uniforms), makeMountains(this.uniforms), makeWater(this.uniforms, SHORE));
+    this.hero = new Hero(this.uniforms);
+    this.actors = new Scene();
+    this.actors.add(this.hero.group, this.hero.cloak);
+    this.shade = new HeroShadow(this.uniforms, this.actors);
     this.petals = makePetals(this.uniforms, 420);
     this.scene.add(this.petals);
 
@@ -93,9 +88,17 @@ export class Town {
     if (this.bake && this.bake.step(8)) this.bake = null;
     this.uniforms.uTime.value = time;
     this.petals.material.uniforms.uAround.value = [this.camera.position.x * 0.5, 0, this.camera.position.z * 0.5];
-    this.renderer.info.reset();
-    this.renderer.setRenderTarget(null);
-    this.renderer.render(this.scene, this.camera);
+    const { renderer, scene, actors, camera, hero } = this;
+    renderer.info.reset();
+    actors.overrideMaterial = this.castPlain;
+    this.shade.draw(renderer, hero.group.position.x, hero.group.position.y, hero.group.position.z);
+    actors.overrideMaterial = null;
+    renderer.setRenderTarget(null);
+    renderer.autoClear = true;
+    renderer.render(actors, camera);
+    renderer.autoClear = false;
+    renderer.render(scene, camera);
+    renderer.autoClear = true;
   }
 
   setClock(t) {

@@ -1,6 +1,7 @@
 // How the town is lit.
 //
-//   Sun    one shadow map, drawn once, because nothing solid ever moves.
+//   Sun    one shadow map, drawn once, because nothing solid ever moves. The hero gets a
+//          small one that follows along, plus a soft dark patch underfoot.
 //   Sky    gathered per corner when the town loads: draw the town's depth from about a
 //          hundred points in the sky, and count how many of them each corner can see. That
 //          is what puts the soft dark under eaves and between letters.
@@ -54,6 +55,9 @@ export function makeUniforms() {
     uShadow: { value: null },
     uShadowMatrix: { value: new Matrix4() },
     uShadowTexel: { value: 1 / 4096 },
+    uHeroShadow: { value: null },
+    uHeroMatrix: { value: new Matrix4() },
+    uHeroAt: { value: new Vector3(0, -100, 0) },
     uBake: { value: null },
     uBakeScale: { value: 1 },
     uGlow: { value: new Float32Array(GLOWS) },
@@ -97,6 +101,9 @@ uniform float uFog, uNight;
 uniform sampler2DShadow uShadow;
 uniform mat4 uShadowMatrix;
 uniform float uShadowTexel;
+uniform sampler2DShadow uHeroShadow;
+uniform mat4 uHeroMatrix;
+uniform vec3 uHeroAt;
 uniform vec4 uLampAt[${LAMPS}];
 uniform vec3 uLampColor[${LAMPS}];
 
@@ -105,9 +112,30 @@ float sunlight(vec3 p, vec3 n) {
   if (c.x <= 0.0 || c.x >= 1.0 || c.y <= 0.0 || c.y >= 1.0 || c.z >= 1.0) return 1.0;
   c.z -= 0.0006;
   float t = uShadowTexel * 1.7;
-  return (texture(uShadow, c) * 2.0
+  float s = (texture(uShadow, c) * 2.0
     + texture(uShadow, c + vec3(t, t * 0.4, 0.0)) + texture(uShadow, c + vec3(-t * 0.4, t, 0.0))
     + texture(uShadow, c + vec3(-t, -t * 0.4, 0.0)) + texture(uShadow, c + vec3(t * 0.4, -t, 0.0))) / 6.0;
+  #ifndef SELF
+  vec3 h = (uHeroMatrix * vec4(p, 1.0)).xyz;
+  if (h.x > 0.01 && h.x < 0.99 && h.y > 0.01 && h.y < 0.99 && h.z < 1.0) {
+    float q = 0.0045;
+    s *= (texture(uHeroShadow, h) * 2.0
+      + texture(uHeroShadow, h + vec3(q, q * 0.4, 0.0)) + texture(uHeroShadow, h + vec3(-q * 0.4, q, 0.0))
+      + texture(uHeroShadow, h + vec3(-q, -q * 0.4, 0.0)) + texture(uHeroShadow, h + vec3(q * 0.4, -q, 0.0))) / 6.0;
+  }
+  #endif
+  return s;
+}
+
+// How much of the sky the hero hides from a point: a ball is close enough.
+float underfoot(vec3 p, vec3 n) {
+  #ifdef SELF
+  return 1.0;
+  #else
+  vec3 to = uHeroAt - p;
+  float d2 = dot(to, to);
+  return 1.0 - 0.62 * clamp(max(dot(n, to), 0.0) * 0.16 / (d2 * sqrt(d2) + 0.02), 0.0, 1.0);
+  #endif
 }
 
 vec3 lamps(vec3 p, vec3 n) {
@@ -196,10 +224,17 @@ void main() {
   vec3 g = grain.rgb * 2.0;
   vec3 albedo = vTint * g * g;
   vec3 n = normalize(vNormal);
+  #ifdef TWOSIDED
+  if (!gl_FrontFacing) {
+    n = -n;
+    albedo = pow(INSIDE, vec3(2.2)) * g * g;
+  }
+  #endif
   float facing = max(dot(n, uSunDir), 0.0);
   float sun = facing > 0.0 ? facing * sunlight(vWorld, n) : 0.0;
   vec3 light = uSun * sun + uAmbient * vSky.x + uBounce * vSky.y;
   if (uNight > 0.0) light += lamps(vWorld, n) * uNight;
+  light *= underfoot(vWorld, n);
   vec3 c = albedo * light;
 
   int layer = int(vSurface.z + 0.5);
@@ -291,6 +326,34 @@ export function drawSunShadow(renderer, uniforms, casters, center, radius, size)
   renderer.render(casters, camera);
   renderer.setRenderTarget(null);
   uniforms.uShadow.value = target.depthTexture;
+}
+
+// The one shadow that is redrawn: whatever is in `scene`, in a box about the hero.
+export class HeroShadow {
+  constructor(uniforms, scene, size = 512) {
+    this.uniforms = uniforms;
+    this.scene = scene;
+    this.target = depthTarget(size);
+    this.camera = new OrthographicCamera();
+    this.center = new Vector3();
+    uniforms.uHeroShadow.value = this.target.depthTexture;
+  }
+
+  draw(renderer, x, y, z) {
+    this.uniforms.uHeroAt.value.set(x, y + 0.55, z);
+    this.center.set(x, y + 0.8, z);
+    const radius = 2.2;
+    const camera = this.camera;
+    const matrix = aim(camera, this.uniforms.uSunDir.value, this.center, radius);
+    // Reach far down the light, so the shadow still lands during a high jump
+    camera.far = 60;
+    camera.updateProjectionMatrix();
+    this.uniforms.uHeroMatrix.value.copy(matrix.copy(HALF).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse));
+    renderer.setRenderTarget(this.target);
+    renderer.clear();
+    renderer.render(this.scene, camera);
+    renderer.setRenderTarget(null);
+  }
 }
 
 export class SkyBake {
