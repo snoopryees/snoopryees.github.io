@@ -10,6 +10,8 @@ import { buildBehind, buildDesk, buildNook, buildWays } from "./desk.js";
 import { POT, SITES, STATION, buildPlaces, curve } from "./places.js";
 import { PRINTS } from "./print.js";
 import { Ground, Walker } from "./walk.js";
+import { Hero } from "./hero.js";
+import { makeUniforms } from "./light.js";
 
 const json = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url)));
 const kit = new Kit(json("../type/name.json"));
@@ -433,4 +435,46 @@ test("stops when a key is let go with Alt still down", async () => {
   assert.equal(input.read().read, true);
   assert.equal(input.read().read, false);
   input.end();
+});
+
+// A surface that faces away from where it is lit can't be seen from outside, only through
+test("nothing is built inside out", () => {
+  const { position: p, normal: n, index } = kit;
+  const wrong = new Set();
+  for (let t = 0; t < index.length; t += 3) {
+    const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3];
+    const u = [0, 1, 2].map((k) => p[b + k] - p[a + k]);
+    const v = [0, 1, 2].map((k) => p[c + k] - p[a + k]);
+    const face = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const size = Math.hypot(...face);
+    const lit = [0, 1, 2].map((k) => (n[a + k] + n[b + k] + n[c + k]) / 3);
+    if (size > 0.02 && (face[0] * lit[0] + face[1] * lit[1] + face[2] * lit[2]) / size < -0.6) wrong.add([0, 1, 2].map((k) => Math.round(p[a + k])).join(", "));
+  }
+  assert.equal(wrong.size, 0, `inside out near ${[...wrong].slice(0, 12).join(" / ")}`);
+});
+
+// Whatever he has been doing, and however fast the screen is, a moment later the cloak hangs straight
+test("the cloak always comes back down", () => {
+  const open = new Ground([{ solids: [], posts: [] }], { west: -900, east: 900, north: -900, south: 900 });
+  const cloak = new Hero(makeUniforms());
+  for (const rate of [30, 60, 144, 240]) {
+    const random = dice(rate);
+    for (let n = 0; n < 5; n++) {
+      const hero = new Walker(open, 0, 0, 0);
+      cloak.settle(hero);
+      const run = (long, push, jump) => {
+        for (let t = 0; t < long; t += 1 / rate) {
+          hero.step(1 / rate, push, jump);
+          cloak.update(hero, 1 / rate);
+        }
+      };
+      for (let k = 0; k < 9; k++) {
+        const way = random() * Math.PI * 2;
+        run(0.15 + random() * 0.6, { x: Math.sin(way), z: Math.cos(way) }, random() < 0.4);
+      }
+      run(2.5, still, false);
+      const off = Math.max(...cloak.points.map((v, i) => Math.abs(v - cloak.aim[i])));
+      assert.ok(off < 0.1, `at ${rate} frames a second a corner was still ${off.toFixed(2)} out of place`);
+    }
+  }
 });

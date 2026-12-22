@@ -299,6 +299,12 @@ export class Hero {
       const wide = 0.2 + 0.29 * t ** 0.8;
       return [Math.sin(a) * wide, NECK - (NECK - HEM) * t, Math.cos(a) * wide];
     };
+    // Where every point hangs when nothing is happening, on him and then in the room
+    this.hang = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) this.hang.set(this.shape(Math.floor(i / COLS), i % COLS), i * 3);
+    this.aim = new Float32Array(count * 3);
+    this.last = null; // where his shoulders were a frame ago
+    this.stood = 0; // how long he has been standing still
     const link = (a, b, stiff) => {
       const p = this.shape(Math.floor(a / COLS), a % COLS);
       const q = this.shape(Math.floor(b / COLS), b % COLS);
@@ -326,14 +332,10 @@ export class Hero {
       this.tail.was = state.yaw;
     }
     this.group.updateMatrixWorld(true);
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const v = this.v.set(...this.shape(r, c)).applyMatrix4(this.body.matrixWorld);
-        const i = (r * COLS + c) * 3;
-        this.points.set([v.x, v.y, v.z], i);
-        this.before.set([v.x, v.y, v.z], i);
-      }
-    }
+    this.last = this.shoulders();
+    this.hung();
+    this.points.set(this.aim);
+    this.before.set(this.aim);
     smooth(this.cloak.geometry);
   }
 
@@ -431,8 +433,28 @@ export class Hero {
     this.cloth(dt, state);
   }
 
+  // Between his shoulders, where the cloak hangs from
+  shoulders() {
+    const { x, y, z } = this.v.set(0, 1, 0).applyMatrix4(this.body.matrixWorld);
+    return { x, y, z, yaw: this.group.rotation.y };
+  }
+
+  // Where it would hang right now, stirring a little in the air
+  hung(sit) {
+    const { v, time } = this;
+    for (let i = 0; i < COLS * ROWS; i++) {
+      v.fromArray(this.hang, i * 3);
+      if (sit) v.y = Math.max(v.y, 0.56); // gathered up on the seat
+      v.applyMatrix4(this.body.matrixWorld);
+      const low = (Math.floor(i / COLS) / (ROWS - 1)) ** 2;
+      v.x += low * (0.03 * Math.sin(time * 1.7) + 0.012 * Math.sin(time * 2.6 + i * 0.9));
+      v.z += low * 0.025 * Math.sin(time * 1.3 + i * 0.4);
+      v.toArray(this.aim, i * 3);
+    }
+  }
+
   cloth(dt, state) {
-    const { points: p, before: q, rest, hands, glide, v } = this;
+    const { points: p, before: q, rest, hands, glide, aim, last } = this;
     this.arms.forEach((arm, i) => hands[i].set(0, -0.33, 0).applyMatrix4(arm.matrixWorld));
     const m = this.body.matrixWorld;
     const steps = Math.min(4, Math.max(1, Math.round(dt / 0.0085)));
@@ -440,24 +462,57 @@ export class Hero {
     const gust = Math.sin(this.time * 1.7) * 0.5 + Math.sin(this.time * 4.1) * 0.25;
     const cx = m.elements[12];
     const cz = m.elements[14];
+
+    // The cloak goes along with him and feels only part of each move. Left to lag, it wrapped
+    // round him on a quick turn and was dragged off by the coaster.
+    const sit = !!state.sitting;
+    const free = 1 - glide;
+    const [along, up, round] = sit ? [0.94, 0.94, 1] : [0.6 * free, 0.8 * free, 0.85];
+    const now = (this.last = this.shoulders());
+    const turn = Math.atan2(Math.sin(now.yaw - last.yaw), Math.cos(now.yaw - last.yaw)) * round;
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    for (const a of [p, q]) {
+      for (let o = COLS * 3; o < a.length; o += 3) {
+        const x = a[o] - last.x;
+        const z = a[o + 2] - last.z;
+        a[o] = last.x + x * cos + z * sin + (now.x - last.x) * along;
+        a[o + 1] += (now.y - last.y) * up;
+        a[o + 2] = last.z - x * sin + z * cos + (now.z - last.z) * along;
+      }
+    }
+    this.hung(sit);
+    const neck = p.slice(0, COLS * 3);
+    // It remembers its shape: barely on the move, more once he stops, and firmly after a moment
+    // of standing still, so no fold can last
+    const calm = 1 - Math.min(1, state.speed / 3);
+    this.stood = state.grounded && calm > 0.9 ? this.stood + dt : 0;
+    const hold = sit ? 0.08 : state.grounded ? 0.004 + 0.036 * calm + Math.min(0.9, this.stood * 0.6) : 0.004;
+    const reach = 1 + glide * 0.8; // how far round him a point may swing
+    // Rates are per 1/120 s, whatever the screen runs at. Per frame, a 240 Hz screen had twice the
+    // drag, and the cloak came down as if it were under water.
+    const beat = h * 120;
+    const drag = 0.95 ** (beat * (1 + glide));
+    const first = (drag * h) / (this.h || h);
+    const ease = 1 - (1 - hold) ** beat;
+    const passes = Math.max(1, Math.round(4 * beat));
+    this.h = h;
+    const [hx, hy, hz] = this.v.set(0, 1.24, -0.03).applyMatrix4(m).toArray();
+
     for (let step = 0; step < steps; step++) {
       for (let i = COLS; i < COLS * ROWS; i++) {
         const o = i * 3;
         const flutter = Math.sin(this.time * 13 + i * 1.7) * (0.5 + state.speed * 0.3);
-        const force = [0.9 + gust * 0.8 + flutter, -8.5, gust * 0.5 + flutter * 0.6];
+        const force = [0.9 + gust * 0.8 + flutter, 4 * glide - 12, gust * 0.5 + flutter * 0.6];
         for (let k = 0; k < 3; k++) {
           const now = p[o + k];
-          p[o + k] = now + (now - q[o + k]) * 0.95 + force[k] * h * h;
-          q[o + k] = now;
+          const back = (aim[o + k] - now) * ease;
+          p[o + k] = now + (now - q[o + k]) * (step ? drag : first) + force[k] * h * h + back;
+          q[o + k] = now + back * 0.9;
         }
       }
-      for (let c = 0; c < COLS; c++) {
-        v.set(...this.shape(0, c)).applyMatrix4(m);
-        p.set([v.x, v.y, v.z], c * 3);
-        q.set([v.x, v.y, v.z], c * 3);
-      }
+      for (let o = 0; o < neck.length; o++) p[o] = neck[o] + ((aim[o] - neck[o]) * (step + 1)) / steps;
       const loose = 1 + glide * 0.35;
-      for (let pass = 0; pass < 4; pass++) {
+      for (let pass = 0; pass < passes; pass++) {
         for (const [a, b, long, stiff] of rest) {
           const i = a * 3;
           const j = b * 3;
@@ -497,12 +552,36 @@ export class Hero {
             p[o + 2] += (dz / r) * (keep - r);
           }
           if (tall < 0.05 && state.grounded) p[o + 1] = state.y + 0.05;
+          // and off his head
+          const [ox, oy, oz] = [p[o] - hx, p[o + 1] - hy, p[o + 2] - hz];
+          const near = Math.hypot(ox, oy, oz) || 1e-6;
+          if (near < 0.36) {
+            const out = 0.36 / near;
+            p[o] = hx + ox * out;
+            p[o + 1] = hy + oy * out;
+            p[o + 2] = hz + oz * out;
+          }
         }
+      }
+      // It can't swing round to his other side or stand up over his head
+      for (let i = COLS; i < COLS * ROWS; i++) {
+        const o = i * 3;
+        const dx = p[o] - cx;
+        const dz = p[o + 2] - cz;
+        const own = state.yaw + OPEN + ((i % COLS) / (COLS - 1)) * (Math.PI * 2 - OPEN * 2);
+        const off = Math.atan2(Math.sin(Math.atan2(dx, dz) - own), Math.cos(Math.atan2(dx, dz) - own));
+        if (Math.abs(off) > reach) {
+          const r = Math.hypot(dx, dz);
+          p[o] = q[o] = cx + Math.sin(own + Math.sign(off) * reach) * r;
+          p[o + 2] = q[o + 2] = cz + Math.cos(own + Math.sign(off) * reach) * r;
+        }
+        const top = aim[o + 1] + 0.5 + glide * 0.3;
+        if (p[o + 1] > top) p[o + 1] = q[o + 1] = top;
       }
     }
     // A long stall must not tie it in a knot
-    const last = (COLS * ROWS - 1) * 3;
-    if (!(Math.hypot(p[last] - state.x, p[last + 1] - state.y, p[last + 2] - state.z) < 5)) this.settle();
+    const hem = p.length - 3;
+    if (!(Math.hypot(p[hem] - state.x, p[hem + 1] - state.y, p[hem + 2] - state.z) < 5)) this.settle();
     smooth(this.cloak.geometry);
   }
 }
