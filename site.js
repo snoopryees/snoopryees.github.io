@@ -29,6 +29,32 @@ if (!still.matches) {
   }
 }
 
+/* The town. Its still is swapped for the live one where that's cheap: a mouse, room to show
+   it, a real graphics card, and nobody asking for less motion or less data. Everywhere else
+   it loads when the button is pressed. */
+const stage = document.querySelector("[data-stage]"), walks = $$("[data-walk]");
+if (window.WebGL2RenderingContext && window.HTMLDialogElement) {
+  let town;
+  const load = () => (town ??= import("./town/index.js?v=20").then((m) => m.mount(stage, { calm: still.matches })));
+  const walk = async (button) => {
+    const label = button?.textContent;
+    if (button) { button.disabled = true; button.textContent = "Building the town"; }
+    try { (await load()).play(); }
+    catch (e) { console.error(e); if (button) button.after(Object.assign(document.createElement("span"), { textContent: "This browser couldn’t draw it. Everything in it is on this page too." })); }
+    if (button) { button.disabled = false; button.textContent = label; }
+  };
+  for (const button of walks) { button.hidden = false; button.addEventListener("click", () => walk(button)); }
+  if (location.hash === "#town") walk(walks[0]);
+
+  const roomy = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 60rem) and (min-aspect-ratio: 1/1)").matches;
+  if (roomy && !still.matches && !navigator.connection?.saveData) {
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    const soon = () => (window.requestIdleCallback ?? setTimeout)(() => load().then((t) => t.live()).catch((e) => console.error(e)), { timeout: 1500 });
+    if (gl) document.readyState === "complete" ? soon() : addEventListener("load", soon);
+  }
+}
+
 /* The interactive pieces load when their section is about a screen away */
 const toys = { race: "[data-race]", receipt: "[data-receipt]", abalone: "[data-board]", dodge: "[data-arena]", waits: "[data-waits]", scan: "[data-scan]" };
 const near = new IntersectionObserver((entries) => {

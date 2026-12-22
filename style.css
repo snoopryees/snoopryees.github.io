@@ -42,6 +42,8 @@
   height: 100%;
 }
 .still { object-fit: cover; object-position: 50% 85%; }
+.stage canvas { opacity: 0; }
+.stage canvas.on { opacity: 1; transition: opacity 700ms var(--out); }
 
 .intro {
   display: grid;
