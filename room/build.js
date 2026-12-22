@@ -8,8 +8,9 @@ import { makeTextures } from "./textures.js";
 import { printLogos, printRug, sheetTexture } from "./print.js";
 import { CIRCUIT, HeroShadow, SkyBake, aimWindow, castMaterial, drawSunShadow, makeUniforms, worldMaterial } from "./light.js";
 import { setClock } from "./clock.js";
-import { BED, buildBed, buildDesk, buildRug, buildShell, buildStart, buildTrim, buildWalls, buildWindow } from "./bedroom.js";
-import { GALAXY, SITES, buildPlaces, lampList } from "./places.js";
+import { BED, buildBed, buildRug, buildShell, buildStart, buildTrim, buildWalls, buildWindow } from "./bedroom.js";
+import { buildBehind, buildDesk, buildNook, buildWays } from "./desk.js";
+import { GALAXY, SITES, buildPlaces, curve, lampList } from "./places.js";
 import { Piper } from "./piper.js";
 
 const tint = new Color();
@@ -19,9 +20,9 @@ const RADIUS = 86;
 export class Room {
   // `rest` is awaited between the heavy steps, so building the room never holds the page up.
   static async build(canvas, letters, { base = "/", rest = () => {}, ...options } = {}) {
-    const sheet = printLogos(base);
+    const paper = Promise.all([printLogos(base), fetch(`${base}logos/standees.json`).then((r) => r.json())]);
     const room = new Room(canvas, base, options);
-    for (const _ of room.raise(letters, await sheet)) await rest();
+    for (const _ of room.raise(letters, ...(await paper))) await rest();
     await Promise.all([[room.scene, room.camera], [room.actors, room.camera], [room.casters, room.camera]].map((pair) => room.renderer.compileAsync(...pair)));
     return room;
   }
@@ -46,7 +47,7 @@ export class Room {
     this.camera = new PerspectiveCamera(36, 1, 0.1, 400);
   }
 
-  *raise(letters, sheet) {
+  *raise(letters, sheet, standees) {
     const { renderer, uniforms, options } = this;
     const sharp = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     uniforms.uTex.value = yield* makeTextures(sharp);
@@ -56,6 +57,7 @@ export class Room {
     yield;
 
     const kit = (this.kit = new Kit(letters));
+    kit.standees = standees;
     // The walls come first so the shadow can leave them out: the room is lit like a stage,
     // with the roof off.
     buildShell(kit);
@@ -66,11 +68,17 @@ export class Room {
     yield;
     buildBed(kit);
     yield;
-    buildDesk(kit);
     buildWalls(kit);
     buildStart(kit);
     yield;
-    yield* buildPlaces(kit);
+    buildDesk(kit);
+    buildNook(kit);
+    buildWays(kit);
+    yield;
+    buildBehind(kit);
+    yield;
+    this.track = curve();
+    yield* buildPlaces(kit, this.track);
 
     const geometry = toGeometry(kit);
     this.world = new Mesh(geometry, worldMaterial(uniforms, { BAKED: "" }));

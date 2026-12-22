@@ -4,9 +4,10 @@
 // x runs left to right, z runs from the headboard (back) towards you, y is up. One unit is
 // about 3.6 cm, so the bed is a hill and the desk is a cliff.
 
-import { dice, hex, paint } from "./kit.js";
+import { dice, paint } from "./kit.js";
 import { CIRCUIT } from "./light.js";
-import { DECALS } from "./print.js";
+import { DECALS, PRINTS } from "./print.js";
+import { black, pale, white } from "./props.js";
 
 export const ROOM = { left: -56, right: 56, back: -60, front: 62, high: 62 };
 export const EDGE = { west: -55, east: 55, north: -53, south: 60 };
@@ -18,12 +19,6 @@ export const DESK = { x0: 26, x1: 55, z0: -57, z1: -33, top: 19 };
 // You start on the end of a ruler, sticking out over the room like a diving board
 export const RULER = { x: -7.2, z0: 43.2, z1: 66, wide: 3.5, top: 18.6 };
 export const START = { x: -7, y: RULER.top, z: 45.6, yaw: Math.PI - 0.12 };
-
-const white = paint("#f1eff6", "plastic", 4);
-const oak = paint("#d9a566", "wood", 9);
-const pale = paint("#e8c48d", "wood", 7);
-const black = paint("#2b2a33", "plastic", 4);
-const steel = paint("#c9ced8", "metal", 3);
 
 // The box it all happens in ---------------------------------------------------------------
 
@@ -233,6 +228,23 @@ export function buildBed(kit) {
   buildName(kit);
 }
 
+// One of the logos, cut out and sewn to the front of the duvet, following it down. x is its
+// left side and `from` how far over the edge of the bed it starts, measured along the cloth.
+export function duvetPatch(kit, name, x, from, wide) {
+  const { wide: a, tall: b, edge } = kit.standees[name];
+  const [u0, v0, u1, v1] = PRINTS[name];
+  const high = (wide * b) / a;
+  const at = (px, py, pz) => {
+    const p = drape(x + px, BED.z1 + from + high - py);
+    return [p[0], p[1] + pz * 0.25, p[2] + pz];
+  };
+  const shape = edge.map(([u, v]) => [u * wide, (1 - v) * high]);
+  const front = paint("#ffffff", "logo", 1, { glow: CIRCUIT[name] });
+  kit.bend(at, (k) => k.plate([shape], 0.32, 0.3, paint("#fbf7ff", "felt", 2), { front, back: null, grain: 1, uv: (p) => [u0 + (u1 - u0) * (p[0] / wide), v0 + (v1 - v0) * (p[1] / high)] }));
+  const inside = shape.map(([px, py]) => at(wide / 2 + (px - wide / 2) * 0.966, high / 2 + (py - high / 2) * 0.95, 0.35));
+  kit.sew(inside, paint("#5b6bd6", "thread", 1), { closed: true, dash: 0.42, gap: 0.3, wide: 0.13, up: [0, 0.35, 0.94] });
+}
+
 // His name in stuffed felt, sewn on both sides. The O is a button. -------------------------
 
 export const NAME = { x: -43, high: 10.5, front: -31.5, behind: -39.5 };
@@ -291,50 +303,10 @@ export function button(k, x, y, z, r, color = "#ffcf3f", { solid = true } = {}) 
   if (solid) k.standing([ring(r, 20)], z + thick, thick * 2);
 }
 
-// The desk ----------------------------------------------------------------------------------
-
-export function buildDesk(kit) {
-  const { x0, x1, z0, z1, top } = DESK;
-  const mid = (x0 + x1) / 2;
-  kit.slab(mid, top - 1.1, (z0 + z1) / 2, x1 - x0, 1.1, z1 - z0, 0.35, white);
-  for (const x of [x0 + 2.6, x1 - 2.6]) {
-    kit.slab(x, 0, (z0 + z1) / 2, 2.4, 0.9, z1 - z0 - 4, 0.35, white);
-    kit.slab(x, 0.6, (z0 + z1) / 2 - 2, 2, top - 1.6, 3, 0.35, white);
-  }
-}
-
 // Things on the walls ------------------------------------------------------------------------
 
 export function buildWalls(kit) {
   const z = ROOM.back;
-
-  // The guitar, on its hook
-  kit.tip(20.6, 22, z + 1.7, { roll: 0.03 }, (g) => {
-    const wood = paint("#d9803a", "wood", 6);
-    const side = paint("#8a4524", "wood", 5);
-    const neck = paint("#4a2c22", "wood", 5);
-    const shape = [];
-    // Two circles pinched together
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2;
-      const y = Math.sin(a);
-      const pinch = 1 - 0.27 * Math.exp(-(((y - 0.18) / 0.27) ** 2));
-      const w = (y > 0.18 ? 4.35 : 5.55) * pinch + (Math.abs(y) > 0.9 ? 0.1 : 0);
-      shape.push([Math.cos(a) * w * Math.min(1, 1.12 - 0.12 * Math.abs(y)), 7 + y * 7]);
-    }
-    const hole = Array.from({ length: 20 }, (_, i) => [Math.cos((-i / 20) * Math.PI * 2) * 1.55, 8.6 + Math.sin((-i / 20) * Math.PI * 2) * 1.55]);
-    g.plate([shape, hole], 1.1, 2.4, wood, { side, back: null });
-    g.box(0, 6.8, -0.6, 4, 4, 0.2, paint("#2a1712"), { solid: false, faces: "s" });
-    g.tube(Array.from({ length: 24 }, (_, i) => [Math.cos((i / 24) * 6.2832) * 1.8, 8.6 + Math.sin((i / 24) * 6.2832) * 1.8, 1.12]), 0.12, 5, paint("#f4e3c0"), { closed: true });
-    g.slab(0, 3.4, 1.25, 4.2, 0.7, 0.5, 0.2, neck, { solid: false });
-    g.slab(0, 10.4, 1.35, 1.5, 15.6, 0.7, 0.2, neck, { solid: false });
-    g.slab(0, 25.8, 1.2, 2.3, 4.2, 0.6, 0.3, neck, { solid: false });
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
-      g.tube([[s * 1.1, 26.7 + i * 1.15, 1.3], [s * 1.7, 26.7 + i * 1.15, 1.3]], 0.14, 6, steel);
-      g.ball(s * 1.95, 26.7 + i * 1.15, 1.3, 0.38, 0.3, 0.22, paint("#f4ead2", "plastic"), { rows: 5, cols: 8 });
-    }
-    for (let i = 0; i < 6; i++) g.tube([[-0.55 + i * 0.22, 3.8, 1.85], [-0.45 + i * 0.18, 25.8, 1.85]], 0.035, 4, steel);
-  });
 
   // Three black cups on a bar
   kit.at(-14, 42.6, z + 0.8, 0, (l) => {
@@ -356,10 +328,6 @@ export function buildWalls(kit) {
     for (const s of [-1, 1]) c.tip(s * 2.6, 3.2, 0, { roll: s * 0.42 }, (e) => e.ball(0, -1.7, 0, 0.85, 2.5, 1.35, ear, { rows: 8, cols: 12 }));
     c.slab(0, 5.4, -2.2, 0.9, 3, 0.6, 0.2, paint("#6b4a35", "wood", 3), { solid: false });
   });
-
-  // The long shelf over the desk
-  kit.slab(40, 38.4, z + 4.2, 32, 1, 8, 0.25, oak, { grain: 2.4 });
-  for (const x of [28, 52]) kit.slab(x, 35.4, z + 3, 0.7, 3, 5.6, 0.3, white, { solid: false });
 }
 
 // A clear box with a lid
@@ -424,4 +392,3 @@ export function buildStart(kit) {
   kit.solid(-1, 0, sz, w, h, d);
 }
 
-export { black, oak, pale, steel, white, hex };

@@ -268,13 +268,13 @@ export class Kit {
 
   // A board from one point to another, `thick` through and with its top on the line.
   // Lean it on something and it becomes a ramp.
-  ramp(a, b, wide, thick, pt, { solid = true, grain = 2, round = 0.08 } = {}) {
+  ramp(a, b, wide, thick, pt, { solid = true, grain = 2, round = 0.08, ghost = false } = {}) {
     const run = Math.hypot(b[0] - a[0], b[2] - a[2]);
     const rise = b[1] - a[1];
     const long = Math.hypot(run, rise);
     const yaw = Math.atan2(-(b[2] - a[2]), b[0] - a[0]);
     this.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, yaw, (k) => {
-      k.tip(0, 0, 0, { roll: Math.atan2(rise, run) }, (r) => r.slab(0, -thick, 0, long, thick, wide, round, pt, { grain }));
+      if (!ghost) k.tip(0, 0, 0, { roll: Math.atan2(rise, run) }, (r) => r.slab(0, -thick, 0, long, thick, wide, round, pt, { grain }));
       if (solid) k.solid(0, -rise / 2 - thick, 0, run, thick, wide, rise + thick, { under: thick });
     });
     return this;
@@ -627,6 +627,21 @@ export class Kit {
       }
     });
     if (solid) this.standing(paths, z, depth);
+    return this;
+  }
+
+  // Draw something flat and facing +z, then move every corner of it: map(x, y, z) says where.
+  bend(map, draw) {
+    const start = this.count;
+    draw(this);
+    const e = 0.05;
+    for (let i = start * 3; i < this.count * 3; i += 3) {
+      const [x, y, z] = this.position.subarray(i, i + 3);
+      const across = sub(map(x + e, y, z), map(x - e, y, z));
+      const up = sub(map(x, y + e, z), map(x, y - e, z));
+      this.normal.set(unit(cross(across, up)), i);
+      this.position.set(map(x, y, z), i);
+    }
     return this;
   }
 

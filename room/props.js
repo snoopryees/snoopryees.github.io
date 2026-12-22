@@ -2,7 +2,7 @@
 
 import { hex, paint } from "./kit.js";
 import { LAYER } from "./textures.js";
-import { PRINTS } from "./print.js";
+import { DECALS, PRINTS } from "./print.js";
 
 export const white = paint("#f1eff6", "plastic", 4);
 export const oak = paint("#d9a566", "wood", 9);
@@ -56,6 +56,17 @@ export function standee(k, name, x, y, z, high, glow, { legs = 1.6, bulbs = "#ff
 export function patch(k, name, at, glow = 0) {
   const [u0, v0, u1, v1] = PRINTS[name];
   k.sheet(24, 14, at, paint("#ffffff", "logo", 1, { glow }), { uv: (u, v) => [u0 + (u1 - u0) * u, v0 + (v1 - v0) * v] });
+}
+
+// A strip of print from the sheet, laid along edge `e` with `f` running up it.
+export function strip(k, name, a, e, f, { from = 0, to = 1, glow = 0 } = {}) {
+  const [u0, v0, u1, v1] = DECALS[name];
+  const start = k.count;
+  k.patch(a, e, f, paint("#ffffff", "logo", 1, { glow }), { fit: true, grain: 3 });
+  for (let i = start; i < k.count; i++) {
+    k.surface[i * 3] = u0 + (u1 - u0) * (from + (to - from) * k.surface[i * 3]);
+    k.surface[i * 3 + 1] = v0 + (v1 - v0) * k.surface[i * 3 + 1];
+  }
 }
 
 // Hexagonal pencil lying from a to b, point at b

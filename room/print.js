@@ -14,11 +14,8 @@ const at = (x, y, w, h) => [x / WIDE, 1 - (y + h) / TALL, (x + w) / WIDE, 1 - y 
 
 // The last cell is cut into strips
 const [SX, SY] = [1024, 1536];
-export const DECALS = {
-  ruler: at(SX + 4, SY + 4, 1016, 152),
-  tape: at(SX + 4, SY + 164, 1016, 56),
-  spines: at(SX + 4, SY + 228, 1016, 276),
-};
+const STRIPS = { ruler: [0, 152], tape: [160, 48], hazard: [216, 48], recoil: [272, 60], dungeon: [340, 60], dodge: [408, 60] };
+export const DECALS = Object.fromEntries(Object.entries(STRIPS).map(([name, [y, h]]) => [name, at(SX + 4, SY + 4 + y, 1016, h)]));
 
 export function sheetTexture(canvas, anisotropy) {
   const map = new CanvasTexture(canvas);
@@ -45,8 +42,13 @@ export async function printLogos(base) {
     ctx.drawImage(image, x, y, w, h);
     PRINTS[name] = at(x, y, w, h);
   }));
-  printRuler(ctx, SX + 4, SY + 4, 1016, 152);
-  printTape(ctx, SX + 4, SY + 164, 1016, 56);
+  const strip = (name, draw, ...more) => draw(ctx, SX + 4, SY + 4 + STRIPS[name][0], 1016, STRIPS[name][1], ...more);
+  strip("ruler", printRuler);
+  strip("tape", printTape);
+  strip("hazard", printHazard);
+  strip("recoil", printLabel, "Recoil Ascent", "#ffe071", "#4a1d3f");
+  strip("dungeon", printLabel, "Dungeon Crawler", "#8df0b4", "#17352c");
+  strip("dodge", printLabel, "Dodge the lasers", "#ffd9ec", "#7a2154");
   return canvas;
 }
 
@@ -73,6 +75,39 @@ function printTape(ctx, x, y, w, h) {
     ctx.arc(x + i + h / 2, y + h / 2, h * 0.2, 0, 7);
     ctx.fill();
   }
+}
+
+function printHazard(ctx, x, y, w, h) {
+  ctx.fillStyle = "#ffcf3a";
+  ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - 4, y - 4, w + 8, h + 8);
+  ctx.clip();
+  ctx.fillStyle = "#2b2530";
+  for (let i = -2; i * h < w + h * 2; i += 1.6) {
+    ctx.beginPath();
+    ctx.moveTo(x + i * h, y + h + 4);
+    ctx.lineTo(x + (i + 0.8) * h, y + h + 4);
+    ctx.lineTo(x + (i + 1.8) * h, y - 4);
+    ctx.lineTo(x + (i + 1) * h, y - 4);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function printLabel(ctx, x, y, w, h, text, back, ink) {
+  ctx.fillStyle = back;
+  ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+  ctx.fillStyle = ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `${h * 0.86}px Minoru, sans-serif`;
+  ctx.save();
+  ctx.translate(x + w / 2, y + h * 0.82);
+  ctx.scale(Math.min(1.7, (w * 0.94) / ctx.measureText(text).width), 1);
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
 }
 
 // The rug ------------------------------------------------------------------------------------
