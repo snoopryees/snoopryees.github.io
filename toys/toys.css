@@ -93,7 +93,7 @@
 }
 .lane s { position: absolute; inset-block: 6px; border-left: 2px dashed rgb(255 253 251 / 0.55); }
 .lanes li:nth-child(1) .lane { --car: var(--yellow); }
-.lanes li:nth-child(2) .lane { --car: var(--pink); }
+.lanes li:nth-child(2) .lane { --car: var(--lime); }
 .lanes li:nth-child(3) .lane { --car: var(--abalone-thread); }
 /* How long it has been asking: from where it started to where it is */
 .lane i { position: absolute; bottom: 5px; height: 5px; border-radius: 3px; background: var(--car); }
@@ -192,8 +192,8 @@
 /* Where the last move came from and where it ended */
 .mark.from, .mark.moved { display: inline; fill: var(--abalone-thread); }
 .mark.moved { fill: none; stroke: var(--abalone-thread); stroke-width: 0.09; stroke-dasharray: 0.19 0.13; }
-.mark.target { display: inline; fill: var(--pink); stroke: var(--cotton); stroke-width: 0.08; stroke-dasharray: none; }
-.mark.target.push { fill: none; stroke: var(--pink); stroke-width: 0.15; }
+.mark.target { display: inline; fill: var(--lime); stroke: var(--cotton); stroke-width: 0.08; stroke-dasharray: none; }
+.mark.target.push { fill: none; stroke: var(--lime); stroke-width: 0.15; }
 .hit { fill: transparent; }
 .hit.can { cursor: pointer; }
 .hit:focus { outline: none; }
@@ -252,7 +252,7 @@
   background: var(--night);
   text-align: center;
 }
-.arena-title { font: 400 clamp(2rem, 1rem + 4vw, 3.5rem) / 1.05 var(--felt); font-palette: --on-night; color: var(--pink); }
+.arena-title { font: 400 clamp(2rem, 1rem + 4vw, 3.5rem) / 1.05 var(--felt); font-palette: --on-night; color: var(--lime); }
 .arena-card .button { min-width: 9rem; min-height: 48px; font-size: 1.25rem; }
 
 /* ---- Shortline: the wait-time phone ---- */

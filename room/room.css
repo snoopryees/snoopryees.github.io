@@ -26,13 +26,13 @@
 .walk-view { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .walk-view:active { cursor: grabbing; }
 .walk-view:focus { outline: none; }
-.walk-view:focus-visible::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--pink); opacity: 0; animation: walk-focus 1.4s var(--out); }
+.walk-view:focus-visible::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--lime); opacity: 0; animation: walk-focus 1.4s var(--out); }
 @keyframes walk-focus { 0%, 40% { opacity: 1; } }
 
 .walk-over { pointer-events: none; opacity: 0; transition: opacity 420ms var(--out); }
 .walk-over.on { opacity: 1; }
 .walk-over.on > * { pointer-events: auto; }
-.walk :focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.walk :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
 .walk-card :focus-visible { outline-color: var(--navy); }
 
 /* White toy buttons with an edge to press down, like his keycaps */
@@ -153,7 +153,7 @@
   animation: walk-drop 520ms var(--out) both;
 }
 .walk-end p { margin: 0; font: 400 1.375rem/1.2 var(--round); }
-.walk-hello { background: var(--pink); color: var(--berry); }
+.walk-hello { background: var(--lime); color: var(--coal); }
 @keyframes walk-drop { from { opacity: 0; translate: -50% 1rem; } }
 .walk-end:not([hidden]) ~ .walk-hint { bottom: calc(var(--near) + 5.5rem); }
 /* By the seventh sign the controls are learnt, and the message needs their room */
@@ -217,7 +217,7 @@
 .walk-jump:active { translate: 0 4px; box-shadow: 0 1px 0 var(--amber); }
 .walk-stick { position: absolute; top: 0; left: 0; pointer-events: none !important; }
 .walk-stick::before { content: ""; position: absolute; width: 104px; height: 104px; margin: -52px; border: 3px solid var(--cotton); border-radius: 50%; opacity: 0.8; }
-.walk-stick b { position: absolute; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: var(--pink); }
+.walk-stick b { position: absolute; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: var(--lime); }
 
 /* ---- Phones ---- */
 

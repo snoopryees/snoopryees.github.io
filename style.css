@@ -173,12 +173,12 @@
 .more > * + * { margin-top: 0.8rem; }
 @media (min-width: 40.01rem) { .more > summary { display: none; } .more > summary + * { margin-top: 0; } }
 
-/* ---- Introduction: pink felt, like the letters ---- */
+/* ---- Introduction: bone-coloured felt ---- */
 
 .intro {
-  --face: var(--pink);
-  --ink: var(--berry);
-  --thread: var(--pink-pale);
+  --face: var(--bone);
+  --ink: var(--coal);
+  --thread: var(--twine);
   --cloth: url("cloth/felt.webp");
   --tile: 180px;
   background-blend-mode: multiply;
@@ -190,7 +190,7 @@
 }
 .intro::before { background-blend-mode: multiply; }
 .intro h1 { font-size: clamp(1.75rem, 1.1rem + 1.7vw, 2.75rem); line-height: 1.06; }
-.intro-where { max-width: 34rem; margin-top: 0.9rem; color: #451432; }
+.intro-where { max-width: 34rem; margin-top: 0.9rem; color: var(--ink); }
 .intro .actions { margin-top: 1.4rem; }
 .play { font-size: 1.5rem; }
 
@@ -412,7 +412,7 @@ html:not(.js) .console-wide { display: none; }
 .contact picture { position: absolute; inset: 0; }
 .contact-room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .contact-say { position: relative; padding: clamp(2.5rem, 5vw, 5rem) max(var(--edge), (100vw - var(--max)) / 2) 3rem; }
-.contact h2 { max-width: 11em; font: 400 clamp(2.25rem, 0.9rem + 4.6vw, 5rem) / 1.06 var(--felt); font-palette: --on-night; color: var(--pink); }
+.contact h2 { max-width: 11em; font: 400 clamp(2.25rem, 0.9rem + 4.6vw, 5rem) / 1.06 var(--felt); font-palette: --on-night; color: var(--lime); }
 .contact-mail { margin-top: 1.4rem; font: 400 clamp(1.375rem, 0.9rem + 1.6vw, 2.25rem) / 1.2 var(--round); }
 .contact .actions { margin-top: 1.3rem; }
 

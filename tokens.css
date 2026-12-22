@@ -2,9 +2,10 @@
    3D room (room/places.js) and the sticker logos (type/logos.py) are made in. */
 :root {
   /* Things in the room */
-  --pink: #ff8fc3;       /* the felt letters */
-  --pink-pale: #ffe3f1;  /* their stitches */
-  --berry: #5b2146;      /* their sides, and text on pink */
+  --lime: #d3f05c;       /* the felt letters, and the cloak */
+  --bone: #efe5d3;       /* the felt under the introduction */
+  --twine: #8d7b5c;      /* its stitches */
+  --coal: #1d1b22;       /* text on bone and on lime */
   --yellow: #ffcf3f;     /* the button that stands in for the O */
   --amber: #b57500;      /* its edge */
   --navy: #1c2456;       /* the print on the duvet, and text on anything pale */
@@ -60,5 +61,4 @@
 
 /* Colours of the stitched letters: 0 is the outline and side, 1 the thread. The face of the
    letter is the text's own colour. */
-@font-palette-values --on-pink { font-family: "Minoru Felt"; override-colors: 0 #5b2146, 1 #ffe3f1; }
-@font-palette-values --on-night { font-family: "Minoru Felt"; override-colors: 0 #0b0a26, 1 #ffe3f1; }
+@font-palette-values --on-night { font-family: "Minoru Felt"; override-colors: 0 #0b0a26, 1 #3f5210; }
