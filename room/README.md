@@ -29,6 +29,7 @@ A few details make it feel better to play:
 - You can still jump just after leaving a ledge, or press jump just before landing.
 - Holding jump goes higher, and holding it in the air opens the cloak.
 - The bed is a trampoline, and the steam from the hotpot carries you up.
+- The cloak changes to the colours of whichever place you are in.
 
 ## Everything else
 

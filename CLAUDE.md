@@ -4,7 +4,7 @@ Nathan Hong's portfolio, served by GitHub Pages from `main` at https://snoopryee
 
 ## The idea
 
-The first screen is Nathan's bedroom as a theme park for a 6 cm hooded toy, and every project is an attraction built from his things. The rest of the page is a quilt: each project is sewn from its own cloth, with its own sticker logo. Employers told him an earlier version looked generated, so judge a change by whether it could be pasted into someone else's site. If it could, it is wrong here.
+The first screen is Nathan's bedroom as a theme park for a 6 cm hooded toy, and every project is an attraction built from his things. The rest of the page is a quilt: each project is sewn from its own cloth, with its own sticker logo. Lime is his colour: his name, the toy's cloak and the contact heading. The introduction is bone-coloured felt. Employers told him an earlier version looked generated, so judge a change by whether it could be pasted into someone else's site. If it could, it is wrong here.
 
 Avoid: small labels above headings, numbered sections, pills, gradients, glows, glass, rows of identical cards, coloured side bars, highlighted words, slogans, emoji, em dashes in copy.
 
@@ -33,6 +33,7 @@ node --test room/walk.test.mjs   # movement, and that every sign can be reached 
 
 - **Changing how anything looks** makes the first screen's pictures stale, and the difference shows as a flash when the live room takes over: run `node room/render/stills.mjs` (seconds). After moving anything solid, run the walking tests too. The picture behind the contact section is path traced (two commands at the top of `room/render/shoot.py`, minutes) and only needs redoing if it would show there.
 - **The stills** (`still.webp`, `still-1600.webp`, `still-tall.webp`) use `TITLES`, `MOMENT` and `DUSK` from `room/index.js`. `TITLES` must match `object-position` on `.still` in `style.css`. The room opens at dusk with every sign on; pressing Play puts them out.
+- **The cloak** is lime and takes a place's colours while you are there (`DYES` in `hero.js`). Lime turns olive under the violet light, so the name and the cloak have some light of their own (`wire()` in `build.js`, and `name` and `nap` in `shoot.py`).
 - Nothing may exist only in the room. The cards there are copied from `index.html` (`[data-card]`, `.label`).
 - The room never captures scrolling, loads after the page and stays silent until asked. While you play it holds the mouse: Alt or Escape frees the cursor, and Escape with a free cursor leaves.
 
