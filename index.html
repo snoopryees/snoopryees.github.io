@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nathan Hong, game tools and AI features</title>
   <meta name="description" content="Nathan Hong, developer in Richmond, BC, building game tools, AI features and the systems underneath. BCIT Computer Systems Technology (AI/ML), graduated December 2026.">
-  <meta name="theme-color" content="#dcdaf5">
+  <meta name="theme-color" content="#3d3a7c">
   <meta property="og:title" content="Nathan Hong">
   <meta property="og:description" content="Developer building game tools, AI features and the systems underneath.">
   <meta property="og:type" content="website">
@@ -15,10 +15,10 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="type/minoru.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="type/mplus-rounded-medium.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="tokens.css?v=22">
-  <link rel="stylesheet" href="base.css?v=22">
-  <link rel="stylesheet" href="style.css?v=22">
-  <link rel="stylesheet" href="toys/toys.css?v=22">
+  <link rel="stylesheet" href="tokens.css?v=23">
+  <link rel="stylesheet" href="base.css?v=23">
+  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="toys/toys.css?v=23">
   <script>
     document.documentElement.classList.add("js");
     try { if (localStorage.getItem("motion") === "on") document.documentElement.dataset.motion = "on"; } catch {}
@@ -44,8 +44,9 @@
       <div class="stage" data-stage>
         <picture>
           <source media="(max-aspect-ratio: 1/1)" srcset="room/still-tall.webp">
-          <img class="still" src="room/still-1600.webp" srcset="room/still-1600.webp 1600w, room/still.webp 2400w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="My bedroom as a toy theme park. NATHAN HONG stands on the bed in stitched pink felt letters, with a yellow button for the O and my white dog Piper asleep beside it. A coaster runs round them to the desk, a hotpot steams on the floor, and a tiny figure in a pink hooded cloak looks at it all from the end of a ruler.">
+          <img class="still" src="room/still-1600.webp" srcset="room/still-1600.webp 1600w, room/still.webp 2400w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="My bedroom at night as a toy theme park, its signs lit up. NATHAN HONG stands on the bed in stitched pink felt letters, with a yellow button for the O and my white dog Piper asleep beside it. A coaster runs round them to the desk, a hotpot steams on the floor, and a tiny figure in a pink hooded cloak looks at it all from the end of a ruler.">
         </picture>
+        <button class="stage-switch" type="button" data-motion-switch="on" hidden></button>
       </div>
 
       <div class="intro">
@@ -197,6 +198,7 @@
         </figure>
 
         <div class="in patch app">
+          <img class="copilot" src="logos/pantry-pilot-robot.svg" width="200" height="216" loading="lazy" alt="Pantry Pilot’s mascot, a robot in a pilot’s uniform with a sub sandwich for a head">
           <ul class="phones phones-four">
             <li><figure><img src="assets/projects/pantry-pilot-review.webp" width="448" height="855" loading="lazy" alt="Review receipt for a 34-item receipt: the bought-on date, a prompt to count produce from one photo, and six items flagged for a quick look"><figcaption>Check what was read</figcaption></figure></li>
             <li><figure><img src="assets/projects/pantry-pilot-pantry.webp" width="448" height="855" loading="lazy" alt="Pantry of 56 items with best-before estimates from USDA FoodKeeper; chicken drumsticks, ground pork and spinach sit at the top marked 1 day"><figcaption>Pantry, soonest first</figcaption></figure></li>
@@ -392,6 +394,6 @@
     <p><a href="https://github.com/snoopryees/snoopryees.github.io/tree/main/room">How the room works</a></p>
   </footer>
 
-  <script type="module" src="site.js?v=22"></script>
+  <script type="module" src="site.js?v=23"></script>
 </body>
 </html>
