@@ -32,6 +32,7 @@ export function dice(seed) {
 }
 
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const length = (a) => Math.hypot(a[0], a[1], a[2]);
 export const unit = (a) => {
@@ -336,27 +337,32 @@ export class Kit {
 
   // Spin an outline of [radius, height] points round the vertical, the way a lathe would.
   // Go up the outside (and down the inside); corners sharper than about 40 degrees stay sharp.
+  // Parts that lie nearly flat take their texture from above, or it would pinch to a point.
   lathe(x, y, z, outline, n, pt, { solid = false } = {}) {
     const face = outline.slice(1).map((b, i) => {
       const a = outline[i];
       return unit([b[1] - a[1], a[0] - b[0], 0]);
     });
+    const flat = face.map((f) => Math.abs(f[1]) > 0.8);
     const rows = [];
     let run = 0;
     outline.forEach((p, i) => {
       if (i) run += Math.hypot(p[0] - outline[i - 1][0], p[1] - outline[i - 1][1]);
       const [before, after] = [face[i - 1], face[i]];
       const pair = !before ? [after] : !after ? [before] : before[0] * after[0] + before[1] * after[1] > 0.76 ? [unit([before[0] + after[0], before[1] + after[1], 0])] : [before, after];
-      pair.forEach((nn, k) => rows.push({ p, nn, run, cut: k === 1 }));
+      if (pair.length === 1 && before && after && flat[i - 1] !== flat[i]) pair.push(pair[0]);
+      pair.forEach((nn, k) => rows.push({ p, nn, run, cut: k === 1, flat: flat[k || !before ? i : i - 1] }));
     });
     const wide = Math.max(...outline.map((p) => p[0]));
     const around = Math.max(1, Math.round((Math.PI * 2 * wide) / pt.scale));
     const rgb = this.tint(pt);
     const start = this.count;
-    for (const { p, nn, run: v } of rows) {
+    for (const { p, nn, run: v, flat: above } of rows) {
       for (let k = 0; k <= n; k++) {
         const a = (k / n) * Math.PI * 2;
-        this.corner([x + Math.sin(a) * p[0], y + p[1], z + Math.cos(a) * p[0]], [Math.sin(a) * nn[0], nn[1], Math.cos(a) * nn[0]], rgb, pt.glow, (k / n) * around, v / pt.scale, pt.layer);
+        const [px, pz] = [Math.sin(a) * p[0], Math.cos(a) * p[0]];
+        const [tu, tv] = above ? [px / pt.scale, pz / pt.scale] : [(k / n) * around, v / pt.scale];
+        this.corner([x + px, y + p[1], z + pz], [Math.sin(a) * nn[0], nn[1], Math.cos(a) * nn[0]], rgb, pt.glow, tu, tv, pt.layer);
       }
     }
     rows.forEach((row, j) => {
@@ -391,18 +397,29 @@ export class Kit {
     const count = points.length;
     const start = this.count;
     const thick = typeof r === "function" ? r : () => r;
-    let run = 0;
+    // Each ring carries on from the last, so the pipe never twists, even where it turns upright
+    const rings = [];
     for (let i = 0; i < count + (closed ? 1 : 0); i++) {
-      const p = points[i % count];
       const before = points[closed ? (i - 1 + count) % count : Math.max(0, i - 1)];
       const after = points[closed ? (i + 1) % count : Math.min(count - 1, i + 1)];
       const along = unit(sub(after, before));
-      const side = unit(cross(along, Math.abs(along[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]));
+      const last = rings[i - 1]?.side ?? cross(along, Math.abs(along[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]);
+      const off = dot(last, along);
+      rings.push({ along, side: unit(last.map((v, j) => v - along[j] * off)) });
+    }
+    // A loop has to meet its own start: share what's left over around it
+    const [first, end] = [rings[0], rings[rings.length - 1]];
+    const over = closed ? Math.atan2(dot(cross(first.side, end.side), first.along), dot(first.side, end.side)) : 0;
+    let run = 0;
+    for (let i = 0; i < rings.length; i++) {
+      const p = points[i % count];
+      const { along, side } = rings[i];
       const up = cross(side, along);
+      const spin = (over * i) / count;
       if (i) run += length(sub(p, points[(i - 1) % count]));
       const rr = thick(i / (count - 1));
       for (let k = 0; k <= n; k++) {
-        const a = (k / n) * Math.PI * 2;
+        const a = (k / n) * Math.PI * 2 + spin;
         const nn = [0, 1, 2].map((j) => side[j] * Math.cos(a) + up[j] * Math.sin(a));
         this.corner([0, 1, 2].map((j) => p[j] + nn[j] * rr), nn, rgb, pt.glow, k / n, run / pt.scale, pt.layer);
       }
