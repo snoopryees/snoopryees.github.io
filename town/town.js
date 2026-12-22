@@ -26,43 +26,57 @@ const CENTER = new Vector3(0, 6, -2);
 const RADIUS = 82;
 
 export class Town {
-  constructor(canvas, font, base = "/") {
+  // `rest` is awaited between the heavy steps, so building the town never holds the page up.
+  static async build(canvas, font, { base = "/", rest = () => {}, ...options } = {}) {
+    const town = new Town(canvas, base, options);
+    for (const _ of town.raise(font)) await rest();
+    await Promise.all([[town.scene, town.camera], [town.actors, town.camera], [town.casters, town.camera]].map((pair) => town.renderer.compileAsync(...pair)));
+    return town;
+  }
+
+  constructor(canvas, base, { shadow = 4096, looks = 96 } = {}) {
     this.canvas = canvas;
+    this.base = base;
+    this.options = { shadow, looks };
     const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false });
     this.renderer = renderer;
     renderer.info.autoReset = false;
     this.uniforms = makeUniforms();
-    this.uniforms.uTex.value = makeTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
     this.lamps = lampList();
     this.lamps.forEach((lamp, i) => this.uniforms.uLampAt.value[i].set(lamp.x, lamp.y, lamp.z, lamp.reach));
     this.lit = Object.fromEntries(Object.keys(SITES).map((id) => [id, 0]));
     this.setClock(0);
-
     this.scene = new Scene();
+    this.actors = new Scene();
+    this.casters = new Scene();
     this.camera = new PerspectiveCamera(32, 1, 0.1, 1800);
+  }
 
-    const kit = new Kit(font);
+  *raise(font) {
+    const { renderer, uniforms, options } = this;
+    uniforms.uTex.value = yield* makeTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+    yield;
+
+    const kit = (this.kit = new Kit(font));
     const garden = new Garden();
     buildGround(kit, garden);
+    yield;
     buildName(kit);
+    yield;
     this.track = new CatmullRomCurve3(TRACK.map((p) => new Vector3(...p)), true, "centripetal");
-    buildPlaces(kit, garden, this.track);
+    yield* buildPlaces(kit, garden, this.track);
     buildTrees(kit, garden);
-    this.kit = kit;
+    yield;
 
     const geometry = toGeometry(kit);
-    this.world = new Mesh(geometry, worldMaterial(this.uniforms, { BAKED: "" }));
+    this.world = new Mesh(geometry, worldMaterial(uniforms, { BAKED: "" }));
     this.world.frustumCulled = false;
     this.world.matrixAutoUpdate = false;
-    this.scene.add(this.world);
+    const plants = garden.build(uniforms);
+    yield;
+    this.life = new Life(uniforms, this.track, this.base);
+    yield;
 
-    const plants = garden.build(this.uniforms);
-    this.scene.add(plants.mesh);
-
-    this.life = new Life(this.uniforms, this.track, base);
-    this.scene.add(...this.life.groups);
-
-    this.casters = new Scene();
     this.castPlain = castMaterial();
     for (const shape of [geometry, this.life.receipt.geometry]) {
       const shell = new Mesh(shape, castMaterial());
@@ -71,16 +85,15 @@ export class Town {
     }
     this.casters.add(plants.caster);
 
-    this.scene.add(makeSky(this.uniforms), makeMountains(this.uniforms), makeWater(this.uniforms, SHORE));
-    this.hero = new Hero(this.uniforms);
-    this.actors = new Scene();
+    this.petals = makePetals(uniforms, 420);
+    this.scene.add(this.world, plants.mesh, ...this.life.groups, makeSky(uniforms), makeMountains(uniforms), makeWater(uniforms, SHORE), this.petals);
+    this.hero = new Hero(uniforms);
     this.actors.add(this.hero.group, this.hero.cloak);
-    this.shade = new HeroShadow(this.uniforms, this.actors);
-    this.petals = makePetals(this.uniforms, 420);
-    this.scene.add(this.petals);
+    this.shade = new HeroShadow(uniforms, this.actors);
+    yield;
 
-    drawSunShadow(renderer, this.uniforms, this.casters, CENTER, RADIUS, Math.min(4096, renderer.capabilities.maxTextureSize));
-    this.bake = new SkyBake(renderer, this.uniforms, this.casters, geometry, CENTER, RADIUS, { directions: 96, size: 1024 });
+    drawSunShadow(renderer, uniforms, this.casters, CENTER, RADIUS, Math.min(options.shadow, renderer.capabilities.maxTextureSize));
+    this.bake = new SkyBake(renderer, uniforms, this.casters, geometry, CENTER, RADIUS, { directions: options.looks, size: 1024 });
     this.stats = { vertices: geometry.attributes.position.count, triangles: geometry.index.count / 3, cards: garden.cards.length };
   }
 
@@ -91,8 +104,8 @@ export class Town {
     this.camera.updateProjectionMatrix();
   }
 
-  render(time, dt = 1 / 60) {
-    if (this.bake && this.bake.step(8)) this.bake = null;
+  render(time, dt = 1 / 60, looks = 8) {
+    if (this.bake && this.bake.step(looks)) this.bake = null;
     this.uniforms.uTime.value = time;
     this.life.update(time, dt);
     this.petals.material.uniforms.uAround.value = [this.camera.position.x * 0.5, 0, this.camera.position.z * 0.5];

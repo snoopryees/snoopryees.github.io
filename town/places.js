@@ -538,7 +538,8 @@ function skyline(k) {
   }
 }
 
-export function buildPlaces(kit, garden, curve) {
+// Yields after each place, so a slow computer gets a breath in between.
+export function* buildPlaces(kit, garden, curve) {
   const draw = { hotpot, pantry, hiips, arcade, abalone, dirk, shortline: (k) => shortline(k, curve) };
   const lot = paint("#6a6d74", "asphalt", 6);
   const line = paint("#ece7dc");
@@ -556,6 +557,7 @@ export function buildPlaces(kit, garden, curve) {
       if (id === "dirk") k.box(0, 0, 8, 28, 0.05, 7, lot, { solid: false });
       draw[id](k);
     });
+    yield;
   }
   kit.at(PYLON.x, 0.12, PYLON.z, PYLON.yaw, pylon);
   for (const [x, z] of STREET_LAMPS) streetLamp(kit, x, z);

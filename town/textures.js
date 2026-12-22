@@ -122,9 +122,11 @@ const DRAW = {
   },
 };
 
-export function makeTextures(anisotropy = 4) {
+// Yields between tiles; the finished texture is what the generator returns.
+export function* makeTextures(anisotropy = 4) {
   const data = new Uint8Array(SIZE * SIZE * 4 * NAMES.length);
-  NAMES.forEach((name, layer) => {
+  for (const [layer, name] of NAMES.entries()) {
+    if (layer % 4 === 3) yield;
     for (let y = 0; y < SIZE; y++) {
       for (let x = 0; x < SIZE; x++) {
         const [r, g, b, a = 1] = DRAW[name]((x + 0.5) / SIZE, (y + 0.5) / SIZE);
@@ -135,7 +137,7 @@ export function makeTextures(anisotropy = 4) {
         data[o + 3] = Math.max(0, Math.min(255, a * 255));
       }
     }
-  });
+  }
   const texture = new DataArrayTexture(data, SIZE, SIZE, NAMES.length);
   texture.format = RGBAFormat;
   texture.type = UnsignedByteType;

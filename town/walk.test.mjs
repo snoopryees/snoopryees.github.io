@@ -16,7 +16,7 @@ const kit = new Kit(font);
 const garden = new Garden();
 buildGround(kit, garden);
 buildName(kit);
-buildPlaces(kit, garden, new CatmullRomCurve3(TRACK.map((p) => new Vector3(...p)), true, "centripetal"));
+for (const _ of buildPlaces(kit, garden, new CatmullRomCurve3(TRACK.map((p) => new Vector3(...p)), true, "centripetal")));
 buildTrees(kit, garden);
 const ground = new Ground(kit.solids, kit.posts, EDGE);
 
