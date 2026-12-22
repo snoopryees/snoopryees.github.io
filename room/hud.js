@@ -25,7 +25,7 @@ export class Hud {
     this.view = el("div", "walk-view");
     this.view.tabIndex = 0;
     this.view.setAttribute("role", "application");
-    this.view.setAttribute("aria-label", "The room. Arrow keys or W A S D to walk, Space to jump, E to use what is in front of you, Alt to free the mouse, Escape to leave. Tab goes to the list of places.");
+    this.view.setAttribute("aria-label", "The room. Arrow keys or W A S D to walk, Space to jump, E to use what is in front of you, F to read the full story of a place, Alt to free the mouse, Escape to leave. Tab goes to the list of places.");
     this.said = el("p", "unseen");
     this.said.setAttribute("role", "status");
     this.over = el("div", "walk-over");
@@ -224,6 +224,12 @@ export class Hud {
 
     const actions = el("p", "walk-links walk-actions");
     const more = el("a", "walk-story", "Read the full story");
+    if (!this.touch) {
+      const cap = el("kbd", "", "F");
+      cap.setAttribute("aria-hidden", "true");
+      more.prepend(cap);
+      more.setAttribute("aria-keyshortcuts", "F");
+    }
     more.href = hash;
     more.addEventListener("click", (e) => {
       e.preventDefault();

@@ -127,6 +127,7 @@
 .walk-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.1rem; }
 .walk-links a, .walk-shut { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 .walk-links .walk-story { padding: 0 1rem; border-radius: 12px; background: var(--navy); color: var(--cotton); text-decoration: none; }
+.walk .walk-story kbd { margin-right: 0.6rem; border-color: var(--wall); background: var(--cotton); color: var(--navy); }
 /* The way on stays in reach however far the words run */
 .walk-actions { position: sticky; margin-top: 0.6rem; padding-top: 0.3rem; bottom: calc(-1 * var(--foot)); margin-bottom: calc(-1 * var(--foot)); padding-bottom: var(--foot); background: var(--cotton); }
 .walk-shut { padding: 0; border: 0; background: none; color: inherit; font: 800 1rem var(--text); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
