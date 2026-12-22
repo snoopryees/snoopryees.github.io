@@ -5,7 +5,7 @@ import io, os, sys, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-OUT = "c:/Users/Nate/Documents/BCIT/4537/snoopryees.github.io/cloth"
+OUT = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(OUT, exist_ok=True)
 S = 2  # supersampling over the file
 TAU = 2 * np.pi

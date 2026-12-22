@@ -1,0 +1,43 @@
+# How the room works
+
+The room is WebGL through [Three.js](https://threejs.org), with its own geometry, lighting, movement and sound. There are no model files. Everything is built from code when the page loads, in a little over a second on a desktop PC.
+
+## One mesh
+
+[`kit.js`](kit.js) makes boxes, turned shapes, sheets, tubes and lumps of clay, and adds them all to a single mesh. The furniture, bedding and attractions come to about 270,000 corners and one draw call. The things that move, the fur and the effects bring a frame to around 50.
+
+Anything solid also registers a simple collider as it is made, so the walls you see and the walls you bump into can't drift apart.
+
+## Light
+
+[`light.js`](light.js) stores light at each corner instead of in textures.
+
+- **Bounced light** is far too slow to work out in a browser. The room comes out identical every time it is built, so [`bake/`](bake/) exports it, path traces every corner in Blender once, and saves the answer as a picture, one pixel per corner. If the picture no longer matches the room, the page works out a simpler version for itself.
+- **The sun** has a shadow map drawn once, because the furniture never moves. The hero has a small one that follows along.
+- **The time of day** is the progress bar. [`clock.js`](clock.js) moves the sun, sky and fog together as signs are switched on.
+
+The first screen is a path-traced picture of the same scene. The live room fades in on top from the same camera, so the page never waits for 3D.
+
+## Walking
+
+[`walk.js`](walk.js) is arithmetic on a list of turned boxes, posts and one bumpy blanket. It knows nothing about drawing, so [`walk.test.mjs`](walk.test.mjs) can test it without a screen. That includes walking to every sign from the start.
+
+A few details make it feel better to play:
+
+- You can still jump just after leaving a ledge, or press jump just before landing.
+- Holding jump goes higher, and holding it in the air opens the cloak.
+- The bed is a trampoline, and the steam from the hotpot carries you up.
+
+## Everything else
+
+- [`piper.js`](piper.js): Piper is clay with 22 thin shells of fur over her, each with more of it missing.
+- [`life.js`](life.js): the rollercoaster, fans, steam, vacuum and paper plane.
+- [`screens.js`](screens.js): the monitors and handhelds. The Abalone board is playing real games with the engine from the page.
+- [`sound.js`](sound.js): every sound is synthesised, and it is off until you turn it on.
+- [`input.js`](input.js), [`hud.js`](hud.js): keyboard, touch and gamepad, and the cards. The cards copy their words from the page, so there is one version of the text.
+
+## Testing
+
+```
+node --test room/walk.test.mjs
+```
