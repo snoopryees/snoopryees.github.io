@@ -135,7 +135,7 @@ export class Garden {
       const at = center.map((c, k) => c + out[k] * r * (0.72 + rnd() * 0.3));
       const whole = norm([at[0] - canopy[0], (at[1] - canopy[1]) * 1.3, at[2] - canopy[2]]);
       const normal = norm(out.map((v, k) => v * 0.55 + whole[k] * 0.6 + (k === 1 ? 0.16 : 0)));
-      const face = norm([out[0] + (rnd() - 0.5) * 0.9, out[1] * 0.5 + (rnd() - 0.5) * 0.7, out[2] + (rnd() - 0.5) * 0.9]);
+      const face = norm([out[0] + (rnd() - 0.5) * 0.9, out[1] * 0.28 + (rnd() - 0.5) * 0.45, out[2] + (rnd() - 0.5) * 0.9]);
       const side = norm([face[2], 0, -face[0]]);
       const over = [face[1] * side[2], face[2] * side[0] - face[0] * side[2], -face[1] * side[0]];
       const s = size * (0.82 + rnd() * 0.4);

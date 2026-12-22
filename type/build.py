@@ -266,6 +266,7 @@ CHARS = {
     "period": ".", "comma": ",", "hyphen": "-", "quotesingle": "'", "quoteright": "\u2019", "colon": ":", "exclam": "!", "slash": "/", "plus": "+",
 }
 SPACE = 300
+MARK_FLEX = 0.35  # punctuation stretches less than letters do
 
 
 def draw(name, wdth, c):
@@ -281,7 +282,7 @@ def draw(name, wdth, c):
         contours = [[(side + x * stretch, y) for x, y in path] for path in contours]
     else:
         base, make = MARKS[name]
-        width = base * (1 + (wdth / 100 - 1) * 0.35)  # punctuation stretches less
+        width = base * (1 + (wdth / 100 - 1) * MARK_FLEX)
         advance = width + GAP
         contours = [[(GAP / 2 + x, y) for x, y in path] for path in make(width, c)]
     return [[(round(x), round(y)) for x, y in path] for path in contours], round(advance)
@@ -378,7 +379,7 @@ def build_font():
 def build_letters():
     """The same outlines for the town. Every x is a + b * width, so two samples fix it."""
     data = {"cap": CAP, "gap": GAP, "space": SPACE, "glyphs": {}}
-    for name, (base, _) in LETTERS.items():
+    for name, (base, _) in {**LETTERS, "period": MARKS["period"]}.items():
         narrow, _ = draw(name, 100, 1)
         wide, _ = draw(name, 200, 1)
         paths = []
@@ -388,7 +389,9 @@ def build_letters():
                 slope = (x1 - x0) / base
                 path.append([round(x0 - GAP / 2 - slope * base, 1), round(slope, 4), y])
             paths.append(path)
-        data["glyphs"][CHARS.get(name, name)] = {"width": base, "paths": paths}
+        glyph = data["glyphs"][CHARS.get(name, name)] = {"width": base, "paths": paths}
+        if name in MARKS:
+            glyph["flex"] = MARK_FLEX
     out = HERE / "letters.json"
     out.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     return out

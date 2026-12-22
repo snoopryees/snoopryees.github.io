@@ -3,6 +3,8 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  CatmullRomCurve3,
+  Color,
   Mesh,
   PerspectiveCamera,
   Scene,
@@ -16,7 +18,9 @@ import { setClock } from "./clock.js";
 import { makeMountains, makePetals, makeSky, makeWater } from "./backdrop.js";
 import { Garden } from "./plants.js";
 import { SHORE, buildGround, buildName, buildTrees } from "./map.js";
+import { CIRCUIT, SITES, TRACK, buildPlaces, lampList } from "./places.js";
 
+const tint = new Color();
 const CENTER = new Vector3(0, 6, -2);
 const RADIUS = 82;
 
@@ -38,7 +42,10 @@ export class Town {
     renderer.info.autoReset = false;
     this.uniforms = makeUniforms();
     this.uniforms.uTex.value = makeTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
-    setClock(this.uniforms, 0);
+    this.lamps = lampList();
+    this.lamps.forEach((lamp, i) => this.uniforms.uLampAt.value[i].set(lamp.x, lamp.y, lamp.z, lamp.reach));
+    this.lit = Object.fromEntries(Object.keys(SITES).map((id) => [id, 0]));
+    this.setClock(0);
 
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(32, 1, 0.1, 1800);
@@ -47,6 +54,8 @@ export class Town {
     const garden = new Garden();
     buildGround(kit, garden);
     buildName(kit);
+    this.track = new CatmullRomCurve3(TRACK.map((p) => new Vector3(...p)), true, "centripetal");
+    buildPlaces(kit, garden, this.track);
     buildTrees(kit, garden);
     this.kit = kit;
 
@@ -91,5 +100,26 @@ export class Town {
 
   setClock(t) {
     setClock(this.uniforms, t);
+    this.wire();
+  }
+
+  // Signs glow in daylight too, just less; street lamps come on by themselves at dusk.
+  wire() {
+    const { uGlow, uLampColor, uNight } = this.uniforms;
+    const night = uNight.value;
+    const street = Math.max(0, Math.min(1, (night - 0.2) / 0.4));
+    for (const [id, on] of Object.entries(this.lit)) uGlow.value[CIRCUIT[id]] = on * (0.34 + 0.5 * night);
+    uGlow.value[CIRCUIT.street] = street;
+    uGlow.value[CIRCUIT.cap] = street * 0.6;
+    this.lamps.forEach((lamp, i) => {
+      const on = lamp.id === "street" ? street : this.lit[lamp.id];
+      const c = tint.set(lamp.color).multiplyScalar(lamp.power * on);
+      uLampColor.value[i].set(c.r, c.g, c.b);
+    });
+  }
+
+  light(id, on) {
+    this.lit[id] = on;
+    this.wire();
   }
 }

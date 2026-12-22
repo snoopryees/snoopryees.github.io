@@ -136,7 +136,7 @@ void main() {
   vec2 at = vec2(atan(d.x, -d.z) / 6.2831853 + 0.5 + uTime * 0.00035, clamp(asin(clamp(d.y, 0.0, 1.0)) / ${STRIP.top}, 0.0, 1.0));
   vec4 cloud = textureLod(uClouds, at, 0.0);
   float lit = cloud.r;
-  vec3 bright = uSun * 0.5 + uAmbient * 0.36;
+  vec3 bright = uSun * 0.56 + uAmbient * 0.5;
   vec3 dark = uAmbient * 0.62 + uHorizon * 0.26;
   vec3 body = mix(dark, bright, smoothstep(0.42, 0.98, lit));
   float show = cloud.a * mix(0.94, 0.45, uStars);
@@ -280,16 +280,14 @@ void main() {
   vec3 c = base * (uSun * (max(dot(n, uSunDir), 0.0) * 0.95 + 0.03) + uAmbient * (0.52 + 0.35 * n.y));
   vec3 d = normalize(ray);
   c = mix(c, mix(uHorizon, uZenith, 0.42), vTone.x * mix(1.0, 0.82, uNight));
-  // After dark: house lights along the shore, and the ski runs on Grouse.
+  // After dark, house lights along the shore.
   if (uNight > 0.3 && vTone.z > 8.0) {
     float deg = degrees(atan(vWorld.x, -vWorld.z));
     vec2 cell = floor(vec2(deg * 6.0, vWorld.y * 1.1));
     vec2 f = fract(vec2(deg * 6.0, vWorld.y * 1.1)) - 0.5;
     float low = smoothstep(17.0, 3.0, vWorld.y);
     float homes = step(1.0 - 0.34 * low, hash(cell)) * smoothstep(0.42, 0.1, length(f));
-    float run = smoothstep(0.32, 0.0, abs(deg - 3.4 - sin(vWorld.y * 0.12) * 0.6)) * smoothstep(14.0, 20.0, vWorld.y) * smoothstep(48.0, 40.0, vWorld.y);
-    run = max(run, smoothstep(0.24, 0.0, abs(deg - 5.0 - vWorld.y * 0.02)) * smoothstep(20.0, 26.0, vWorld.y) * smoothstep(43.0, 36.0, vWorld.y));
-    c += (vec3(1.0, 0.72, 0.4) * homes * 0.7 + vec3(1.0, 0.95, 0.85) * run * 0.75 * step(8.5, vTone.z) * step(vTone.z, 9.5)) * smoothstep(0.3, 1.0, uNight);
+    c += vec3(1.0, 0.72, 0.4) * homes * 0.7 * smoothstep(0.3, 1.0, uNight);
   }
   pixel = vec4(finish(c), 1.0);
 }`,
@@ -323,10 +321,11 @@ out vec4 pixel;
 void main() {
   vec3 ray = normalize(vWorld - cameraPosition);
   float far = length(vWorld - cameraPosition);
-  vec2 p = vWorld.xz * vec2(0.05, 0.11);
-  float a = texture(uTex, vec3(p + uTime * vec2(0.012, 0.02), 0.0)).r;
-  float b = texture(uTex, vec3(p * 1.7 - uTime * vec2(0.017, 0.011), 0.0)).r;
-  float w = (a + b - 1.0) * 9.0 * exp(-far * 0.0035);
+  vec2 p = vWorld.xz * vec2(0.034, 0.074);
+  float a = texture(uTex, vec3(mat2(0.83, 0.55, -0.55, 0.83) * p + uTime * vec2(0.010, 0.016), 0.0)).r;
+  float b = texture(uTex, vec3(mat2(0.62, -0.78, 0.78, 0.62) * p * 1.9 - uTime * vec2(0.013, 0.009), 0.0)).r;
+  float swell = texture(uTex, vec3(p * 0.13 + uTime * 0.002, 0.0)).r;
+  float w = ((a + b - 1.0) * 6.5 + (swell - 0.5) * 3.0) * exp(-far * 0.006);
   vec3 n = normalize(vec3(w * 0.5, 1.0, w));
   vec3 up = reflect(ray, n);
   up.y = abs(up.y);

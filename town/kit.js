@@ -298,8 +298,9 @@ export class Kit {
     for (const ch of text) {
       if (ch === " ") fixed += space;
       else {
-        fixed += gap;
-        elastic += glyphs[ch].width;
+        const { width: w, flex = 1 } = glyphs[ch];
+        fixed += gap + w * (1 - flex);
+        elastic += w * flex;
       }
     }
     return { stretch: (unitsWide - fixed) / elastic, scale: height / cap };
@@ -320,7 +321,8 @@ export class Kit {
       const paths = glyph.paths.map((path) => path.map(([a, slope, h]) => [x + (pen + a + slope * wide) * scale, y + h * scale]));
       this.letter(paths, z, depth, pt, side, back, grain);
       if (solid) this.letterSolid(paths, z, depth);
-      pen += wide + gap;
+      const { flex = 1 } = glyph;
+      pen += glyph.width * (1 - flex + flex * stretch) + gap;
     }
     return this;
   }
