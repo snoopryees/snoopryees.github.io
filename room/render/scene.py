@@ -247,7 +247,7 @@ class Room:
                 if fur:
                     self.hair(name, p, n, col, idx, fur, rng)
                 continue
-            two = "#8f3d68" if "TWOSIDED" in part["defines"] else None
+            two = "#4f6614" if "TWOSIDED" in part["defines"] else None
             pic = self.picture(part) if part.get("map") else None
             copies = [None]
             if part.get("instances"):
@@ -367,8 +367,8 @@ class Room:
     def fluff(self, pos, nor, col, sur, idx, rng):
         felt = np.round(sur[idx[:, 0], 2]).astype(int) == self.layers["felt"]
         rgb = col[idx[:, 0], :3].astype(np.float64)
-        pink = np.linalg.norm(rgb - [255, 143, 195], axis=1) < 40
-        idx = idx[felt & pink]
+        lime = np.linalg.norm(rgb - [211, 240, 92], axis=1) < 40
+        idx = idx[felt & lime]
         if not len(idx):
             return
         tri = pos[idx]

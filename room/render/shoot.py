@@ -80,7 +80,7 @@ NIGHT_EYE = (19, 33)  # camera height and distance
 
 def night():
     r = Room(args.src)
-    r.level.update(lift=0.02, through=0.4, nap=0.0, skies=("#2c3470", "#10143a"), sky=0.8)
+    r.level.update(lift=0.02, through=0.4, nap=0.1, skies=("#2c3470", "#10143a"), sky=0.8)
     stand = turn(*HERO_NIGHT[:3], HERO_NIGHT[3], 1.5)
     shuffle = turn(*PIPER_NIGHT) @ np.linalg.inv(turn(*PIPER))
     # Her head, ears and face turn about the neck to look our way, or her nose hides an eye
@@ -91,7 +91,7 @@ def night():
     # and the ears come forward a little so the grey one doesn't sink into her back
     for p in head[1:3]:
         turned[p["name"]] = turn(-0.45, 0.1, 1.0, 0) @ look
-    r.build(glow(signs=0.84, street=1.0, lamp=1.0, eyes=1.0), moves={"piper": shuffle, "stand": stand, **turned}, loose=True)
+    r.build(glow(signs=0.84, name=0.16, street=1.0, lamp=1.0, eyes=1.0), moves={"piper": shuffle, "stand": stand, **turned}, loose=True)
     print("night built at", round(time.time() - started, 1), "s", flush=True)
     # Evening from the window, and a dim violet ceiling
     r.softbox("window", (-54.5, 33, -31.5), (0, 20, -20), 29, 31, "#6f7fe0", 0.25)

@@ -404,7 +404,7 @@ html:not(.js) .console-wide { display: none; }
 .contact {
   position: relative;
   display: grid;
-  min-height: min(56.25vw, 92svh);
+  min-height: max(40rem, min(56.25vw, 92svh)); /* keeps the words above the letters */
   overflow: hidden;
   background: var(--night);
   color: var(--cotton);
@@ -415,6 +415,11 @@ html:not(.js) .console-wide { display: none; }
 .contact h2 { max-width: 11em; font: 400 clamp(2.25rem, 0.9rem + 4.6vw, 5rem) / 1.06 var(--felt); font-palette: --on-night; color: var(--lime); }
 .contact-mail { margin-top: 1.4rem; font: 400 clamp(1.375rem, 0.9rem + 1.6vw, 2.25rem) / 1.2 var(--round); }
 .contact .actions { margin-top: 1.3rem; }
+/* Taller on a tablet, with the links in two rows, so they miss the shelf and the letters */
+@media (max-width: 60rem) {
+  .contact { min-height: 44rem; }
+  .contact .actions { max-width: 34rem; }
+}
 
 .foot {
   display: flex;
