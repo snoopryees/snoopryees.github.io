@@ -38,7 +38,12 @@ if (window.WebGL2RenderingContext && window.HTMLDialogElement) {
   const play = async (button) => {
     const label = button?.textContent;
     if (button) { button.disabled = true; button.textContent = "Setting it up"; }
-    try { (await load()).play(); }
+    try {
+      const ready = await load();
+      // The dialog hands focus back to whatever had it, so give it to the button first
+      if (button) { button.disabled = false; button.focus({ preventScroll: true }); }
+      ready.play();
+    }
     catch (e) { console.error(e); if (button) button.after(Object.assign(document.createElement("span"), { textContent: "This browser couldn’t draw it. Everything in it is on this page too." })); }
     if (button) { button.disabled = false; button.textContent = label; }
   };

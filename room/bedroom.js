@@ -318,14 +318,15 @@ export function buildWalls(kit) {
     }
   });
 
-  // A dog-eared cap on a peg
+  // A cap with dog ears on a peg, one grey and one white like Piper's
   kit.at(-27.4, 44.4, z + 2.6, 0.12, (c) => {
     const fur = paint("#f6f4f8", "felt", 3);
-    const ear = paint("#2d2b36", "felt", 3);
+    const grey = paint("#a5a1ae", "felt", 3);
+    const nose = paint("#d98aa0", "felt", 3);
     c.ball(0, 2.6, 0, 2.7, 3.3, 2.5, fur, { rows: 9, cols: 14 });
     c.tip(0, 0.2, 1.4, { pitch: 0.75 }, (p) => p.ball(0, 0, 0, 2.2, 2.2, 1.1, fur, { rows: 7, cols: 14 }));
-    c.ball(0, -1.5, 2.6, 0.75, 0.62, 0.55, ear, { rows: 6, cols: 10 });
-    for (const s of [-1, 1]) c.tip(s * 2.6, 3.2, 0, { roll: s * 0.42 }, (e) => e.ball(0, -1.7, 0, 0.85, 2.5, 1.35, ear, { rows: 8, cols: 12 }));
+    c.ball(0, -1.5, 2.6, 0.75, 0.62, 0.55, nose, { rows: 6, cols: 10 });
+    for (const s of [-1, 1]) c.tip(s * 2.6, 3.2, 0, { roll: s * 0.42 }, (e) => e.ball(0, -1.7, 0, 0.85, 2.5, 1.35, s < 0 ? grey : fur, { rows: 8, cols: 12 }));
     c.slab(0, 5.4, -2.2, 0.9, 3, 0.6, 0.2, paint("#6b4a35", "wood", 3), { solid: false });
   });
 }
