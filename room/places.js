@@ -179,7 +179,7 @@ function dirk(k) {
 
 // HIIPS360: a ladder shelf going up as a building -----------------------------------------------
 
-export const PHONE = { x: -9.4, y: 0.35, z: 9.6, w: 4.6, h: 9.4, lean: -0.16, yaw: 0.25 };
+export const PHONE = { x: -4.4, y: 0.35, z: 15.4, w: 4.6, h: 9.4, lean: -0.16, yaw: 0.25 };
 
 const stick = (k, a, b, wide = 2, color = "#efcf9c") => k.ramp(a, b, wide, 0.32, paint(color, "wood", 6), { round: 0.12 });
 
@@ -366,7 +366,7 @@ function pantry(k) {
   });
 
   // The till
-  k.at(2.4, 0, 7.4, -0.1, (q) => {
+  k.at(-2.2, 0, 7.4, -0.1, (q) => {
     q.slab(0, 0, 0, 5.4, 2.6, 2.8, 0.25, shelf);
     q.slab(0.6, 2.6, 0, 2.8, 1.3, 2, 0.25, paint("#2f9e5b", "plastic", 3));
     q.tip(0.6, 3.8, -0.4, { pitch: -0.35 }, (e) => e.slab(0, 0, 0, 2.3, 1.5, 0.3, 0.12, black, { solid: false }));
@@ -435,7 +435,7 @@ export const TRACK = [
   [2, 17.2, -51.6], [17, 18.4, -51.2], [25.6, 20.2, -54], [34, 21, -55.6], [46, 21, -55.6], [52.4, 21, -53], [53.6, 21, -46], [53.8, 20.8, -39],
 ];
 export const curve = () => new CatmullRomCurve3(TRACK.map((p) => new Vector3(...p)), true, "centripetal");
-export const STATION = { from: 0.012, x: 44, z: -38.2 };
+export const STATION = { x: 44, z: -38.2 };
 
 function track(k, line) {
   const rail = paint("#2f6bff", "plastic", 3);
