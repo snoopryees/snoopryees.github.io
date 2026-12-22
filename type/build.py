@@ -91,7 +91,7 @@ class Block:
         self.left.append([(0, y - half), (d, y), (0, y + half)])
         return self
 
-    # The C and G opening: a mouth in the right edge that turns into an upright cut ----
+    # C: a mouth in the right edge that opens into an upright cut ------------------------
     def mouth(self, y, height, at=0.5, low=265, high=735):
         x, c, h = at * self.w, self.c, CUT / 2
         up, down = y + height / 2, y - height / 2
@@ -109,6 +109,29 @@ class Block:
                 (x + h, shut(low)),
                 (x + h, shut(down)),
                 (self.w, shut(down)),
+            ]
+        )
+        return self
+
+    # G: the mouth sits high, and the cut turns right at its foot to leave a crossbar ----
+    def crossbar(self, top=745, lip=600, low=255, reach=0.77, at=0.47):
+        x, c, h, w = at * self.w, self.c, CUT / 2, self.w
+        mid = (top + lip) / 2
+
+        def shut(v):
+            return mid + (v - mid) * c
+
+        arm = x + h + (reach * w - x - h) * c
+        self.right.append(
+            [
+                (w, shut(top)),
+                (x - h, shut(top)),
+                (x - h, shut(low)),
+                (arm, shut(low)),
+                (arm, shut(low + CUT)),
+                (x + h, shut(low + CUT)),
+                (x + h, shut(lip)),
+                (w, shut(lip)),
             ]
         )
         return self
@@ -180,11 +203,11 @@ class Block:
 LETTERS = {
     "A": (650, lambda b: b.chamfer(190, "tl", "tr").from_bottom(0.5, 255).slot(0.5, 440, 700)),
     "B": (620, lambda b: b.chamfer(100, "tr", "br").wedge_right(505, 70, 70).bar(705, 0.36, 0.68).bar(300, 0.36, 0.68)),
-    "C": (630, lambda b: b.chamfer(150, "tl", "tr", "bl", "br").mouth(500, 150)),
+    "C": (630, lambda b: b.chamfer(150, "tl", "tr", "bl", "br").mouth(500, 190)),
     "D": (640, lambda b: b.chamfer(190, "tr", "br").slot(0.48, 250, 750)),
     "E": (560, lambda b: b.from_right(662, 0.6).from_right(338, 0.6)),
     "F": (540, lambda b: b.from_right(662, 0.56).drop("br", 0.56, 338)),
-    "G": (660, lambda b: b.chamfer(150, "tl", "tr", "bl", "br").mouth(590, CUT)),
+    "G": (680, lambda b: b.chamfer(150, "tl", "tr", "bl", "br").crossbar()),
     "H": (650, lambda b: b.from_top(0.5, 400).from_bottom(0.5, 400)),
     "I": (300, lambda b: b),
     "J": (540, lambda b: b.chamfer(150, "bl", "br").drop("tl", 0.44, 380)),
