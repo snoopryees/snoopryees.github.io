@@ -245,6 +245,19 @@ void main() {
   float far = max(length(dFdx(vUv) * vec2(512.0, 128.0)), length(dFdy(vUv) * vec2(512.0, 128.0)));
   float a = clamp((leaf.a * (1.0 + clamp(log2(max(far, 1.0)), 0.0, 5.0) * 0.28) - 0.5) / max(fwidth(leaf.a), 0.08) + 0.5, 0.0, 1.0);
   if (a < 0.1) discard;
+  // Leaves between the camera and the hero thin out to a dither, so a tree never hides them
+  vec3 line = uHeroAt - cameraPosition;
+  float gap = length(line);
+  vec3 to = vWorld - cameraPosition;
+  float along = dot(to, line) / gap;
+  float aside = length(to - line * (along / gap));
+  float clear = gap < 30.0 && along < gap ? 1.0 - smoothstep(0.7, 2.6, aside) : 0.0;
+  clear = max(clear, 1.0 - smoothstep(1.5, 4.5, length(to))) * 0.92;
+  if (clear > 0.0) {
+    ivec2 cell = ivec2(gl_FragCoord.xy) & 3;
+    int order = ((cell.x ^ cell.y) & 1) * 8 + (cell.y & 1) * 4 + (((cell.x ^ cell.y) >> 1) & 1) * 2 + ((cell.y >> 1) & 1);
+    if (clear > (float(order) + 0.5) / 16.0) discard;
+  }
   vec3 n = normalize(vNormal);
   float facing = dot(n, uSunDir);
   float sun = sunlight(vWorld, n * 4.0);

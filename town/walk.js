@@ -273,11 +273,13 @@ export class Walker {
 
 // A camera on a boom. It follows the hero, eases round behind while they run, takes the
 // mouse or a finger over that, and never lets a wall come between them.
+const LEVEL = 0.17;
+
 export class Boom {
   constructor(ground) {
     this.ground = ground;
     this.yaw = 0;
-    this.pitch = 0.24;
+    this.pitch = LEVEL;
     this.reach = 8.2;
     this.long = this.reach;
     this.at = { x: 0, y: 1, z: 0 };
@@ -288,7 +290,7 @@ export class Boom {
   // Set it straight behind the hero.
   reset(hero, yaw = hero.yaw + Math.PI) {
     this.yaw = yaw;
-    this.pitch = 0.24;
+    this.pitch = LEVEL;
     this.long = this.reach;
     this.at = { x: hero.x, y: hero.y + 1.25, z: hero.z };
     this.place(1);
@@ -300,7 +302,8 @@ export class Boom {
     this.idle = 0;
   }
 
-  follow(hero, dt, steer = 0) {
+  // eager: how quickly to swing round behind; more on the coaster, which turns faster
+  follow(hero, dt, steer = 0, eager = 1) {
     this.idle += dt;
     const k = 1 - Math.exp(-dt * 14);
     this.at.x += (hero.x - this.at.x) * k;
@@ -308,12 +311,12 @@ export class Boom {
     // Follow height lazily on the ground so stairs and hops don't shake the picture
     const rise = hero.y + 1.25 - this.at.y;
     this.at.y += rise * (1 - Math.exp(-dt * (Math.abs(rise) > 1.6 || hero.grounded ? 9 : 3.5)));
-    if (this.idle > 1.1 && hero.speed > 1.5) {
+    if (this.idle > 1.1 && (hero.speed > 1.5 || eager > 1)) {
       // Running toward the camera shouldn't swing it all the way round
       const off = Math.atan2(Math.sin(hero.yaw + Math.PI - this.yaw), Math.cos(hero.yaw + Math.PI - this.yaw));
       const side = Math.sin(off);
-      this.yaw += side * Math.min(1, hero.speed / RUN) * dt * 1.15;
-      const level = hero.gliding ? 0.42 : 0.24;
+      this.yaw += side * Math.min(1, eager > 1 ? 1 : hero.speed / RUN) * dt * 1.15 * eager;
+      const level = hero.gliding ? 0.4 : LEVEL;
       this.pitch += (level - this.pitch) * (1 - Math.exp(-dt * 0.9));
     }
     if (steer) this.yaw -= steer * dt * 2.2;

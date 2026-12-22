@@ -319,12 +319,13 @@ export class Hero {
     smooth(this.cloak.geometry);
   }
 
-  // state: x, y, z, yaw, speed, vy, grounded, gliding, sitting, landed, jumped
+  // state: x, y, z, yaw, speed, vy, grounded, gliding, sitting, landed, jumped, and
+  // sometimes pitch (in a coaster car) and look (which way to turn the head)
   update(state, dt) {
     this.time += dt;
     const { group, body, head, legs, arms, tail } = this;
     group.position.set(state.x, state.y, state.z);
-    group.rotation.y = state.yaw;
+    group.rotation.set(state.pitch || 0, state.yaw, 0, "YXZ");
     const sit = state.sitting ? 1 : 0;
 
     const pace = Math.min(1, state.speed / 7);
@@ -363,7 +364,7 @@ export class Hero {
 
     head.rotation.x = -0.12 * run - 0.42 * glide + Math.sin(this.time * 0.9) * 0.02;
     const idle = run < 0.05 && !sit && state.grounded;
-    head.rotation.y = idle ? Math.sin(this.time * 0.43) * Math.max(0, Math.sin(this.time * 0.21)) * 0.55 : 0;
+    head.rotation.y = idle ? state.look ?? Math.sin(this.time * 0.43) * Math.max(0, Math.sin(this.time * 0.21)) * 0.55 : 0;
 
     // The tail is a weight on a spring: it trails speed, floats on a fall, swings on a turn
     const turn = Math.atan2(Math.sin(state.yaw - tail.was), Math.cos(state.yaw - tail.was)) / Math.max(dt, 1e-3);

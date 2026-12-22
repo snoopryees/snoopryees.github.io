@@ -343,8 +343,8 @@ void main() {
 // the time, wrapped to a box that travels with the camera.
 export function makePetals(uniforms, count) {
   const geometry = new InstancedBufferGeometry();
-  geometry.setAttribute("position", new BufferAttribute(new Float32Array([-0.5, -0.35, 0, 0.5, -0.35, 0, 0.62, 0.35, 0, -0.38, 0.35, 0]), 3));
-  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array([0, -0.55, 0, 0.3, -0.12, 0, 0.36, 0.22, 0, 0.17, 0.5, 0, 0, 0.36, 0, -0.17, 0.5, 0, -0.36, 0.22, 0, -0.3, -0.12, 0]), 3));
+  geometry.setIndex([0, 1, 4, 1, 2, 4, 2, 3, 4, 4, 5, 6, 4, 6, 7, 4, 7, 0]);
   const rnd = dice(17);
   geometry.setAttribute("seed", new InstancedBufferAttribute(new Float32Array(Array.from({ length: count * 4 }, () => rnd())), 4));
   geometry.instanceCount = count;
@@ -355,7 +355,7 @@ export function makePetals(uniforms, count) {
       uniforms: { ...uniforms, uAround: { value: [0, 0, 0] } },
       vertexShader: `${PRECISION}
 uniform mat4 viewMatrix, projectionMatrix;
-uniform vec3 uAround;
+uniform vec3 uAround, cameraPosition;
 uniform float uTime;
 in vec3 position;
 in vec4 seed;
@@ -370,7 +370,8 @@ void main() {
   p = low + mod(p - low, box);
   float a = uTime * (1.2 + seed.x * 2.0) + seed.y * 6.28;
   float b = uTime * (0.9 + seed.z * 1.6) + seed.w * 6.28;
-  vec3 q = position * (0.12 + 0.07 * seed.w);
+  // One drifting past the lens would fill the screen, so they shrink away as they get close
+  vec3 q = position * (0.15 + 0.08 * seed.w) * smoothstep(1.5, 7.0, distance(p, cameraPosition));
   q = vec3(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a), 0.0);
   q = vec3(q.x, q.y * cos(b), q.y * sin(b));
   vShade = 0.72 + 0.28 * abs(cos(b));

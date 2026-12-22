@@ -147,6 +147,8 @@ class Coaster {
     this.wait = 0;
     this.step = 0;
     this.away = false;
+    this.speed = 0;
+    this.heading = new Vector3(1, 0, 0);
 
     const canvas = document.createElement("canvas");
     canvas.width = 384;
@@ -178,6 +180,13 @@ class Coaster {
     return this.step > 0 && WAITS[this.step] <= MOST && WAITS[this.step - 1] <= MOST;
   }
 
+  // Somebody got in, so skip the rest of the wait
+  board() {
+    this.step = WAITS.length - 1;
+    this.wait = 0.9;
+    this.write();
+  }
+
   // Where the front car is, for anyone riding in it
   seat(out) {
     return out.set(0, 0.34, 0).applyMatrix4(this.cars[0].matrixWorld);
@@ -206,6 +215,7 @@ class Coaster {
       if (goal - this.s < 7) this.s = before + Math.max(0.5, Math.min(this.speed, (goal - this.s) * 1.5)) * dt;
       if (this.s >= goal - 0.03) {
         this.s = this.stop;
+        this.speed = 0;
         this.away = false;
         this.wait = 0;
         this.step = 0;
@@ -216,6 +226,7 @@ class Coaster {
       const u = (((this.s - i * 1.62) / this.length) % 1 + 1) % 1;
       const p = this.curve.getPointAt(u, P);
       const f = this.curve.getTangentAt(u, F);
+      if (!i) this.heading.copy(f);
       const g = this.curve.getTangentAt((u + 0.012) % 1, G);
       const side = R.set(-f.z, 0, f.x).normalize();
       const bank = (g.x - f.x) * side.x + (g.z - f.z) * side.z;
