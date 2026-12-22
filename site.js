@@ -88,6 +88,12 @@ for (const button of $$("[data-motion-switch]")) {
 /* The finer print folds away on phones */
 if (matchMedia("(max-width: 40rem)").matches) for (const more of $$(".more")) more.open = false;
 
+/* Strips of pictures that only fit by scrolling sideways can be reached with the keyboard */
+const strips = new ResizeObserver((entries) => {
+  for (const { target } of entries) target.tabIndex = target.scrollWidth > target.clientWidth + 1 ? 0 : -1;
+});
+for (const strip of $$(".phones, .hotpot-shots")) strips.observe(strip);
+
 /* Muted clips play while they are on screen, and each has its own pause button */
 for (const box of $$("[data-clip]")) {
   const video = box.querySelector("video"), button = document.createElement("button");
@@ -97,7 +103,7 @@ for (const box of $$("[data-clip]")) {
   box.append(button);
   const sync = () => {
     button.textContent = wanted ? "Pause" : "Play clip";
-    button.setAttribute("aria-label", `${wanted ? "Pause" : "Play"} the ${box.dataset.clip} clip`);
+    button.setAttribute("aria-label", `${button.textContent}: ${box.dataset.clip}`);
     if (wanted && seen) video.play().catch(() => {}); else video.pause();
   };
   button.addEventListener("click", () => { wanted = !wanted; sync(); });
