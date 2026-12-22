@@ -415,7 +415,8 @@ html:not(.js) .console-wide { display: none; }
   .bar nav { gap: 0.95rem; }
 
   .intro { padding-block: 1.75rem 2rem; }
-  .intro .actions { gap: 0.9rem 1.15rem; }
+  .intro .actions { gap: 0.9rem 0.95rem; }
+  .intro .button-plain { padding-inline: 1rem; }
   .play { flex-basis: 100%; }
   .stickers { gap: 0.8rem 0.9rem; }
   .stickers a:nth-child(1) { --w: 26; }
