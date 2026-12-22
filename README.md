@@ -2,7 +2,7 @@
 
 My portfolio: **https://snoopryees.github.io/**
 
-The first screen is my bedroom, at the scale of a toy. Press Play and you can run around it: every project is an attraction with a sign to switch on, and each one you light moves the day on towards night. Scroll instead and you get the ordinary page, one piece of cloth per project.
+The first screen is my bedroom, at the scale of a toy. Press Play and you can run around it: every project is an attraction with a sign to switch on, and each one you light moves the evening on into night. Scroll instead and you get the ordinary page, one piece of cloth per project.
 
 It is plain HTML, CSS and JavaScript, with no framework and no build step.
 

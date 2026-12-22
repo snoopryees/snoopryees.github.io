@@ -16,9 +16,9 @@ Anything solid also registers a simple collider as it is made, so the walls you 
 
 - **Light from all round** is worked out on the graphics card as the room loads. It draws the room's depth from about a hundred points overhead and counts how many of them each corner can see, which is what darkens the space under the desk.
 - **The sun** has a shadow map drawn once, because the furniture never moves. The hero has a small one that follows along.
-- **The time of day** is the progress bar. [`clock.js`](clock.js) moves the sun, sky and fog together as signs are switched on.
+- **The time of night** is the progress bar. It opens at dusk, and [`clock.js`](clock.js) moves the sun, sky and fog together as signs are switched on, until the galaxy lamp comes on with the last of them.
 
-The first screen is a path-traced picture of the same scene: [`render/`](render/) exports the room from the browser and lights it in Blender. The live room fades in on top from the same camera, so the page never waits for 3D.
+The first screen is a photograph of the live room, taken by [`render/stills.mjs`](render/stills.mjs). The real one takes over from the same camera at the same moment, so the page never waits for 3D and you can't see the swap. The picture behind the contact section is path traced: [`render/`](render/) exports the room from the browser and lights it in Blender.
 
 ## Walking
 

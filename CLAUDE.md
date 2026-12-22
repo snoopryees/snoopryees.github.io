@@ -31,10 +31,10 @@ node --test room/walk.test.mjs   # movement, and that every sign can be reached 
 
 `room/README.md` explains how it works. What bites:
 
-- **Moving anything solid** changes the mesh, so the still pictures go stale: re-render them with `room/render/` (two commands at the top of `shoot.py`). Run the walking tests too.
-- **The stills** (`still.webp`, `still-1600.webp`, `still-tall.webp`) are the first screen, and the live room fades in exactly on top. Their cameras are `TITLES` in `room/index.js`, and must match `object-position` on `.still` in `style.css`.
+- **Changing how anything looks** makes the first screen's pictures stale, and the difference shows as a flash when the live room takes over: run `node room/render/stills.mjs` (seconds). After moving anything solid, run the walking tests too. The picture behind the contact section is path traced (two commands at the top of `room/render/shoot.py`, minutes) and only needs redoing if it would show there.
+- **The stills** (`still.webp`, `still-1600.webp`, `still-tall.webp`) use `TITLES`, `MOMENT` and `DUSK` from `room/index.js`. `TITLES` must match `object-position` on `.still` in `style.css`. The room opens at dusk with every sign on; pressing Play puts them out.
 - Nothing may exist only in the room. The cards there are copied from `index.html` (`[data-card]`, `.label`).
-- The room never captures scrolling, loads after the page, stays silent until asked, and Escape always leaves.
+- The room never captures scrolling, loads after the page and stays silent until asked. While you play it holds the mouse: Alt or Escape frees the cursor, and Escape with a free cursor leaves.
 
 ## Content rules
 
