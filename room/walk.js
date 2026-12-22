@@ -442,6 +442,7 @@ export class Boom {
     this.long = this.reach;
     this.at = { x: 0, y: 1, z: 0 };
     this.idle = 9;
+    this.patience = 1.1; // seconds without a hand on the camera before it swings round behind
     this.x = this.y = this.z = 0;
   }
 
@@ -469,7 +470,7 @@ export class Boom {
     // Follow height lazily on the ground so stairs and hops don't shake the picture
     const rise = hero.y + 1.25 - this.at.y;
     this.at.y += rise * (1 - Math.exp(-dt * (Math.abs(rise) > 1.6 || hero.grounded ? 9 : 3.5)));
-    if (this.idle > 1.1 && (hero.speed > 1.5 || eager > 1)) {
+    if (this.idle > this.patience && (hero.speed > 1.5 || eager > 1)) {
       // Running toward the camera shouldn't swing it all the way round
       const off = Math.atan2(Math.sin(hero.yaw + Math.PI - this.yaw), Math.cos(hero.yaw + Math.PI - this.yaw));
       const side = Math.sin(off);

@@ -25,7 +25,7 @@ export class Hud {
     this.view = el("div", "walk-view");
     this.view.tabIndex = 0;
     this.view.setAttribute("role", "application");
-    this.view.setAttribute("aria-label", "The room. Arrow keys or W A S D to walk, Space to jump, E to use what is in front of you, Escape to leave. Tab goes to the list of places.");
+    this.view.setAttribute("aria-label", "The room. Arrow keys or W A S D to walk, Space to jump, E to use what is in front of you, Alt to free the mouse, Escape to leave. Tab goes to the list of places.");
     this.said = el("p", "unseen");
     this.said.setAttribute("role", "status");
     this.over = el("div", "walk-over");
@@ -89,7 +89,7 @@ export class Hud {
     this.keys = el("ul", "walk-keys");
     const lines = this.touch
       ? [["walk", "Drag on the left to walk"], ["jump", "Jump, and hold it to glide"], ["look", "Drag on the right to look"]]
-      : [["walk", "walk", "W A S D", "arrows"], ["jump", "jump, hold to glide", "Space"], ["look", "look around", "Drag"]];
+      : [["walk", "walk", "W A S D", "arrows"], ["jump", "jump, hold to glide", "Space"], ["look", "look around", "Mouse"], ["cursor", "show the cursor", "Alt"]];
     this.lines = {};
     for (const [what, text, ...caps] of lines) {
       const line = el("li");
