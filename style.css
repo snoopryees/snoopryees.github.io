@@ -336,7 +336,6 @@
 html:not(.js) .console-wide { display: none; }
 .consoles { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.75rem, 4vw, 3.5rem); max-width: 70rem; margin: clamp(2.5rem, 4vw, 3.5rem) auto 0; align-items: start; }
 .clip-toggle { position: absolute; right: 0.6rem; bottom: 0.6rem; padding: 0.4em 0.75em 0.45em; border: 0; border-radius: 0.7em; background: var(--cotton); color: var(--navy); font: 400 1rem/1.2 var(--round); cursor: pointer; }
-.no-keys { display: none; font-weight: 800; }
 
 /* ---- Shortline ---- */
 
@@ -465,9 +464,4 @@ html:not(.js) .console-wide { display: none; }
   .skills > div { display: block; line-height: 1.45; }
   .skills dt, .skills dd { display: inline; }
   .contact { min-height: 36rem; }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .needs-keys { display: none; }
-  .no-keys { display: block; }
 }

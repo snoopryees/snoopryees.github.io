@@ -57,7 +57,7 @@
       .arrows { display: none; }
     }
     @media (max-aspect-ratio: 1/1) {
-      body { --wide: min(100vw - 3.5rem, 43rem); }
+      body { --wide: min(100vw - 3.5rem, 43rem, max(17rem, 100dvh - 25rem)); }
     }
   </style>
 </head>
@@ -127,6 +127,14 @@
     const canvas = document.getElementById("canvas");
     const loading = document.getElementById("loading");
 
+    // Tab, and Enter or Space on a link or button, belong to the page. The game would swallow them,
+    // so this listener comes first and stops them there.
+    ["keydown", "keyup", "keypress"].forEach(function (type) {
+      window.addEventListener(type, function (event) {
+        const onControl = event.target.closest && event.target.closest("a, button");
+        if (event.key === "Tab" || (onControl && (event.key === "Enter" || event.key === " "))) event.stopImmediatePropagation();
+      }, { capture: true });
+    });
     // Keep the page from scrolling while the game is using these keys.
     window.addEventListener("keydown", function (event) {
       if (event.target !== canvas && event.target !== document.body) return;
