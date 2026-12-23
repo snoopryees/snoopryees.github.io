@@ -379,7 +379,11 @@ html:not(.js) .console-wide { display: none; }
 
 /* ---- Shortline ---- */
 
-.waits { margin-top: var(--row); }
+/* The app's own screens, then the rule behind them to try */
+.shortline-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--row) clamp(2rem, 4vw, 4rem); align-items: start; margin-top: var(--row); }
+.shortline-body > * { max-width: 44rem; }
+.shortline-body .phones { gap: clamp(0.9rem, 1.6vw, 1.6rem); }
+.shortline-body .phones + .fine { margin-top: 1.1rem; }
 .waits:empty { display: none; }
 
 /* ---- Skills and education, on the bare wall under the hem of the quilt ---- */
@@ -433,12 +437,9 @@ html:not(.js) .console-wide { display: none; }
 }
 .foot button { padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; }
 
-/* Shortline's phone card stands beside the words, so its label goes under them */
+/* Without JavaScript Shortline has no toy to stand beside its screens */
 @media (min-width: 66.01rem) {
-  .shortline .in { display: grid; grid-template-columns: minmax(0, 1fr) min(38rem, 50%); column-gap: clamp(2rem, 4vw, 4rem); align-items: center; }
-  .shortline .head { display: block; }
-  .shortline .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.5rem; max-width: 34rem; margin-block: 1.75rem 0; }
-  .shortline .waits { margin-top: 0; }
+  .js .shortline-body { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); }
 }
 
 /* ---- Narrower ---- */
@@ -498,7 +499,7 @@ html:not(.js) .console-wide { display: none; }
     overflow-x: auto;
     scroll-snap-type: x mandatory;
   }
-  .patch .phones { margin-inline: -1.35rem; padding-inline: 1.35rem; }
+  .patch .phones { margin-inline: -1.35rem; padding-inline: 1.35rem; scroll-padding-inline: 1.35rem; }
   .phones > *, .hotpot-shots > * { scroll-snap-align: start; }
   .hotpot-shots { grid-auto-columns: 86%; }
   .hotpot-shots img:nth-child(1) { grid-row: auto; }
