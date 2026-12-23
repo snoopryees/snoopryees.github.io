@@ -173,7 +173,7 @@ export default function dodge(root) {
     $("[data-time]").textContent = (mode === "demo" ? 0 : clock).toFixed(1) + " s";
     $("[data-best]").textContent = best ? `best ${best.toFixed(1)} s` : "";
     pauseButton.textContent = mode === "play" || ambient ? "Pause" : "Animate";
-    pauseButton.setAttribute("aria-label", mode === "play" ? "Pause the game" : ambient ? "Pause the demo" : "Run the demo");
+    pauseButton.setAttribute("aria-label", mode === "play" ? "Pause the game" : ambient ? "Pause the demo" : "Animate the demo");
   }
 
   function offer(text, action) {
