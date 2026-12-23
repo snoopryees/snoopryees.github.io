@@ -48,7 +48,8 @@ export class Room {
     this.scene = new Scene();
     this.actors = new Scene();
     this.casters = new Scene();
-    this.camera = new PerspectiveCamera(36, 1, 0.25, 400);
+    // Near enough that the corners of a wide picture don't cut into what the camera brushes past
+    this.camera = new PerspectiveCamera(36, 1, 0.16, 400);
   }
 
   *raise(letters, sheet, standees) {
@@ -149,6 +150,8 @@ export class Room {
     actors.overrideMaterial = null;
     renderer.setRenderTarget(null);
     renderer.autoClear = true;
+    // Never the page: the sky's light is added up on a see-through ground, and leaves it that way
+    renderer.setClearColor(0x14133a, 1);
     renderer.render(actors, camera);
     renderer.autoClear = false;
     renderer.render(scene, camera);

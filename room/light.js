@@ -76,6 +76,7 @@ export function makeUniforms() {
     uHeroShadow: { value: null },
     uHeroMatrix: { value: new Matrix4() },
     uHeroAt: { value: new Vector3(0, -100, 0) },
+    uSeen: { value: 1 }, // how much of the hero to draw: none once the camera is inside the hood
     uBake: { value: null },
     uBakeScale: { value: 1 },
     uGlow: { value: new Float32Array(GLOWS) },
@@ -317,7 +318,13 @@ in vec3 vSurface;
 in vec2 vSky;
 flat in int vGlow;
 out vec4 pixel;
+#ifdef SELF
+uniform float uSeen;
+#endif
 void main() {
+  #ifdef SELF
+  if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= uSeen) discard;
+  #endif
   int layer = int(vSurface.z + 0.5);
   float glow = uGlow[vGlow];
   vec3 g = vec3(1.0);
