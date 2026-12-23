@@ -148,8 +148,8 @@ if (window.HTMLDialogElement) {
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     return (drawn = good && !/swiftshader|llvmpipe|softpipe|software|basic render|\bwarp\b/i.test(name) ? "card" : "software");
   };
-  const help = () => import("./room/slow.js?v=27");
-  const load = () => (room ??= import("./room/index.js?v=27").then((m) => m.mount(stage, { calm: still.matches, weak: draws() !== "card", help: draws() === "card" ? help : null })));
+  const help = () => import("./room/slow.js?v=28");
+  const load = () => (room ??= import("./room/index.js?v=28").then((m) => m.mount(stage, { calm: still.matches, weak: draws() !== "card", help: draws() === "card" ? help : null })));
 
   // Without a graphics card it crawls, or won't start at all. Say so first, and where the
   // switch usually is. Somebody who played anyway isn't asked again this visit.
@@ -197,7 +197,7 @@ const fill = (marker) => {
   if (!marker.toy) return;
   const { name, box } = marker.toy;
   marker.toy = null;
-  import(`./toys/${name}.js?v=27`).then((toy) => toy.default(box)).catch((e) => console.error(e));
+  import(`./toys/${name}.js?v=28`).then((toy) => toy.default(box)).catch((e) => console.error(e));
 };
 const near = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) if (isIntersecting) fill(target);
