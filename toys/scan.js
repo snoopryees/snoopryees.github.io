@@ -18,7 +18,7 @@ function collect() {
     acceptNode: (n) => (/\p{L}/u.test(n.data) && !n.parentElement.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
   });
   while (walk.nextNode()) nodes.push(walk.currentNode);
-  const attrs = HIDDEN.map(([name, label]) => [label, [...document.querySelectorAll(`[${name}]`)].filter((e) => /\p{L}/u.test(e.getAttribute(name)) && !e.closest("[data-scan-do]")).length]).filter(([, n]) => n);
+  const attrs = HIDDEN.map(([name, label]) => [label, [...document.querySelectorAll(`[${name}]`)].filter((e) => /\p{L}/u.test(e.getAttribute(name)) && !e.closest("[data-scan-do], .flap")).length]).filter(([, n]) => n);
   return { nodes, attrs };
 }
 

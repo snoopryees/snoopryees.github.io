@@ -28,6 +28,54 @@ if (!still.matches) {
   }
 }
 
+/* A copy of the introduction's sheet of stickers hangs behind the top bar, so every project is
+   one press away wherever you are. "Projects" lets it down; without this it is a plain link.
+   (The copy can't be a .stickers too: the room makes its list of places from that.) */
+for (const link of $$("[data-projects]")) {
+  const nav = link.parentElement;
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: link.textContent });
+  const flap = Object.assign(document.createElement("div"), { id: "sticker-sheet", className: "flap" });
+  const sheet = Object.assign(document.createElement("div"), { className: "sheet" });
+  sheet.append(...$$(".stickers a").map((sticker) => sticker.cloneNode(true)));
+  flap.append(sheet);
+  button.setAttribute("aria-controls", flap.id);
+  link.replaceWith(button, flap);
+
+  // The project across the middle of the window is the one you're at
+  const mark = () => {
+    for (const sticker of sheet.children) {
+      const { top, bottom } = document.querySelector(sticker.hash).getBoundingClientRect();
+      sticker.ariaCurrent = top < innerHeight / 2 && bottom > innerHeight / 2 ? "true" : null;
+    }
+  };
+  let down, pinned, timer;
+  const hang = (on, pin = false) => {
+    clearTimeout(timer);
+    [down, pinned] = [on, pin];
+    if (on) mark();
+    flap.classList.toggle("down", on);
+    button.setAttribute("aria-expanded", on);
+  };
+  hang(false);
+  addEventListener("scrollend", () => down && mark());
+
+  // A mouse resting on the word is enough. It stays down while the mouse is anywhere on the
+  // tag or the sheet, and for a moment after, so the way there can be a slanted one.
+  const mouse = (act) => (e) => e.pointerType === "mouse" && act();
+  const soon = (on, wait) => { clearTimeout(timer); timer = setTimeout(hang, wait, on); };
+  button.addEventListener("pointerenter", mouse(() => down || soon(true, 130)));
+  button.addEventListener("pointerleave", mouse(() => down || clearTimeout(timer)));
+  nav.addEventListener("pointerenter", mouse(() => down && clearTimeout(timer)));
+  nav.addEventListener("pointerleave", mouse(() => down && !pinned && soon(false, 350)));
+
+  // A press keeps it down until something puts it away
+  button.addEventListener("click", () => hang(!pinned, !pinned));
+  addEventListener("pointerdown", (e) => down && !nav.contains(e.target) && hang(false));
+  addEventListener("keydown", (e) => { if (down && e.key === "Escape") { hang(false); button.focus(); } });
+  nav.addEventListener("focusout", ({ relatedTarget: to }) => down && to && to !== button && !flap.contains(to) && hang(false));
+  nav.addEventListener("click", (e) => e.target.closest("a") && hang(false));
+}
+
 /* The room. Its picture is swapped for the live one where that's cheap: a mouse, space to show
    it, a real graphics card, and nobody asking for less motion or less data. Everywhere else
    it loads when the button is pressed. */
