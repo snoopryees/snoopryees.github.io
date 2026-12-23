@@ -13,29 +13,38 @@
 }
 .skip:focus { translate: 0 0; }
 
-/* ---- First screen ---- */
+/* ---- The bar ---- */
 
-/* Two tags hanging over the top edge of the picture */
+/* Whatever a link jumps to stops clear of the tags */
+html { scroll-padding-top: 3.9rem; }
+
+/* Two tags hanging over the top edge of the window, all the way down the page */
 .bar {
-  position: absolute;
-  z-index: 5;
-  inset: 0 var(--edge) auto;
+  --space: clamp(1rem, 2vw, 1.75rem);
+  --pull: 1.1rem; /* how far a tag reaches past its words */
+  position: fixed;
+  z-index: 10;
+  inset: 0 max(var(--edge), env(safe-area-inset-right)) auto max(var(--edge), env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
   font: 400 1.0625rem / 1.2 var(--round);
   pointer-events: none;
 }
 .bar nav, .bar > a {
-  padding: 0.85rem 1.1rem 0.8rem;
   border-radius: 0 0 0.7rem 0.7rem;
   background: linear-gradient(rgb(20 15 60 / 0.22), rgb(20 15 60 / 0) 0.5rem), var(--cotton);
   box-shadow: 0 4px 10px rgb(10 5 30 / 0.28);
   pointer-events: auto;
 }
-.bar nav { display: flex; gap: clamp(1rem, 2vw, 1.75rem); }
-.bar a { text-decoration: none; }
-.bar > a { background-color: var(--yellow); }
-.bar a:hover { text-decoration: underline; text-decoration-thickness: 0.14em; }
+.bar nav { display: flex; padding-inline: calc(var(--pull) - var(--space) / 2); }
+.bar nav > a { padding: 0.85rem calc(var(--space) / 2) 0.8rem; }
+.bar > a { padding: 0.85rem var(--pull) 0.8rem; background-color: var(--yellow); }
+.bar nav > a, .bar > a { text-decoration: none; }
+.bar nav > a:hover, .bar > a:hover { text-decoration: underline; text-decoration-thickness: 0.14em; text-underline-offset: 0.2em; }
+.bar nav > :focus-visible, .bar > a:focus-visible { outline-offset: -5px; border-radius: 0.6rem; }
+@media print { .bar { position: absolute; } } /* or it would be on every sheet of paper */
+
+/* ---- First screen ---- */
 
 .stage {
   position: relative;
@@ -466,9 +475,8 @@ html:not(.js) .console-wide { display: none; }
 
 @media (max-width: 40rem) {
   :root { --row: 1.75rem; --size-body: 1rem; }
-  .bar { inset-inline: 0.75rem; font-size: 1rem; }
-  .bar nav, .bar > a { padding: 0.75rem 0.85rem 0.7rem; }
-  .bar nav { gap: 0.95rem; }
+  .bar { --space: 0.95rem; --pull: 0.85rem; inset-inline: 0.75rem; font-size: 1rem; }
+  .bar nav > a, .bar > a { padding-block: 0.8rem 0.75rem; }
 
   .intro { padding-block: 1.75rem 2rem; }
   .intro .actions { gap: 0.9rem 0.95rem; }
