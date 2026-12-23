@@ -52,7 +52,8 @@ const half = (fov) => Math.tan((fov * Math.PI) / 360);
 // A bulb coming on: two false starts, then up
 const stutter = (t) => (t < 0.07 ? 0.8 : t < 0.2 ? 0.05 : t < 0.27 ? 1 : t < 0.46 ? 0.12 : Math.min(1, 0.5 + (t - 0.46) * 1.2));
 
-export async function mount(stage, { calm = false } = {}) {
+// weak: there is no graphics card behind this
+export async function mount(stage, { calm = false, weak = false } = {}) {
   const face = new FontFace("Minoru", `url(${HERE}type/minoru.woff2)`);
   document.fonts.add(face);
   const sheet = Object.assign(document.createElement("link"), { rel: "stylesheet", href: `${HERE}room/room.css` });
@@ -61,15 +62,15 @@ export async function mount(stage, { calm = false } = {}) {
   const [letters] = await Promise.all([fetch(`${HERE}type/name.json`).then((r) => r.json()), face.load(), styled]);
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  const small = Math.min(screen.width, screen.height) < 700;
+  const small = weak || Math.min(screen.width, screen.height) < 700;
   const rest = () => new Promise((done) => setTimeout(done));
-  const room = await Room.build(canvas, letters, { base: HERE, rest, shadow: small ? 2048 : 4096, looks: small ? 64 : 96 });
-  return new Show(stage, canvas, room, calm);
+  const room = await Room.build(canvas, letters, { base: HERE, rest, shadow: small ? 2048 : 4096, looks: weak ? 32 : small ? 64 : 96 });
+  return new Show(stage, canvas, room, { calm, weak });
 }
 
 class Show {
-  constructor(stage, canvas, room, calm) {
-    Object.assign(this, { stage, canvas, room, calm });
+  constructor(stage, canvas, room, options) {
+    Object.assign(this, { stage, canvas, room }, options);
     this.mode = "title";
     this.time = MOMENT;
     this.hour = DUSK;
@@ -178,7 +179,7 @@ class Show {
     this.input.hold();
     // As sharp as it ended up last time, if they've been in before
     const most = Math.min(devicePixelRatio, 2);
-    this.pace = new Pace(most, this.pace?.sharp ?? most);
+    this.pace = new Pace(most, this.pace?.sharp ?? (this.weak ? 0.45 : most));
     this.sharp = this.pace.sharp;
     this.stuck = 0;
     this.safe = [{ x: START.x, y: START.y, z: START.z }];

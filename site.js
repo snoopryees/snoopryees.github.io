@@ -132,30 +132,60 @@ for (const type of ["pointerover", "focusin"]) document.addEventListener(type, r
    it, a real graphics card, and nobody asking for less motion or less data. Everywhere else
    it loads when the button is pressed. */
 const stage = document.querySelector("[data-stage]"), plays = $$("[data-walk]");
-if (window.WebGL2RenderingContext && window.HTMLDialogElement) {
-  let room;
-  const load = () => (room ??= import("./room/index.js?v=27").then((m) => m.mount(stage, { calm: still.matches })));
+if (window.HTMLDialogElement) {
+  let room, drawn, busy, sorry;
+  // What would draw it: the graphics "card", "software" if the processor has to stand in for
+  // one, or "none"
+  const draws = () => {
+    if (drawn) return drawn;
+    const ask = (more) => window.WebGL2RenderingContext && document.createElement("canvas").getContext("webgl2", more);
+    const good = ask({ failIfMajorPerformanceCaveat: true }), gl = good || ask();
+    if (!gl) return (drawn = "none");
+    // Chrome and Safari only tell this extension the real name, and Firefox objects to it
+    let name = gl.getParameter(gl.RENDERER);
+    const more = /^WebKit/.test(name) && gl.getExtension("WEBGL_debug_renderer_info");
+    if (more) name = gl.getParameter(more.UNMASKED_RENDERER_WEBGL);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return (drawn = good && !/swiftshader|llvmpipe|softpipe|software|basic render|\bwarp\b/i.test(name) ? "card" : "software");
+  };
+  const help = () => import("./room/slow.js?v=27");
+  const load = () => (room ??= import("./room/index.js?v=27").then((m) => m.mount(stage, { calm: still.matches, weak: draws() !== "card" })));
+
+  // Without a graphics card it crawls, or won't start at all. Say so first, and where the
+  // switch usually is. Somebody who played anyway isn't asked again this visit.
+  const ready = async () => {
+    if (draws() === "card") return true;
+    try { if (draws() === "software" && sessionStorage.getItem("slow") === "fine") return true; } catch { /* private mode */ }
+    const anyway = await (await help()).help(draws());
+    try { if (anyway) sessionStorage.setItem("slow", "fine"); } catch { /* asked again next time */ }
+    return anyway;
+  };
   const play = async (button) => {
+    if (busy) return;
+    busy = true;
     const label = button?.textContent;
-    if (button) { button.disabled = true; button.textContent = "Setting it up"; }
     try {
-      const ready = await load();
+      if (!(await ready())) return button?.focus({ preventScroll: true });
+      if (button) { button.disabled = true; button.textContent = "Setting it up"; }
+      const show = await load();
       // The dialog hands focus back to whatever had it, so give it to the button first
       if (button) { button.disabled = false; button.focus({ preventScroll: true }); }
-      ready.play();
+      show.play();
+    } catch (e) {
+      console.error(e);
+      button?.after((sorry ??= Object.assign(document.createElement("span"), { textContent: "This browser couldn’t draw it. Everything in it is on this page too." })));
+    } finally {
+      busy = false;
+      if (button) { button.disabled = false; button.textContent = label; }
     }
-    catch (e) { console.error(e); if (button) button.after(Object.assign(document.createElement("span"), { textContent: "This browser couldn’t draw it. Everything in it is on this page too." })); }
-    if (button) { button.disabled = false; button.textContent = label; }
   };
   for (const button of plays) { button.hidden = false; button.addEventListener("click", () => play(button)); }
   if (location.hash === "#room") play(plays[0]);
 
   const roomy = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 60rem) and (min-aspect-ratio: 1/1)").matches;
   if (roomy && !still.matches && !navigator.connection?.saveData) {
-    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
     const soon = () => (window.requestIdleCallback ?? setTimeout)(() => load().then((r) => r.live()).catch((e) => console.error(e)), { timeout: 1500 });
-    if (gl) document.readyState === "complete" ? soon() : addEventListener("load", soon);
+    if (draws() === "card") document.readyState === "complete" ? soon() : addEventListener("load", soon);
   }
 }
 
