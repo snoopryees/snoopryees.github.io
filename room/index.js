@@ -8,6 +8,7 @@ import { Boom, Ground, Walker } from "./walk.js";
 import { DESK, EDGE, ROOM, START } from "./bedroom.js";
 import { HANDHELDS, SITES, STATION } from "./places.js";
 import { Input } from "./input.js";
+import { Pace } from "./pace.js";
 import { Hud } from "./hud.js";
 import { Sound } from "./sound.js";
 import { Confetti } from "./party.js";
@@ -175,8 +176,10 @@ class Show {
     hud.open(this.canvas);
     this.input = new Input(window, hud.view, { onUsed: (what) => hud.used(what), onHold: (held) => (this.boom.patience = held ? 3.5 : 1.1) });
     this.input.hold();
-    this.sharp = Math.min(devicePixelRatio, 2);
-    this.slow = { sum: 0, n: 0 };
+    // As sharp as it ended up last time, if they've been in before
+    const most = Math.min(devicePixelRatio, 2);
+    this.pace = new Pace(most, this.pace?.sharp ?? most);
+    this.sharp = this.pace.sharp;
     this.stuck = 0;
     this.safe = [{ x: START.x, y: START.y, z: START.z }];
     this.anchor = { x: this.hero.x, z: this.hero.z };
@@ -298,17 +301,12 @@ class Show {
     this.frame = requestAnimationFrame(this.tick);
   }
 
-  // Give up some sharpness rather than smoothness
+  // Give up some sharpness rather than smoothness. Working out the sky slows anybody down for
+  // a moment, so that doesn't count.
   steady(gap) {
-    const { slow } = this;
-    if (gap > 0.2) return;
-    slow.sum += gap;
-    if (++slow.n < 45) return;
-    if (slow.sum / slow.n > 1 / 48 && this.sharp > 0.6 && !this.room.bake) {
-      this.sharp = Math.max(0.6, this.sharp * 0.82);
-      this.room.resize(this.wide, this.high, this.sharp);
-    }
-    slow.sum = slow.n = 0;
+    const { pace, room } = this;
+    if (room.bake) return pace.fresh();
+    if (pace.frame(gap)) room.resize(this.wide, this.high, (this.sharp = pace.sharp));
   }
 
   draw(dt) {
