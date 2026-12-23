@@ -335,7 +335,20 @@ class Show {
     room.hero.update(this.ride ? this.riding() : this.mode === "title" ? this.standing() : hero, dt || 1e-4);
     this.pose = this.shoot(dt);
     this.point(this.pose);
+    this.fade(dt);
     room.render(this.time, dt, this.mode === "title" ? 4 : 8);
+  }
+
+  // With no room left behind you the camera ends up in the hood, so the hero makes way for it
+  fade(dt) {
+    const { uSeen } = this.room.uniforms;
+    if (!uSeen) return;
+    const [x, y, z] = this.pose.at;
+    const { position } = this.room.hero.group;
+    const far = Math.hypot(x - position.x, y - position.y - 1.25, z - position.z);
+    if (far < 0.8) this.hidden = true;
+    else if (far > 1.1) this.hidden = false;
+    uSeen.value = MathUtils.clamp(uSeen.value + (this.hidden ? -dt : dt) * 9, 0, 1);
   }
 
   standing() {
@@ -349,8 +362,7 @@ class Show {
     if (it.leave) return this.leave();
     const story = it.read && hud.shown?.querySelector(".walk-story");
     if (story) return story.click();
-    boom.turn(it.lookX, it.lookY + it.tilt * dt * 1.8);
-    if (!it.lookX && !it.lookY && !it.tilt) boom.idle += dt;
+    if (it.lookX || it.lookY || it.tilt) boom.turn(it.lookX, it.lookY + it.tilt * dt * 1.8);
     boom.reach = MathUtils.clamp(boom.reach + it.zoom * 0.7, 4, 16);
     hud.thumb(this.input?.stick);
 
@@ -538,7 +550,7 @@ class Show {
       const sx = shift.x * t * aspect;
       const sy = shift.y * t;
       // The lens looks a little high, so the hero stands low in the picture and the signs fit
-      pose = { at: [boom.x, boom.y, boom.z], to: [boom.at.x, boom.at.y, boom.at.z], lens: [-t * aspect + sx, t * aspect + sx, t * 1.24 - sy, -t * 0.76 - sy] };
+      pose = { at: [boom.x, boom.y, boom.z], to: Object.values(boom.to ?? boom.at), lens: [-t * aspect + sx, t * aspect + sx, t * 1.24 - sy, -t * 0.76 - sy] };
     }
     const { blend } = this;
     if (!blend) return pose;

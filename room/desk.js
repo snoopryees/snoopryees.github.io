@@ -142,6 +142,9 @@ export function buildBehind(kit) {
     d.tube([[8.6, 25.6, 0.3], [8.6, 25.6, 1.4]], 0.4, 10, steel);
   });
 
+  // Nobody fits in the slot between the bookcase and the low shelf
+  kit.solid(-34.95, 0, 57.2, 1.9, 18, 9);
+
   // Bookcase with everybody on it
   const c = -45.4;
   const [bw, bh, bd] = [19, 44, 9];

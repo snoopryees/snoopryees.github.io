@@ -156,7 +156,11 @@ export class Ground {
   // How far along a ray (unit direction) before something is in the way, up to `far`.
   sight(ox, oy, oz, dx, dy, dz, far, fat = 0.25) {
     let best = far;
-    if (dy < 0) best = Math.min(best, (oy - fat) / -dy);
+    // The walls and the ceiling aren't solids, since nobody can walk into one
+    const { west = -Infinity, east = Infinity, north = -Infinity, south = Infinity, high = Infinity } = this.edge.lens ?? {};
+    if (dx) best = Math.min(best, ((dx > 0 ? east : west) - ox) / dx);
+    if (dy) best = Math.min(best, ((dy > 0 ? high : fat) - oy) / dy);
+    if (dz) best = Math.min(best, ((dz > 0 ? south : north) - oz) / dz);
     const seen = new Set();
     const steps = Math.ceil(far / (CELL * 0.5));
     for (let i = 0; i <= steps; i++) {
@@ -432,17 +436,23 @@ export class Walker {
 // A camera on a boom. It follows the hero, eases round behind while they run, takes the
 // mouse or a finger over that, and never lets a wall come between them.
 const LEVEL = 0.17;
+const ROOMY = 3.6; // closer than this and it looks for more space higher up
+const CLIMB = 0.65; // the most it tips up to find it
+const STEEPEST = 1.2;
 
 export class Boom {
   constructor(ground) {
     this.ground = ground;
     this.yaw = 0;
     this.pitch = LEVEL;
+    this.lift = 0; // tipped up this much further, with its back to something
     this.reach = 8.2;
     this.long = this.reach;
     this.at = { x: 0, y: 1, z: 0 };
+    this.to = this.at;
     this.idle = 9;
     this.patience = 1.1; // seconds without a hand on the camera before it swings round behind
+    this.tilted = false; // once somebody has tilted it, how high it looks from is up to them
     this.x = this.y = this.z = 0;
   }
 
@@ -458,6 +468,7 @@ export class Boom {
   turn(dx, dy) {
     this.yaw -= dx;
     this.pitch = Math.max(-0.35, Math.min(1.15, this.pitch + dy));
+    this.tilted ||= dy !== 0;
     this.idle = 0;
   }
 
@@ -471,25 +482,47 @@ export class Boom {
     const rise = hero.y + 1.25 - this.at.y;
     this.at.y += rise * (1 - Math.exp(-dt * (Math.abs(rise) > 1.6 || hero.grounded ? 9 : 3.5)));
     if (this.idle > this.patience && (hero.speed > 1.5 || eager > 1)) {
-      // Running toward the camera shouldn't swing it all the way round
+      // Running toward the camera shouldn't swing it all the way round, but a ride always does
       const off = Math.atan2(Math.sin(hero.yaw + Math.PI - this.yaw), Math.cos(hero.yaw + Math.PI - this.yaw));
-      const side = Math.sin(off);
-      this.yaw += side * Math.min(1, eager > 1 ? 1 : hero.speed / RUN) * dt * 1.15 * eager;
+      const side = eager > 1 ? Math.max(-1, Math.min(1, off)) : Math.sin(off) * Math.min(1, hero.speed / RUN);
+      // Off gently, so it doesn't lurch the moment it runs out of patience
+      const start = Math.min(1, (this.idle - this.patience) / 0.8);
+      this.yaw += side * start * dt * 0.9 * eager;
       const level = hero.gliding ? 0.4 : LEVEL;
-      this.pitch += (level - this.pitch) * (1 - Math.exp(-dt * 0.9));
+      if (!this.tilted) this.pitch += (level - this.pitch) * (1 - Math.exp(-dt * 0.9 * start));
     }
     if (steer) this.yaw -= steer * dt * 2.2;
     this.place(1 - Math.exp(-dt * 7));
   }
 
+  // Which way the lens lies from the hero at this pitch, and how far it can go
+  way(pitch) {
+    const flat = Math.cos(pitch) * this.reach;
+    const x = Math.sin(this.yaw) * flat;
+    const y = Math.sin(pitch) * this.reach + 0.35;
+    const z = Math.cos(this.yaw) * flat;
+    const far = Math.hypot(x, y, z);
+    const { at } = this;
+    return { x: x / far, y: y / far, z: z / far, clear: this.ground.sight(at.x, at.y, at.z, x / far, y / far, z / far, far) };
+  }
+
   place(ease) {
-    const flat = Math.cos(this.pitch);
-    const dir = { x: Math.sin(this.yaw) * flat, y: Math.sin(this.pitch), z: Math.cos(this.yaw) * flat };
-    const clear = this.ground.sight(this.at.x, this.at.y, this.at.z, dir.x, dir.y, dir.z, this.reach);
-    this.long = clear < this.long ? clear : this.long + (clear - this.long) * ease * 0.6;
-    const long = Math.max(0.9, this.long);
-    this.x = this.at.x + dir.x * long;
-    this.y = Math.max(0.3, this.at.y + dir.y * long + 0.35 * Math.min(1, long / 4));
-    this.z = this.at.z + dir.z * long;
+    // With its back to something it tips up and looks over the hero, not into the hood. Less
+    // so the further you look up yourself, or you never could beside a wall.
+    let { clear } = this.way(this.pitch);
+    let want = 0;
+    const most = Math.min(CLIMB * Math.max(0, Math.min(1, (this.pitch + 0.1) / 0.25)), STEEPEST - this.pitch);
+    for (let up = 0.13; up <= most && clear < Math.min(ROOMY, this.reach); up += 0.13) {
+      const more = this.way(this.pitch + up).clear;
+      if (more > clear + 0.1) [clear, want] = [more, up];
+    }
+    this.lift += (want - this.lift) * (ease < 1 ? ease * 0.5 : 1);
+    const way = this.way(this.pitch + this.lift);
+    this.long = way.clear < this.long ? way.clear : this.long + (way.clear - this.long) * ease * 0.6;
+    this.x = this.at.x + way.x * this.long;
+    this.y = this.at.y + way.y * this.long;
+    this.z = this.at.z + way.z * this.long;
+    // What it points at is a little past the hero, so it still points somewhere from up close
+    this.to = { x: this.at.x - way.x * 0.5, y: this.at.y - way.y * 0.5, z: this.at.z - way.z * 0.5 };
   }
 }

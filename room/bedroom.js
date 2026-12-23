@@ -10,7 +10,9 @@ import { DECALS, PRINTS } from "./print.js";
 import { black, pale, white } from "./props.js";
 
 export const ROOM = { left: -56, right: 56, back: -60, front: 62, high: 62 };
-export const EDGE = { west: -55, east: 55, north: -53, south: 60 };
+// How far your feet can go, and how far the lens can, which has to clear the skirting and the
+// door. Feet stop a little sooner, so there is always some room behind you.
+export const EDGE = { west: -54, east: 54, north: -53, south: 59, lens: { west: -55, east: 55, north: -58.8, south: 60.6, high: 61 } };
 export const BED = { x0: -46, x1: 20, z0: -56, z1: -10, top: 13 };
 export const RUG = { x0: -31, x1: 33, z0: -5, z1: 43, top: 0.36 };
 export const WINDOW = { z0: -46, z1: -17, y0: 17, y1: 48 };

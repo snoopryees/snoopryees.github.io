@@ -9,7 +9,7 @@ import { BED, DESK, EDGE, RUG, RULER, START, buildBed, buildRug, buildShell, bui
 import { buildBehind, buildDesk, buildNook, buildWays } from "./desk.js";
 import { POT, SITES, STATION, buildPlaces, curve } from "./places.js";
 import { PRINTS } from "./print.js";
-import { Ground, Walker } from "./walk.js";
+import { Boom, Ground, Walker } from "./walk.js";
 import { Hero } from "./hero.js";
 import { makeUniforms } from "./light.js";
 
@@ -416,6 +416,39 @@ test("keeps the camera out of round things", () => {
 test("lets the camera see under a leaning board", () => {
   assert.equal(ground.sight(22, 3, 46, 0, 0, 1, 6), 6);
   assert.ok(ground.sight(22, 20, PLANK, 0, -1, 0, 30) < 8, "looked through the plank");
+});
+
+test("keeps the camera in the room, whichever way it looks", () => {
+  const { lens } = EDGE;
+  for (const [x, z] of [[EDGE.east, 0], [EDGE.east, 45], [EDGE.west, -30], [-20, EDGE.south], [EDGE.west, EDGE.south], [0, 20]]) {
+    for (const top of [2, 60]) {
+      const hero = stand(x, ground.floor(x, z, top), z);
+      const boom = new Boom(ground);
+      for (const reach of [4, 16]) {
+        for (const pitch of [-0.35, 0.17, 1.15]) {
+          for (let yaw = 0; yaw < 6.28; yaw += 0.2) {
+            boom.reach = reach;
+            boom.reset(hero, yaw);
+            boom.pitch = pitch;
+            boom.place(1);
+            const at = `${where(boom)}, looking ${yaw.toFixed(1)} and ${pitch} from ${where(hero)}`;
+            assert.ok(boom.x >= lens.west - 1e-6 && boom.x <= lens.east + 1e-6 && boom.z >= lens.north - 1e-6 && boom.z <= lens.south + 1e-6 && boom.y > 0 && boom.y <= lens.high, `out ${at}`);
+            // It still has somewhere to point when it is right inside the hood
+            assert.ok(Math.hypot(boom.to.x - boom.x, boom.to.y - boom.y, boom.to.z - boom.z) > 0.4, `lost ${at}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("tips the camera up when there is a wall behind", () => {
+  const boom = new Boom(ground);
+  const hero = stand(EDGE.east - 0.5, 0, 45);
+  boom.reset(hero, Math.PI / 2);
+  assert.ok(boom.lift > 0.3 && boom.long > 1.5, `tipped ${boom.lift.toFixed(2)}, ${boom.long.toFixed(2)} away`);
+  boom.reset(stand(0, 0, 25), Math.PI / 2);
+  assert.equal(boom.lift, 0, "should stay level in the open");
 });
 
 test("stops when a key is let go with Alt still down", async () => {

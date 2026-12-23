@@ -30,6 +30,7 @@ A few details make it feel better to play:
 - Holding jump goes higher, and holding it in the air opens the cloak.
 - The bed is a trampoline, and the steam from the hotpot carries you up.
 - The cloak changes to the colours of whichever place you are in.
+- The camera looks for walls and furniture between it and you. With no room behind you it tips up to look over your head, and right against a wall the hero steps out of the picture so you don't stare into a hood. It swings round behind you once you stop steering it, sooner without a mouse, and on the coaster.
 - The cloak is real cloth. Its rates are per 1/120 s and not per frame, so it hangs the same on a 60 Hz and a 240 Hz screen (`cloth()` in `hero.js`).
 
 ## Everything else
