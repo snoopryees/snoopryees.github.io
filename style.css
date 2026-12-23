@@ -47,8 +47,9 @@ html { scroll-padding-top: 3.9rem; }
 .bar nav > :focus-visible, .bar > a:focus-visible { outline-offset: -5px; border-radius: 0.6rem; }
 @media print { .bar { position: absolute; } } /* or it would be on every sheet of paper */
 
-/* One tooth of the pinking shears, pointing at what it lets down */
-.bar button::after {
+/* One tooth of the pinking shears, pointing at what it lets down. The link has it from the
+   start, so nothing moves along when site.js makes it a button. */
+.bar button::after, .js .bar [data-projects]::after {
   content: "";
   display: inline-block;
   width: 0.62em;
