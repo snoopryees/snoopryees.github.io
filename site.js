@@ -76,6 +76,58 @@ for (const link of $$("[data-projects]")) {
   nav.addEventListener("click", (e) => e.target.closest("a") && hang(false));
 }
 
+/* Links to somewhere on this page glide there, and take the keyboard's place with them. Only
+   links do: everything else that scrolls is left to the browser. */
+let bound, late;
+const free = () => { clearTimeout(late); bound = null; root.style.scrollBehavior = ""; };
+for (const hand of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(hand, free, { passive: true });
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href^="#"]');
+  const to = link && document.getElementById(link.hash.slice(1));
+  if (!to || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  free();
+  if (!still.matches && !link.matches(".skip")) {
+    bound = to;
+    root.style.scrollBehavior = "smooth";
+    late = setTimeout(free, 4000);
+  }
+  setTimeout(() => {
+    to.tabIndex = -1;
+    to.focus({ preventScroll: true });
+    to.addEventListener("blur", () => to.removeAttribute("tabindex"), { once: true });
+  });
+});
+
+/* The interactive pieces fill their boxes as you get near, which pushes everything below them
+   down. So a glide goes on to wherever its place has got to, and a place you went to (by a
+   link, from the room or by its address) stays at the top of the window until you move. */
+let parked, rest;
+const park = () => {
+  if (scrollY === rest) return;
+  const place = document.getElementById(location.hash.slice(1));
+  const off = place?.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollPaddingTop);
+  [parked, rest] = [Math.abs(off) < 2 && place, scrollY];
+};
+addEventListener("load", park);
+addEventListener("scrollend", () => {
+  const to = bound;
+  free();
+  to?.scrollIntoView({ behavior: "smooth" });
+  park();
+});
+new ResizeObserver(() => {
+  if (!parked || rest !== scrollY) return;
+  parked.scrollIntoView({ behavior: "instant" });
+  rest = scrollY;
+}).observe(document.body);
+// Reaching for a link is a good moment to fill them all, so there's less to be pushed by
+const reach = (e) => {
+  if (!e.target.closest?.('a[href^="#"], .bar button')) return;
+  for (const type of ["pointerover", "focusin"]) document.removeEventListener(type, reach);
+  (window.requestIdleCallback ?? setTimeout)(() => markers.forEach(fill));
+};
+for (const type of ["pointerover", "focusin"]) document.addEventListener(type, reach);
+
 /* The room. Its picture is swapped for the live one where that's cheap: a mouse, space to show
    it, a real graphics card, and nobody asking for less motion or less data. Everywhere else
    it loads when the button is pressed. */
@@ -109,13 +161,16 @@ if (window.WebGL2RenderingContext && window.HTMLDialogElement) {
 
 /* The interactive pieces load when their section is about a screen away */
 const toys = { race: "[data-race]", receipt: "[data-receipt]", abalone: "[data-board]", dodge: "[data-arena]", waits: "[data-waits]", scan: "[data-scan]" };
+const markers = [];
+const fill = (marker) => {
+  near.unobserve(marker);
+  if (!marker.toy) return;
+  const { name, box } = marker.toy;
+  marker.toy = null;
+  import(`./toys/${name}.js?v=27`).then((toy) => toy.default(box)).catch((e) => console.error(e));
+};
 const near = new IntersectionObserver((entries) => {
-  for (const { target, isIntersecting } of entries) {
-    if (!isIntersecting) continue;
-    near.unobserve(target);
-    const { name, box } = target.toy;
-    import(`./toys/${name}.js?v=27`).then((toy) => toy.default(box)).catch((e) => console.error(e));
-  }
+  for (const { target, isIntersecting } of entries) if (isIntersecting) fill(target);
 }, { rootMargin: "900px 0px" });
 for (const [name, selector] of Object.entries(toys)) {
   const box = document.querySelector(selector);
@@ -124,6 +179,7 @@ for (const [name, selector] of Object.entries(toys)) {
   const marker = document.createElement("i");
   marker.style.position = "absolute"; // out of any grid it lands in
   marker.toy = { name, box };
+  markers.push(marker);
   box.parentElement.prepend(marker);
   near.observe(marker);
 }

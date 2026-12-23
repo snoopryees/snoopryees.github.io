@@ -17,6 +17,8 @@
 
 /* Whatever a link jumps to stops clear of the tags */
 html { scroll-padding-top: 3.9rem; }
+/* and takes the keyboard's place, which needs no ring: a whole section can't be pressed */
+[id][tabindex="-1"]:focus-visible { outline: none; }
 
 /* Two tags hanging over the top edge of the window, all the way down the page */
 .bar {

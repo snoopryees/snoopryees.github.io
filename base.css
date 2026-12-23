@@ -25,10 +25,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -115,7 +112,6 @@ a:hover { text-decoration-thickness: 0.18em; }
 
 /* Calm unless the visitor turns motion on with the page's own switch */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="on"]) { scroll-behavior: auto; }
   html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
