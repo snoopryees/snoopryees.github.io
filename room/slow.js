@@ -105,7 +105,7 @@ const button = (name, act, ...inside) => {
 const dress = () => document.querySelector("#slow-style") ?? document.head.append(Object.assign(el("style", "", STYLE), { id: "slow-style" }));
 
 // Where the switch is and what it's called, read off Chrome and Edge 159, Opera GX 142 and
-// Firefox 164 in December 2026. An older Firefox takes that address to its General page, which
+// Firefox 164 in December 2026. Brave's is from its forum. An older Firefox takes that address to its General page, which
 // is where it kept the same two boxes.
 const LABEL = "Use graphics acceleration when available";
 const SWITCHES = {

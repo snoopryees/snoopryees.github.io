@@ -40,9 +40,11 @@ A few details make it feel better to play:
 - [`screens.js`](screens.js): what is on the monitors and handhelds, drawn live.
 - [`sound.js`](sound.js): every sound is synthesised, and it is off until you turn it on. It all stops when you leave the room or hide the tab.
 - [`input.js`](input.js), [`hud.js`](hud.js): keyboard, touch and gamepad, and the cards. The cards copy their words from the page, so there is one version of the text.
+- [`pace.js`](pace.js): on a slow computer the room gives up sharpness before smoothness, and takes it back when it can. A screen that only shows 30 frames a second isn't mistaken for a slow one.
+- [`slow.js`](slow.js): a browser that isn't using the graphics card makes the room crawl, and most people have never heard of the setting. This says so before the room opens, and where the switch is in that browser.
 
 ## Testing
 
 ```
-node --test room/walk.test.mjs
+node --test "room/*.test.mjs"
 ```
