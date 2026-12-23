@@ -149,7 +149,7 @@ if (window.HTMLDialogElement) {
     return (drawn = good && !/swiftshader|llvmpipe|softpipe|software|basic render|\bwarp\b/i.test(name) ? "card" : "software");
   };
   const help = () => import("./room/slow.js?v=27");
-  const load = () => (room ??= import("./room/index.js?v=27").then((m) => m.mount(stage, { calm: still.matches, weak: draws() !== "card" })));
+  const load = () => (room ??= import("./room/index.js?v=27").then((m) => m.mount(stage, { calm: still.matches, weak: draws() !== "card", help: draws() === "card" ? help : null })));
 
   // Without a graphics card it crawls, or won't start at all. Say so first, and where the
   // switch usually is. Somebody who played anyway isn't asked again this visit.

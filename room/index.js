@@ -52,8 +52,8 @@ const half = (fov) => Math.tan((fov * Math.PI) / 360);
 // A bulb coming on: two false starts, then up
 const stutter = (t) => (t < 0.07 ? 0.8 : t < 0.2 ? 0.05 : t < 0.27 ? 1 : t < 0.46 ? 0.12 : Math.min(1, 0.5 + (t - 0.46) * 1.2));
 
-// weak: there is no graphics card behind this
-export async function mount(stage, { calm = false, weak = false } = {}) {
+// weak: there is no graphics card behind this. help() loads slow.js, for when it's slow anyway.
+export async function mount(stage, { calm = false, weak = false, help = null } = {}) {
   const face = new FontFace("Minoru", `url(${HERE}type/minoru.woff2)`);
   document.fonts.add(face);
   const sheet = Object.assign(document.createElement("link"), { rel: "stylesheet", href: `${HERE}room/room.css` });
@@ -65,7 +65,7 @@ export async function mount(stage, { calm = false, weak = false } = {}) {
   const small = weak || Math.min(screen.width, screen.height) < 700;
   const rest = () => new Promise((done) => setTimeout(done));
   const room = await Room.build(canvas, letters, { base: HERE, rest, shadow: small ? 2048 : 4096, looks: weak ? 32 : small ? 64 : 96 });
-  return new Show(stage, canvas, room, { calm, weak });
+  return new Show(stage, canvas, room, { calm, weak, help });
 }
 
 class Show {
@@ -303,11 +303,36 @@ class Show {
   }
 
   // Give up some sharpness rather than smoothness. Working out the sky slows anybody down for
-  // a moment, so that doesn't count.
+  // a moment, so that doesn't count, and nobody is told anything during the opening.
   steady(gap) {
     const { pace, room } = this;
     if (room.bake) return pace.fresh();
     if (pace.frame(gap)) room.resize(this.wide, this.high, (this.sharp = pace.sharp));
+    if (this.blend) pace.late = 0;
+    if (pace.late > 4 && this.help) this.nudge();
+  }
+
+  // As blurry as it goes and still slow: say, once, that there's usually something to be done
+  async nudge() {
+    const { help, hud } = this;
+    let held;
+    this.help = null;
+    const slow = await help().catch(() => null);
+    if (!slow || this.mode === "title" || this.leaving) return;
+    slow.nudge(hud.over, {
+      stop: () => {
+        held = this.input?.holding;
+        this.input?.free();
+        cancelAnimationFrame(this.frame);
+        this.frame = 0;
+      },
+      go: () => {
+        if (this.mode === "title") return;
+        hud.grab();
+        if (held) this.input?.hold();
+        this.run();
+      },
+    });
   }
 
   draw(dt) {
