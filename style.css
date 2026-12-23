@@ -491,7 +491,7 @@ html:not(.js) .console-wide { display: none; }
 .contact picture { position: absolute; inset: 0; }
 .contact-room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .contact-say { position: relative; padding: clamp(2.5rem, 5vw, 5rem) max(var(--edge), (100vw - var(--max)) / 2) 3rem; }
-.contact h2 { max-width: 11em; font: 400 clamp(2.25rem, 0.9rem + 4.6vw, 5rem) / 1.06 var(--felt); font-palette: --on-night; color: var(--lime); }
+.contact h2 { max-width: 11em; font: 400 clamp(2.25rem, 0.9rem + 4.6vw, 5rem) / 1.06 var(--felt); color: var(--lime); }
 .contact-mail { margin-top: 1.4rem; font: 400 clamp(1.375rem, 0.9rem + 1.6vw, 2.25rem) / 1.2 var(--round); }
 .contact .actions { margin-top: 1.3rem; }
 /* Taller on a tablet, with the links in two rows, so they miss the shelf and the letters */

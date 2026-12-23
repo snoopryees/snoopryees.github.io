@@ -6,7 +6,9 @@ pieces (bars, ovals, bites) and then has its corners rubbed off, so it looks stu
 Writes
   minoru.woff2       the plain face, for buttons and small headings
   minoru-felt.woff2  a colour font: each letter carries its own shadow, outline and
-                     stitches, recoloured from CSS with @font-palette-values
+                     stitches. The face of the letter is the text's own colour; the rest
+                     is set here, because Chrome crashes on a page that recolours a font
+                     with @font-palette-values once it has been refreshed a dozen times
   name.json          N A T H O G as cushions, for the 3D room
 
     pip install fonttools brotli shapely
@@ -249,7 +251,8 @@ def build(path, family, color=False):
     fb.addOpenTypeFeatures(f"languagesystem DFLT dflt;\nlanguagesystem latn dflt;\nfeature kern {{\n{pairs}\n}} kern;")
     if color:
         fb.font["COLR"] = buildCOLR(colr, version=0)
-        fb.font["CPAL"] = buildCPAL([[(0.165, 0.106, 0.173, 1.0), (1.0, 1.0, 1.0, 1.0)]])
+        # The outline and the side, then the thread
+        fb.font["CPAL"] = buildCPAL([[(0x0B / 255, 0x0A / 255, 0x26 / 255, 1.0), (0x3F / 255, 0x52 / 255, 0x10 / 255, 1.0)]])
     fb.font.flavor = "woff2"
     fb.save(path)
     print(path.name, path.stat().st_size, "bytes,", len(GLYPHS), "characters")

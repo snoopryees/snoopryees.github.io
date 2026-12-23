@@ -58,7 +58,3 @@
   --quick: 140ms;
   --slow: 520ms;
 }
-
-/* Colours of the stitched letters: 0 is the outline and side, 1 the thread. The face of the
-   letter is the text's own colour. */
-@font-palette-values --on-night { font-family: "Minoru Felt"; override-colors: 0 #0b0a26, 1 #3f5210; }

@@ -252,7 +252,7 @@
   background: var(--night);
   text-align: center;
 }
-.arena-title { font: 400 clamp(2rem, 1rem + 4vw, 3.5rem) / 1.05 var(--felt); font-palette: --on-night; color: var(--lime); }
+.arena-title { font: 400 clamp(2rem, 1rem + 4vw, 3.5rem) / 1.05 var(--felt); color: var(--lime); }
 .arena-card .button { min-width: 9rem; min-height: 48px; font-size: 1.25rem; }
 
 /* ---- Shortline: the wait-time phone ---- */
