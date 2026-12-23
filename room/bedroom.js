@@ -42,6 +42,8 @@ export function buildShell(kit) {
   piece(z1, front, 0, high);
   piece(z0, z1, 0, y0);
   piece(z0, z1, y1, high);
+  // The hole's far side, seen past the rounded edge of the frame
+  kit.patch([left - 2.2, y0 - 2, z0], [2.2, 0, 0], [0, y1 - y0 + 4, 0], wall, o);
 }
 
 export function buildTrim(kit) {

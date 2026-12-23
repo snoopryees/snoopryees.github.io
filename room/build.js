@@ -151,7 +151,7 @@ export class Room {
     renderer.setRenderTarget(null);
     renderer.autoClear = true;
     // Never the page: the sky's light is added up on a see-through ground, and leaves it that way
-    renderer.setClearColor(0x14133a, 1);
+    renderer.setClearColor(0x2c2760, 1);
     renderer.render(actors, camera);
     renderer.autoClear = false;
     renderer.render(scene, camera);
