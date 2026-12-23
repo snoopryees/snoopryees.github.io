@@ -499,7 +499,9 @@ html:not(.js) .console-wide { display: none; }
     overflow-x: auto;
     scroll-snap-type: x mandatory;
   }
-  .patch .phones { margin-inline: -1.35rem; padding-inline: 1.35rem; scroll-padding-inline: 1.35rem; }
+  .patch .phones { margin-inline: -1.35rem; padding-inline: 1.35rem; }
+  /* Shortline's screens lie on the patch: in line with its words, and over its stitching */
+  .shortline-body .phones { position: relative; z-index: 1; scroll-padding-inline: 1.35rem; }
   .phones > *, .hotpot-shots > * { scroll-snap-align: start; }
   .hotpot-shots { grid-auto-columns: 86%; }
   .hotpot-shots img:nth-child(1) { grid-row: auto; }
