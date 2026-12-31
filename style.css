@@ -402,7 +402,7 @@ html { scroll-padding-top: 3.9rem; }
 /* Three prints put down on the tablecloth */
 .hotpot-shots { display: grid; grid-template-columns: 1.52fr 1fr; gap: clamp(0.9rem, 1.6vw, 1.5rem); margin-top: var(--row); }
 .hotpot-shots img { width: 100%; height: 100%; object-fit: cover; border: clamp(6px, 0.8vw, 12px) solid var(--cotton); box-shadow: 0 6px 14px rgb(60 5 10 / 0.45); }
-.hotpot-shots img:nth-child(1) { grid-row: span 2; rotate: -0.7deg; }
+.hotpot-shots img:nth-child(1) { grid-row: span 2; rotate: -0.7deg; object-position: 0 50%; }
 .hotpot-shots img:nth-child(2) { rotate: 1.2deg; }
 .hotpot-shots img:nth-child(3) { rotate: -0.5deg; }
 .hotpot .more > p { max-width: 42rem; }
